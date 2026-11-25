@@ -1,0 +1,95 @@
+@model Orient.Admin.Controllers.AttendanceIndexViewModel
+@{
+    ViewData["Title"] = L["Attendance Management"];
+    var f = Model.Filter;
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-person-check me-2 text-teal"></i>@L["Attendance Management"]</h1>
+        <div class="subtitle">@L["Daily attendance with geofence and rule results. Flags are for review — they are not proof of misconduct."]</div></div>
+    @if (Me.Has(Permissions.ReportView))
+    {
+        <a class="btn btn-sm btn-outline-primary" asp-controller="Reports" asp-action="Run" asp-route-key="attendance-daily" asp-route-date="@(f.From?.ToString("yyyy-MM-dd"))"><i class="bi bi-table"></i> @L["Daily attendance report"]</a>
+    }
+</div>
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <div class="col-6 col-md-2"><label class="form-label">@L["From"]</label><input type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["To"]</label><input type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Department"]</label><select name="departmentId" class="form-select form-select-sm">@Html.Options(Model.Departments, f.DepartmentId)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Employee"]</label><select name="employeeId" class="form-select form-select-sm">@Html.Options(Model.Employees, f.EmployeeId)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Location"]</label><select name="locationId" class="form-select form-select-sm">@Html.Options(Model.Locations, f.LocationId)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Type"]</label>
+        <select name="type" class="form-select form-select-sm">@Html.Options(new[] { new SelectItem("1", "Check-in"), new SelectItem("2", "Check-out") }, f.Type)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Verification"]</label>
+        <select name="status" class="form-select form-select-sm">@Html.Options(Enumerable.Range(0, 5).Select(i => new SelectItem(i.ToString(), Labels.Verification((byte)i))), f.Status)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Min. risk"]</label>
+        <select name="minRisk" class="form-select form-select-sm">@Html.Options(Enumerable.Range(1, 4).Select(i => new SelectItem(i.ToString(), Labels.Risk((byte)i))), f.MinRisk)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Category"]</label>
+        <select name="category" class="form-select form-select-sm">@Html.Options(Enumerable.Range(1, 5).Select(i => new SelectItem(i.ToString(), Labels.Category((byte)i))), f.Category)</select></div>
+    <div class="col-6 col-md-2"><div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="outsideGeofence" value="true" id="og" @(f.OutsideGeofence ? "checked" : "") /><label class="form-check-label small" for="og">@L["Outside geofence only"]</label></div></div>
+    <div class="col-6 col-md-2"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-funnel"></i> @L["Apply"]</button></div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover table-sm table-orient">
+            <thead><tr>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("time", "Time")' /></th>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("employee", "Employee")' /></th>
+                <th>@L["Type"]</th><th>@L["Category / location"]</th>
+                <th class="text-end"><partial name="_SortHeader" model='new SortHeaderModel("distance", "Distance")' /></th>
+                <th>@L["Geofence"]</th><th class="text-end">@L["Accuracy"]</th>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("status", "Verification")' /></th>
+                <th><partial name="_SortHeader" model='new SortHeaderModel("risk", "Risk")' /></th>
+                <th>@L["Flags"]</th><th></th>
+            </tr></thead>
+            <tbody>
+            @if (Model.Rows.Items.Count == 0) { <tr><td colspan="11" class="text-center text-body-secondary py-4">@L["No attendance records match the filters."]</td></tr> }
+            @foreach (var r in Model.Rows.Items)
+            {
+                <tr>
+                    <td class="text-nowrap">@Time.Format(r.DeviceCaptureTimeUtc)@if (r.CapturedOffline) { <i class="bi bi-cloud-slash text-body-secondary ms-1" title="@L["Captured offline"] — @L["received"] @Time.Format(r.ServerReceivedUtc)"></i> }</td>
+                    <td>@r.FullName <span class="text-body-secondary small">(@r.EmployeeCode)</span><div class="small text-body-secondary">@r.DepartmentName</div></td>
+                    <td>@Labels.AttendanceType(r.AttendanceType)</td>
+                    <td>@Labels.Category(r.Category)<div class="small text-body-secondary">@r.LocationName</div></td>
+                    <td class="text-end">@(r.DistanceFromLocationMeters is null ? "—" : r.DistanceFromLocationMeters.Value.ToString("N0") + " m")</td>
+                    <td>@HtmlHelpers.YesNo(r.InsideGeofence)</td>
+                    <td class="text-end">@(r.AccuracyMeters is null ? "—" : r.AccuracyMeters.Value.ToString("N0") + " m")</td>
+                    <td>@HtmlHelpers.Badge(Labels.Verification(r.VerificationStatus), Labels.VerificationCss(r.VerificationStatus))</td>
+                    <td>@HtmlHelpers.Badge(Labels.Risk(r.RiskLevel) + " (" + r.RiskScore + ")", Labels.RiskCss(r.RiskLevel))</td>
+                    <td class="small">@r.Flags</td>
+                    <td><a asp-action="Details" asp-route-id="@r.AttendanceID" class="btn btn-sm btn-outline-primary">@L["Open"]</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer"><partial name="_Pager" model="PagerModel.Of(Model.Rows)" /></div>
+</div>
+
+@if (Model.PendingCorrections.Count > 0)
+{
+    <div class="card mt-3">
+        <div class="card-header">@L["Pending correction requests"] (@Model.PendingCorrections.Count)</div>
+        <div class="table-responsive"><table class="table table-sm table-orient">
+            <thead><tr><th>@L["Requested"]</th><th>@L["Employee"]</th><th>@L["Date"]</th><th>@L["Type"]</th><th>@L["Change"]</th><th>@L["Reason"]</th><th>@L["Decision"]</th></tr></thead>
+            <tbody>
+            @foreach (var c in Model.PendingCorrections)
+            {
+                <tr>
+                    <td>@Time.Format(c.RequestedUtc)</td><td>@c.EmployeeName</td><td>@c.CorrectionDateLocal.ToString("dd-MMM-yyyy")</td><td>@c.CorrectionType</td>
+                    <td class="small">@c.FieldName: @c.OldValue → @c.NewValue</td><td class="small">@c.Reason</td>
+                    <td>
+                        <form method="post" asp-action="DecideCorrection" class="d-flex gap-1">
+                            <input type="hidden" name="correctionId" value="@c.AttendanceCorrectionID" />
+                            <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                            <input name="remarks" class="form-control form-control-sm" placeholder="@L["Remarks"]" required minlength="3" />
+                            <button name="approve" value="true" class="btn btn-sm btn-success" title="@L["Approve"]"><i class="bi bi-check"></i></button>
+                            <button name="approve" value="false" class="btn btn-sm btn-danger" title="@L["Reject"]"><i class="bi bi-x"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    </div>
+}

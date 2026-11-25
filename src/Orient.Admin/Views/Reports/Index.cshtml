@@ -1,0 +1,23 @@
+@model IReadOnlyList<Orient.Admin.Services.ReportDefinition>
+@{ ViewData["Title"] = L["Reports & Analytics"]; }
+<div class="page-header"><div><h1><i class="bi bi-bar-chart-line me-2 text-teal"></i>@L["Reports & Analytics"]</h1>
+    <div class="subtitle">@L["All reports are restricted to your data scope. Exports (Excel, CSV, PDF) are audited."]</div></div></div>
+<div class="row g-3">
+    @foreach (var g in Model.GroupBy(r => r.Category))
+    {
+        <div class="col-md-6 col-xl-4">
+            <div class="card h-100"><div class="card-header">@L[g.Key]</div>
+                <div class="list-group list-group-flush">
+                    @foreach (var r in g)
+                    {
+                        <a asp-action="Run" asp-route-key="@r.Key" class="list-group-item list-group-item-action">
+                            <div class="fw-semibold">@L[r.Title]</div>
+                            <div class="small text-body-secondary">@L[r.Description]</div>
+                            <div class="small mono text-teal">@r.Source</div>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

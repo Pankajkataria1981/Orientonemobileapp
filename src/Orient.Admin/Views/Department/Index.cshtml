@@ -1,0 +1,14 @@
+@model IReadOnlyList<Orient.Admin.Data.DepartmentForm>
+@{ ViewData["Title"] = L["Departments"]; }
+<div class="page-header"><h1><i class="bi bi-diagram-3 me-2 text-teal"></i>@L["Departments"]</h1>
+    <a asp-action="Edit" class="btn btn-sm btn-teal"><i class="bi bi-plus-lg"></i> @L["Add department"]</a></div>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-hover table-orient">
+    <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Hindi name"]</th><th>@L["Parent"]</th><th>@L["Head"]</th><th class="text-end">@L["Active employees"]</th><th>@L["Active"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var d in Model)
+    {
+        <tr><td class="mono">@d.DepartmentCode</td><td>@d.DepartmentName</td><td>@d.DepartmentNameHindi</td><td>@d.ParentName</td><td>@d.HeadName</td>
+            <td class="text-end"><a asp-controller="Employee" asp-action="Index" asp-route-departmentId="@d.DepartmentID">@d.Employees</a></td><td>@HtmlHelpers.YesNo(d.IsActive)</td>
+            <td class="text-end"><a asp-action="Edit" asp-route-id="@d.DepartmentID" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a></td></tr>
+    }
+    </tbody></table></div></div>

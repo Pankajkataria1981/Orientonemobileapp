@@ -1,0 +1,61 @@
+@model Orient.Admin.Data.AlertRow
+@{
+    var a = Model;
+    ViewData["Title"] = L["Alert"] + " · " + a.Title;
+    var map = (MapOptions)ViewData["Map"]!;
+    string? refUrl = a.ReferenceID is null ? null : a.ReferenceType switch
+    {
+        1 => Url.Action("Details", "Attendance", new { id = a.ReferenceID }), 3 => Url.Action("Details", "Visit", new { id = a.ReferenceID }),
+        4 => Url.Action("Details", "Fuel", new { id = a.ReferenceID }), _ => null
+    };
+}
+@section Styles { <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" /> }
+<div class="page-header">
+    <div><h1><i class="bi bi-exclamation-triangle me-2 text-teal"></i>@a.Title</h1>
+        <div class="subtitle">@Labels.AlertType(a.AlertType) · <span class="mono">@a.DedupKey</span></div></div>
+    <div class="d-flex gap-2 align-items-center">@HtmlHelpers.Badge(Labels.Severity(a.Severity), Labels.SeverityCss(a.Severity)) @HtmlHelpers.Badge(Labels.AlertStatus(a.Status), "text-bg-light border")
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Back"]</a></div>
+</div>
+<div class="disclaimer mb-3">@L["This alert is an automated flag for review, not proof of wrongdoing."]</div>
+<div class="row g-3">
+    <div class="col-lg-7"><div class="card"><div class="card-body"><dl class="row small mb-0">
+        <dt class="col-sm-4">@L["Message"]</dt><dd class="col-sm-8">@a.Message</dd>
+        <dt class="col-sm-4">@L["Details"]</dt><dd class="col-sm-8" style="white-space:pre-wrap">@a.Details</dd>
+        <dt class="col-sm-4">@L["Employee"]</dt><dd class="col-sm-8">@a.EmployeeName @(a.EmployeeCode is null ? "" : "(" + a.EmployeeCode + ")")
+            @if (a.EmployeeID is not null && Me.Has(Permissions.TrackingViewHistory)) { <a asp-controller="EmployeeDailyActivity" asp-action="Index" asp-route-employeeId="@a.EmployeeID" asp-route-date="@Time.ToLocal(a.LastSeenUtc).ToString("yyyy-MM-dd")" class="ms-2">@L["Daily activity"]</a> }</dd>
+        <dt class="col-sm-4">@L["Device"]</dt><dd class="col-sm-8 mono">@a.DeviceID</dd>
+        <dt class="col-sm-4">@L["Reference"]</dt><dd class="col-sm-8">@if (refUrl is not null) { <a href="@refUrl">@L["Open referenced record"]</a> } else { <span>—</span> }</dd>
+        <dt class="col-sm-4">@L["First / last seen"]</dt><dd class="col-sm-8">@Time.Format(a.FirstSeenUtc) / @Time.Format(a.LastSeenUtc) (×@a.OccurrenceCount)</dd>
+        <dt class="col-sm-4">@L["Acknowledged"]</dt><dd class="col-sm-8">@a.AcknowledgedBy @Time.Format(a.AcknowledgedUtc)</dd>
+        <dt class="col-sm-4">@L["Resolved"]</dt><dd class="col-sm-8">@a.ResolvedBy @Time.Format(a.ResolvedUtc) · @a.ResolutionRemarks</dd>
+    </dl></div></div>
+    @if (Me.Has(Permissions.AlertManage) && a.Status is 1 or 2)
+    {
+        <div class="card mt-3"><div class="card-body">
+            <form method="post" asp-action="Update" asp-route-id="@a.AlertID" class="row g-2">
+                <div class="col-12"><textarea name="remarks" rows="2" maxlength="1000" class="form-control" placeholder="@L["Remarks (required to resolve or dismiss)"]"></textarea></div>
+                <div class="col-12 d-flex gap-2">
+                    @if (a.Status == 1) { <button name="status" value="Acknowledged" class="btn btn-sm btn-outline-secondary">@L["Acknowledge"]</button> }
+                    <button name="status" value="Resolved" class="btn btn-sm btn-success">@L["Resolve"]</button>
+                    <button name="status" value="Dismissed" class="btn btn-sm btn-outline-danger">@L["Dismiss (false positive)"]</button>
+                </div>
+            </form>
+        </div></div>
+    }
+    </div>
+    <div class="col-lg-5">
+        @if (a.Latitude is not null)
+        {
+            <div id="alertMap" class="map-md" data-point-map @Html.MapAttributes(map)></div>
+            @Html.JsonData("point-map-data", new { points = new[] { new { lat = a.Latitude, lon = a.Longitude, acc = (decimal?)null, label = a.Title, color = "#dc3545", icon = "bi-exclamation-triangle" } } })
+        }
+    </div>
+</div>
+@section Scripts {
+    @if (a.Latitude is not null)
+    {
+        <script src="~/lib/leaflet/leaflet.js"></script>
+        <script src="~/js/map-common.js" asp-append-version="true"></script>
+        <script src="~/js/point-map.js" asp-append-version="true"></script>
+    }
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Friendly empty-state for CollectionView.EmptyView: a soft-circle icon, an optional title, and a message. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Orient.Mobile.Controls.EmptyStateView"
+             x:Name="Root">
+    <VerticalStackLayout Spacing="10" Padding="28,56" VerticalOptions="Center" HorizontalOptions="Center">
+        <Border StrokeShape="RoundRectangle 36" StrokeThickness="0" HeightRequest="72" WidthRequest="72" HorizontalOptions="Center"
+                BackgroundColor="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}">
+            <Image Source="{Binding Icon, Source={x:Reference Root}}" HeightRequest="34" WidthRequest="34"
+                   HorizontalOptions="Center" VerticalOptions="Center" />
+        </Border>
+        <Label Text="{Binding Title, Source={x:Reference Root}}" FontFamily="OpenSansSemibold" FontSize="16"
+               HorizontalTextAlignment="Center" IsVisible="{Binding HasTitle, Source={x:Reference Root}}" />
+        <Label Text="{Binding Message, Source={x:Reference Root}}" Style="{StaticResource Muted}" FontSize="14"
+               HorizontalTextAlignment="Center" />
+    </VerticalStackLayout>
+</ContentView>

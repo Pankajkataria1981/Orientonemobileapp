@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:controls="clr-namespace:Orient.Mobile.Controls"
+                     xmlns:views="clr-namespace:Orient.Mobile.Views"
+                     xmlns:loc="clr-namespace:Orient.Mobile.Services"
+                     x:Class="Orient.Mobile.Views.BroadcastCreatePage"
+                     Title="{loc:Tr Broadcast_CreateTitle}">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="8">
+            <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding ErrorMessage, Converter={StaticResource HasText}}" />
+            <VerticalStackLayout Spacing="8" IsVisible="{Binding HasMeta}">
+                <Label Text="{loc:Tr Broadcast_TitleField}" Style="{StaticResource FieldLabel}" />
+                <Entry Text="{Binding Title}" MaxLength="{Binding MaxTitle}" />
+                <Label Text="{loc:Tr Broadcast_Body}" Style="{StaticResource FieldLabel}" />
+                <Editor Text="{Binding Body}" MaxLength="{Binding MaxBody}" HeightRequest="140" />
+                <Label Text="{loc:Tr Broadcast_Category}" Style="{StaticResource FieldLabel}" />
+                <Picker ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
+                <Label Text="{loc:Tr Broadcast_Priority}" Style="{StaticResource FieldLabel}" />
+                <Picker ItemsSource="{Binding Priorities}" SelectedItem="{Binding SelectedPriority}" />
+
+                <Label Text="{loc:Tr Broadcast_Targets}" Style="{StaticResource FieldLabel}" />
+                <Picker ItemsSource="{Binding TargetKinds}" SelectedItem="{Binding SelectedTargetKind}" />
+                <VerticalStackLayout Spacing="4" IsVisible="{Binding TargetNeedsItems}">
+                    <SearchBar Text="{Binding TargetFilter}" Placeholder="{loc:Tr Broadcast_TargetSearch}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding TargetItems}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <HorizontalStackLayout Spacing="4">
+                                    <CheckBox x:Name="Tt4" IsChecked="{Binding Selected}" />
+                                    <Label controls:TapToggle.For="{x:Reference Tt4}" Text="{Binding Name}" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label controls:TapToggle.For="{x:Reference Tt1}" Text="{loc:Tr Broadcast_RequireAck}" VerticalOptions="Center" />
+                    <Switch x:Name="Tt1" Grid.Column="1" IsToggled="{Binding RequireAck}" />
+                </Grid>
+                <VerticalStackLayout IsVisible="{Binding CanSchedule}" Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label controls:TapToggle.For="{x:Reference Tt2}" Text="{loc:Tr Broadcast_Schedule}" VerticalOptions="Center" />
+                        <Switch x:Name="Tt2" Grid.Column="1" IsToggled="{Binding Schedule}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding Schedule}">
+                        <DatePicker Date="{Binding ScheduleDate}" MinimumDate="{Binding Today}" Format="dd MMM yyyy" />
+                        <TimePicker Grid.Column="1" Time="{Binding ScheduleTime}" Format="HH:mm" />
+                    </Grid>
+                </VerticalStackLayout>
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label controls:TapToggle.For="{x:Reference Tt3}" Text="{loc:Tr Broadcast_Expiry}" VerticalOptions="Center" />
+                    <Switch x:Name="Tt3" Grid.Column="1" IsToggled="{Binding SetExpiry}" />
+                </Grid>
+                <DatePicker Date="{Binding ExpiryDate}" MinimumDate="{Binding Today}" Format="dd MMM yyyy" IsVisible="{Binding SetExpiry}" />
+
+                <Label Text="{loc:Tr Broadcast_AttachmentNote}" Style="{StaticResource Muted}" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+                <Button Text="{loc:Tr Broadcast_Send}" Style="{StaticResource AccentButton}" Command="{Binding SendCommand}" />
+                <Border Style="{StaticResource Card}" IsVisible="{Binding ResultText, Converter={StaticResource HasText}}">
+                    <Label Text="{Binding ResultText}" FontFamily="OpenSansSemibold" />
+                </Border>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</views:ViewModelPage>

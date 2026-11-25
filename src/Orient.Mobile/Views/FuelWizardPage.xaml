@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:controls="clr-namespace:Orient.Mobile.Controls"
+                     xmlns:views="clr-namespace:Orient.Mobile.Views"
+                     xmlns:loc="clr-namespace:Orient.Mobile.Services"
+                     x:Class="Orient.Mobile.Views.FuelWizardPage"
+                     Title="{loc:Tr Fuel_Title}">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- 6-step header -->
+        <Border StrokeThickness="0" Padding="16,14,16,16"
+                BackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}">
+            <VerticalStackLayout Spacing="10">
+                <Label Text="{Binding StepTitle}" FontFamily="OpenSansSemibold" FontSize="18" />
+                <Border Style="{StaticResource ProgressTrack}">
+                    <ProgressBar Progress="{Binding Progress}" HeightRequest="8"
+                                 BackgroundColor="{AppThemeBinding Light=#E3E8EF, Dark=#2A2A31}" />
+                </Border>
+            </VerticalStackLayout>
+        </Border>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,8" Spacing="10">
+                <Border Style="{StaticResource WarningBanner}" IsVisible="{Binding OcrNotice, Converter={StaticResource HasText}}">
+                    <Label Text="{Binding OcrNotice}" />
+                </Border>
+                <Label Text="{Binding InfoMessage}" TextColor="{StaticResource Accent}" IsVisible="{Binding InfoMessage, Converter={StaticResource HasText}}" />
+
+                <!-- STEP 1: plate -->
+                <VerticalStackLayout IsVisible="{Binding IsStep1}" Spacing="10">
+                    <Border Style="{StaticResource PhotoFrame}" IsVisible="{Binding PlatePhoto, Converter={StaticResource NotNull}}">
+                        <Image Source="{Binding PlatePhoto, Converter={StaticResource BytesToImage}}" HeightRequest="190" Aspect="AspectFit" />
+                    </Border>
+                    <Button Text="{loc:Tr Fuel_CapturePlate}" ImageSource="ic_camera.png" Style="{StaticResource OutlineButton}" Command="{Binding CapturePlateCommand}" />
+                    <views:OcrFieldView BindingContext="{Binding Plate}" Title="{loc:Tr Fuel_VehicleNumber}" />
+                    <Label Text="{Binding VehicleMessage}" FontFamily="OpenSansSemibold" TextColor="{StaticResource Success}"
+                           IsVisible="{Binding VehicleMessage, Converter={StaticResource HasText}}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding VehicleWarning}" Value="True">
+                                <Setter Property="TextColor" Value="{StaticResource Danger}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </VerticalStackLayout>
+
+                <!-- STEP 2: odometer -->
+                <VerticalStackLayout IsVisible="{Binding IsStep2}" Spacing="10">
+                    <Border Style="{StaticResource PhotoFrame}" IsVisible="{Binding OdometerPhoto, Converter={StaticResource NotNull}}">
+                        <Image Source="{Binding OdometerPhoto, Converter={StaticResource BytesToImage}}" HeightRequest="190" Aspect="AspectFit" />
+                    </Border>
+                    <Button Text="{loc:Tr Fuel_CaptureOdometer}" ImageSource="ic_camera.png" Style="{StaticResource OutlineButton}" Command="{Binding CaptureOdometerCommand}" />
+                    <views:OcrFieldView BindingContext="{Binding Odometer}" Title="{loc:Tr Fuel_OdometerKm}" Keyboard="Numeric" />
+                    <Label Text="{Binding OdometerMessage}" FontFamily="OpenSansSemibold" IsVisible="{Binding OdometerMessage, Converter={StaticResource HasText}}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding OdometerWarning}" Value="True">
+                                <Setter Property="TextColor" Value="{StaticResource Danger}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </VerticalStackLayout>
+
+                <!-- STEP 3: fuel type + pump display -->
+                <VerticalStackLayout IsVisible="{Binding IsStep3}" Spacing="10">
+                    <Label Text="{loc:Tr Fuel_FuelType}" Style="{StaticResource FieldLabel}" />
+                    <Picker ItemsSource="{Binding FuelTypes}" SelectedItem="{Binding SelectedFuelType}" />
+                    <Border Style="{StaticResource PhotoFrame}" IsVisible="{Binding PumpPhoto, Converter={StaticResource NotNull}}">
+                        <Image Source="{Binding PumpPhoto, Converter={StaticResource BytesToImage}}" HeightRequest="190" Aspect="AspectFit" />
+                    </Border>
+                    <Button Text="{loc:Tr Fuel_CapturePump}" ImageSource="ic_camera.png" Style="{StaticResource OutlineButton}" Command="{Binding CapturePumpCommand}" />
+                    <views:OcrFieldView BindingContext="{Binding Rate}" Title="{loc:Tr Fuel_Rate}" Keyboard="Numeric" />
+                    <views:OcrFieldView BindingContext="{Binding Quantity}" Title="{loc:Tr Fuel_Quantity}" Keyboard="Numeric" />
+                    <views:OcrFieldView BindingContext="{Binding Amount}" Title="{loc:Tr Fuel_Amount}" Keyboard="Numeric" />
+                    <Label Text="{Binding ConsistencyMessage}" FontFamily="OpenSansSemibold" TextColor="{StaticResource Success}"
+                           IsVisible="{Binding ConsistencyMessage, Converter={StaticResource HasText}}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding ConsistencyWarning}" Value="True">
+                                <Setter Property="TextColor" Value="{StaticResource Danger}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </VerticalStackLayout>
+
+                <!-- STEP 4: receipt -->
+                <VerticalStackLayout IsVisible="{Binding IsStep4}" Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding DeferAllowed}">
+                        <Label controls:TapToggle.For="{x:Reference Tt1}" Text="{Binding DeferText}" VerticalOptions="Center" />
+                        <Switch x:Name="Tt1" Grid.Column="1" IsToggled="{Binding ReceiptDeferred}" />
+                    </Grid>
+                    <VerticalStackLayout IsVisible="{Binding ReceiptDeferred, Converter={StaticResource Not}}" Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label controls:TapToggle.For="{x:Reference TtRcpt}" Text="{loc:Tr Fuel_ReceiptHandwrittenLabel}" VerticalOptions="Center" />
+                            <Switch x:Name="TtRcpt" Grid.Column="1" IsToggled="{Binding ReceiptHandwritten}" />
+                        </Grid>
+                        <Border Style="{StaticResource PhotoFrame}" IsVisible="{Binding ReceiptPhoto, Converter={StaticResource NotNull}}">
+                            <Image Source="{Binding ReceiptPhoto, Converter={StaticResource BytesToImage}}" HeightRequest="210" Aspect="AspectFit" />
+                        </Border>
+                        <Button Text="{loc:Tr Fuel_CaptureReceipt}" ImageSource="ic_camera.png" Style="{StaticResource OutlineButton}" Command="{Binding CaptureReceiptCommand}" />
+                        <views:OcrFieldView BindingContext="{Binding BillNumber}" Title="{loc:Tr Fuel_BillNumber}" />
+                        <Label Text="{loc:Tr Fuel_BillDate}" Style="{StaticResource FieldLabel}" />
+                        <DatePicker Date="{Binding BillDate}" Format="dd MMM yyyy" />
+                    </VerticalStackLayout>
+                    <Label Text="{loc:Tr Fuel_Station}" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding StationName}" MaxLength="200" />
+                </VerticalStackLayout>
+
+                <!-- STEP 5: auto selfie -->
+                <VerticalStackLayout IsVisible="{Binding IsStep5}" Spacing="10">
+                    <Label Text="{loc:Tr Fuel_SelfieAuto}" FontSize="16" />
+                    <Border Style="{StaticResource PhotoFrame}" IsVisible="{Binding SelfiePhoto, Converter={StaticResource NotNull}}">
+                        <Image Source="{Binding SelfiePhoto, Converter={StaticResource BytesToImage}}" HeightRequest="250" Aspect="AspectFit" />
+                    </Border>
+                    <Label Text="{Binding SelfieNote}" Style="{StaticResource Muted}" IsVisible="{Binding SelfieNote, Converter={StaticResource HasText}}" />
+                    <Button Text="{loc:Tr Fuel_TakeSelfie}" ImageSource="ic_camera.png" Style="{StaticResource OutlineButton}" Command="{Binding CaptureSelfieCommand}" />
+                </VerticalStackLayout>
+
+                <!-- STEP 6: confirmation -->
+                <VerticalStackLayout IsVisible="{Binding IsStep6}" Spacing="10">
+                    <Label Text="{loc:Tr Fuel_Summary}" Style="{StaticResource Section}" />
+                    <Border Style="{StaticResource Card}">
+                        <Label Text="{Binding Summary}" FontSize="15" LineHeight="1.3" />
+                    </Border>
+                    <views:LocationPanelView BindingContext="{Binding Location}" />
+                    <Button Text="{loc:Tr Fuel_Submit}" Style="{StaticResource AccentButton}" Command="{Binding SubmitCommand}" MinimumHeightRequest="64"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
+                </VerticalStackLayout>
+
+                <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding ErrorMessage, Converter={StaticResource HasText}}" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Navigation -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="10" Padding="16,8,16,16">
+            <Button Text="{loc:Tr Common_Back}" Style="{StaticResource OutlineButton}" Command="{Binding BackCommand}" IsEnabled="{Binding CanGoBack}" />
+            <Button Grid.Column="1" Text="{loc:Tr Common_Next}" Command="{Binding NextCommand}" IsVisible="{Binding ShowNext}" />
+            <Button Grid.Column="1" Text="{loc:Tr Common_Cancel}" Style="{StaticResource LinkButton}" Command="{Binding CancelCommand}"
+                    IsVisible="{Binding ShowNext, Converter={StaticResource Not}}" />
+        </Grid>
+    </Grid>
+</views:ViewModelPage>

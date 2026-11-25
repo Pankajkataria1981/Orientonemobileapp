@@ -1,0 +1,12 @@
+@model Orient.Admin.Models.SortHeaderModel
+@{
+    var q = Context.Request.Query.ToDictionary(k => k.Key, v => (string?)v.Value.ToString());
+    var currentSort = q.TryGetValue("sort", out var s) ? s : null;
+    var currentDesc = q.TryGetValue("desc", out var d) && d == "true";
+    var isCurrent = string.Equals(currentSort, Model.Key, StringComparison.OrdinalIgnoreCase);
+    q["sort"] = Model.Key;
+    q["desc"] = isCurrent && !currentDesc ? "true" : "false";
+    q["page"] = "1";
+    var url = Context.Request.Path + Microsoft.AspNetCore.Http.QueryString.Create(q).ToString();
+}
+<a href="@url" class="sort-link">@L[Model.Title]@if (isCurrent) { <i class="bi @(currentDesc ? "bi-caret-down-fill" : "bi-caret-up-fill")"></i> }</a>

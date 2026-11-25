@@ -1,0 +1,119 @@
+@model Orient.Admin.Controllers.DashboardViewModel
+@{
+    ViewData["Title"] = L["Dashboard"];
+    var k = Model.Kpis;
+    var f = Model.Filter;
+}
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-speedometer2 me-2 text-teal"></i>@L["Dashboard"]</h1>
+        <div class="subtitle">@L["Business date"] @f.Date.ToString("dd-MMM-yyyy") · @L["Generated"] @Time.Format(k.GeneratedUtc, "dd-MMM HH:mm:ss") · @L["Source"]: @k.Source</div>
+    </div>
+</div>
+
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <div class="col-6 col-md-2"><label class="form-label">@L["Date"]</label><input type="date" name="date" value="@f.Date.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Department"]</label><select name="departmentId" class="form-select form-select-sm">@Html.Options(Model.Departments, f.DepartmentId)</select></div>
+    <div class="col-6 col-md-3"><label class="form-label">@L["Employee"]</label><select name="employeeId" class="form-select form-select-sm">@Html.Options(Model.Employees, f.EmployeeId)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Reporting location"]</label><select name="locationId" class="form-select form-select-sm">@Html.Options(Model.Locations, f.LocationId)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Vehicle"]</label><select name="vehicleId" class="form-select form-select-sm">@Html.Options(Model.Vehicles, f.VehicleId)</select></div>
+    <div class="col-6 col-md-1"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-funnel"></i> @L["Apply"]</button></div>
+</form>
+
+<div class="row g-3 mb-3">
+    @{
+        var tiles = new (string Label, string Value, string Icon, string Css, string? Link)[]
+        {
+            ("Employees on duty", $"{k.EmployeesOnDuty} / {k.ActiveEmployees}", "bi-person-workspace", "", Url.Action("Index", "EmployeeLiveTracking")),
+            ("Attendance today", $"{k.AttendancePresentToday}", "bi-person-check", "kpi-navy", Url.Action("Index", "Attendance", new { from = f.Date.ToString("yyyy-MM-dd"), to = f.Date.ToString("yyyy-MM-dd") })),
+            ("Field employees without check-in", $"{k.AttendanceMissingToday} / {k.FieldEmployees}", "bi-person-x", k.AttendanceMissingToday > 0 ? "kpi-warn" : "", Url.Action("Run", "Reports", new { key = "attendance-missing", date = f.Date.ToString("yyyy-MM-dd") })),
+            ("Field active · GPS fresh", $"{k.GpsFreshCount}", "bi-broadcast", "", Url.Action("Index", "EmployeeLiveTracking")),
+            ("GPS stale / no fix", $"{k.GpsStaleCount} / {k.GpsNoFixCount}", "bi-wifi-off", k.GpsStaleCount + k.GpsNoFixCount > 0 ? "kpi-warn" : "", Url.Action("Index", "EmployeeLiveTracking")),
+            ("Visits completed", $"{k.VisitsCompletedToday}", "bi-geo-alt-fill", "kpi-navy", Url.Action("History", "Visit", new { from = f.Date.ToString("yyyy-MM-dd"), to = f.Date.ToString("yyyy-MM-dd") })),
+            ("Visits pending / in progress", $"{k.VisitsPendingToday} / {k.VisitsInProgressToday}", "bi-hourglass-split", "", Url.Action("Index", "VisitPlanning", new { from = f.Date.ToString("yyyy-MM-dd"), to = f.Date.ToString("yyyy-MM-dd") })),
+            ("Fuel transactions", $"{k.FuelTransactionsToday}", "bi-fuel-pump", "", Url.Action("Index", "Fuel", new { from = f.Date.ToString("yyyy-MM-dd"), to = f.Date.ToString("yyyy-MM-dd") })),
+            ("Fuel cost today (₹)", k.FuelCostToday.ToString("N2"), "bi-currency-rupee", "kpi-navy", Url.Action("Index", "Fuel", new { from = f.Date.ToString("yyyy-MM-dd"), to = f.Date.ToString("yyyy-MM-dd") })),
+            ("Pending verification", $"{k.PendingVerification}", "bi-hourglass", k.PendingVerification > 0 ? "kpi-warn" : "", Url.Action("Index", "Attendance", new { status = 0 })),
+            ("Flagged for review", $"{k.FlaggedForReview}", "bi-flag", k.FlaggedForReview > 0 ? "kpi-danger" : "", Url.Action("Index", "Attendance", new { status = 3 })),
+            ("Suspicious entries today", $"{k.SuspiciousEntriesToday}", "bi-exclamation-diamond", k.SuspiciousEntriesToday > 0 ? "kpi-danger" : "", Url.Action("Run", "Reports", new { key = "attendance-suspicious", from = f.Date.ToString("yyyy-MM-dd"), to = f.Date.ToString("yyyy-MM-dd") })),
+            ("Open alerts (high/critical)", $"{k.OpenAlerts} ({k.HighOrCriticalOpenAlerts})", "bi-bell", k.HighOrCriticalOpenAlerts > 0 ? "kpi-danger" : "", Url.Action("Index", "Alerts")),
+            ("Devices with sync problems", $"{k.DevicesWithSyncProblems}", "bi-arrow-repeat", k.DevicesWithSyncProblems > 0 ? "kpi-warn" : "", Url.Action("Index", "SyncHealth")),
+            ("Devices pending approval", $"{k.DevicesPendingApproval}", "bi-phone", k.DevicesPendingApproval > 0 ? "kpi-warn" : "", Url.Action("Index", "Device", new { status = 0 })),
+            ("Evidence missing > 1 h", $"{k.EvidenceMissingOver1h}", "bi-image", k.EvidenceMissingOver1h > 0 ? "kpi-warn" : "", Url.Action("Index", "SyncHealth")),
+        };
+    }
+    @foreach (var t in tiles)
+    {
+        <div class="col-6 col-md-4 col-xl-3">
+            <a href="@t.Link" class="text-decoration-none text-reset">
+                <div class="card kpi @t.Css h-100">
+                    <div class="card-body d-flex justify-content-between align-items-start">
+                        <div><div class="kpi-value">@t.Value</div><div class="kpi-label">@L[t.Label]</div></div>
+                        <i class="bi @t.Icon kpi-icon"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card h-100"><div class="card-header">@L["Attendance (field employees)"]</div>
+            <div class="card-body"><canvas id="chartAttendance" height="220"></canvas></div></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100"><div class="card-header">@L["GPS freshness (on duty)"]</div>
+            <div class="card-body"><canvas id="chartGps" height="220"></canvas></div></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100"><div class="card-header">@L["Visits today"]</div>
+            <div class="card-body"><canvas id="chartVisits" height="220"></canvas></div></div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card h-100"><div class="card-header">@L["Last 7 days"]</div>
+            <div class="card-body"><canvas id="chartTrend" height="240"></canvas></div></div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between"><span>@L["Open alerts"]</span>
+                @if (Me.Has(Permissions.AlertView)) { <a asp-controller="Alerts" asp-action="Index" class="small">@L["View all"]</a> }</div>
+            <div class="list-group list-group-flush">
+                @if (Model.Alerts.Count == 0)
+                {
+                    <div class="list-group-item text-body-secondary small">@L["No open alerts."]</div>
+                }
+                @foreach (var a in Model.Alerts)
+                {
+                    <a asp-controller="Alerts" asp-action="Details" asp-route-id="@a.AlertID" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between">
+                            <span>@HtmlHelpers.Badge(Labels.Severity(a.Severity), Labels.SeverityCss(a.Severity)) <span class="ms-1">@a.Title</span></span>
+                            <small class="text-body-secondary" data-ago-utc="@DateTime.SpecifyKind(a.LastSeenUtc, DateTimeKind.Utc).ToString("O")"></small>
+                        </div>
+                        <small class="text-body-secondary">@Labels.AlertType(a.AlertType)@(a.EmployeeName is null ? "" : " · " + a.EmployeeName + " (" + a.EmployeeCode + ")") · ×@a.OccurrenceCount</small>
+                    </a>
+                }
+            </div>
+            <div class="card-footer small text-body-secondary">@L["Alerts are flags for review, not proof of wrongdoing."]</div>
+        </div>
+    </div>
+</div>
+
+@Html.JsonData("dashboard-data", new
+{
+    attendance = new { present = k.AttendancePresentToday, missing = k.AttendanceMissingToday },
+    gps = new { fresh = k.GpsFreshCount, stale = k.GpsStaleCount, noFix = k.GpsNoFixCount },
+    visits = new { completed = k.VisitsCompletedToday, inProgress = k.VisitsInProgressToday, pending = k.VisitsPendingToday, missed = k.VisitsMissedToday },
+    trend = Model.Trend.Select(t => new { day = t.Day.ToString("dd-MMM"), t.Present, t.VisitsCompleted, t.FuelCost }),
+    labels = new
+    {
+        present = L["Present"].Value, missing = L["Missing"].Value, fresh = L["Fresh"].Value, stale = L["Stale"].Value, noFix = L["No fix"].Value,
+        completed = L["Completed"].Value, inProgress = L["In progress"].Value, pending = L["Pending"].Value, missed = L["Missed"].Value,
+        fuelCost = L["Fuel cost (₹)"].Value
+    }
+})
+
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

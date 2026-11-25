@@ -1,0 +1,115 @@
+@model Orient.Admin.Controllers.DailyActivityViewModel
+@{
+    ViewData["Title"] = L["Employee Daily Activity"];
+    string DetailsUrl(TimelineRow t) => t.ReferenceType switch
+    {
+        1 => Url.Action("Details", "Attendance", new { id = t.ReferenceID })!,
+        3 => Url.Action("Details", "Visit", new { id = t.ReferenceID })!,
+        4 => Url.Action("Details", "Fuel", new { id = t.ReferenceID })!,
+        _ => ""
+    };
+}
+@using Orient.Admin.Data
+@section Styles { <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" /> }
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-calendar3-week me-2 text-teal"></i>@L["Employee Daily Activity"]</h1>
+        @if (Model.Employee is not null) { <div class="subtitle">@Model.Employee.FullName (@Model.Employee.EmployeeCode) · @Model.Date.ToString("dddd, dd-MMM-yyyy")</div> }
+    </div>
+</div>
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <div class="col-6 col-md-3"><label class="form-label">@L["Department"]</label>
+        <select name="departmentId" class="form-select form-select-sm" data-autosubmit>@Html.Options(Model.Departments, Model.DepartmentId)</select></div>
+    <div class="col-6 col-md-4"><label class="form-label">@L["Employee"]</label>
+        <select name="employeeId" class="form-select form-select-sm" required>@Html.Options(Model.Employees, Model.EmployeeId, L["— Select employee —"])</select></div>
+    <div class="col-6 col-md-3"><label class="form-label">@L["Date"]</label><input type="date" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-6 col-md-2"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-search"></i> @L["Show"]</button></div>
+</form>
+
+@if (Model.Employee is null)
+{
+    <div class="alert alert-info">@L["Select an employee and a date."]</div>
+}
+else
+{
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between">
+                    <span>@L["Timeline"] (@Model.Timeline.Count)</span>
+                    @if (Model.Route is not null) { <span class="small text-body-secondary">@L["GPS-estimated distance (not odometer)"]: @Model.Route.Route.GpsDistanceKm.ToString("0.00") km</span> }
+                </div>
+                <div class="card-body p-2">
+                    @if (Model.Timeline.Count == 0)
+                    {
+                        <div class="text-body-secondary small p-2">@L["No activity recorded for this day."]</div>
+                    }
+                    <ul class="timeline" id="timeline">
+                        @foreach (var t in Model.Timeline)
+                        {
+                            <li data-lat="@Inv.D(t.Latitude)" data-lon="@Inv.D(t.Longitude)" data-id="@t.ActivityID">
+                                <span class="tl-icon"><i class="bi @Labels.ActivityIcon(t.ActivityType)"></i></span>
+                                <div class="d-flex justify-content-between">
+                                    <strong>@Labels.ActivityType(t.ActivityType)</strong>
+                                    <span class="mono">@Time.Format(t.OccurredUtc, "HH:mm:ss")</span>
+                                </div>
+                                <div class="small">@t.Summary</div>
+                                @if (t.ReferenceTitle is not null) { <div class="small text-body-secondary">@t.ReferenceTitle</div> }
+                                <div class="small mt-1 d-flex flex-wrap gap-1 align-items-center">
+                                    @if (t.VerificationStatus is not null) { @HtmlHelpers.Badge(Labels.Verification(t.VerificationStatus), Labels.VerificationCss(t.VerificationStatus)) }
+                                    @if (t.Latitude is null) { <span class="badge text-bg-light border">@L["no location"]</span> }
+                                    else { <span class="text-body-secondary mono">@Inv.D(t.Latitude, "0.00000"), @Inv.D(t.Longitude, "0.00000")</span> }
+                                    @if (t.ReferenceID is not null && DetailsUrl(t) != "") { <a href="@DetailsUrl(t)" class="ms-auto">@L["Details"] <i class="bi bi-box-arrow-up-right"></i></a> }
+                                </div>
+                                @if (t.Evidence.Count > 0 && Me.Has(Permissions.EvidenceView))
+                                {
+                                    <div class="d-flex flex-wrap gap-1 mt-1">
+                                        @foreach (var ev in t.Evidence)
+                                        {
+                                            if (ev.ReceivedUtc is null) { <span class="badge text-bg-warning" title="@Labels.EvidenceKind(ev.Kind)">@L["pending upload"]</span> }
+                                            else if (ev.IsImage) { <a href="@Url.Action("View", "Evidence", new { id = ev.EvidenceID })" data-evidence-preview data-title="@Labels.EvidenceKind(ev.Kind)"><img class="thumb" loading="lazy" src="@Url.Action("View", "Evidence", new { id = ev.EvidenceID })" alt="@Labels.EvidenceKind(ev.Kind)" /></a> }
+                                            else { <a class="badge text-bg-secondary" href="@Url.Action("View", "Evidence", new { id = ev.EvidenceID })" target="_blank">@Labels.EvidenceKind(ev.Kind)</a> }
+                                        }
+                                    </div>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div id="activityMap" class="map-lg" @Html.MapAttributes(Model.Map)></div>
+            @if (Model.Route is not null && Model.Route.Route.Gaps.Count > 0)
+            {
+                <div class="small text-body-secondary mt-2">@L["Missing intervals"]: @string.Join(" · ", Model.Route.Route.Gaps.Select(g => $"{Time.Format(g.FromUtc, "HH:mm")}–{Time.Format(g.ToUtc, "HH:mm")} ({g.Minutes} min)"))</div>
+            }
+        </div>
+    </div>
+    <partial name="_EvidenceModal" />
+    @Html.JsonData("activity-data", new
+    {
+        route = Model.Route is null ? null : new
+        {
+            points = Model.Route.Route.Points.Select(p => new { lat = p.Latitude, lon = p.Longitude, t = p.CaptureUtc, acc = p.AccuracyMeters, seg = p.Segment, spd = p.SpeedMps is null ? (double?)null : Math.Round(p.SpeedMps.Value * 3.6, 1), bat = p.BatteryPercent, mock = p.MockSignal }),
+            gaps = Model.Route.Route.Gaps,
+            stops = Model.Route.Route.Stops.Select(s => new { lat = s.Latitude, lon = s.Longitude, s.FromUtc, s.ToUtc, s.Minutes })
+        },
+        events = Model.Timeline.Where(t => t.Latitude is not null).Select(t => new
+        {
+            key = t.ActivityID.ToString(), kind = t.ActivityType switch { 3 => "attendance-in", 7 => "visit-in", 8 => "visit-out", 9 => "fuel", 10 => "fuel", _ => "other" },
+            title = Labels.ActivityType(t.ActivityType) + " · " + t.Summary, t = DateTime.SpecifyKind(t.OccurredUtc, DateTimeKind.Utc),
+            lat = t.Latitude, lon = t.Longitude, status = t.VerificationStatus is null ? null : Labels.Verification(t.VerificationStatus)
+        })
+    })
+}
+@section Scripts {
+    @if (Model.Employee is not null)
+    {
+        <script src="~/lib/leaflet/leaflet.js"></script>
+        <script src="~/lib/leaflet-polylinedecorator/leaflet.polylineDecorator.js"></script>
+        <script src="~/js/map-common.js" asp-append-version="true"></script>
+        <script src="~/js/route-map.js" asp-append-version="true"></script>
+        <script src="~/js/daily-activity.js" asp-append-version="true"></script>
+    }
+}

@@ -1,0 +1,18 @@
+@model Orient.Admin.Controllers.UnitForm
+@{
+    var f = Model;
+    ViewData["Title"] = f.UnitID is null ? L["Add unit"] : L["Unit"] + " " + f.UnitCode;
+    var departments = ViewData["Departments"] as IReadOnlyList<SelectItem> ?? Array.Empty<SelectItem>();
+}
+<div class="page-header"><h1>@ViewData["Title"]</h1><a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Back"]</a></div>
+<div class="card" style="max-width:720px"><div class="card-body">
+<form method="post" asp-action="Save" class="row g-2">
+    <div asp-validation-summary="All" class="col-12 text-danger small"></div>
+    <input type="hidden" name="UnitID" value="@f.UnitID" />
+    <div class="col-md-4"><label class="form-label">@L["Code"] *</label><input name="UnitCode" value="@f.UnitCode" required maxlength="30" class="form-control text-uppercase" /></div>
+    <div class="col-md-8"><label class="form-label">@L["Name"] *</label><input name="UnitName" value="@f.UnitName" required maxlength="150" class="form-control" /></div>
+    <div class="col-md-6"><label class="form-label">@L["Hindi name"]</label><input name="UnitNameHindi" value="@f.UnitNameHindi" maxlength="150" class="form-control" lang="hi" /></div>
+    <div class="col-md-6"><label class="form-label">@L["Department"]</label><select name="DepartmentID" class="form-select">@Html.Options(departments, f.DepartmentID, "—")</select></div>
+    <div class="col-12 form-check ms-2"><input type="checkbox" class="form-check-input" name="IsActive" value="true" id="act" checked="@f.IsActive" /><input type="hidden" name="IsActive" value="false" /><label class="form-check-label" for="act">@L["Active"]</label></div>
+    <div class="col-12"><button class="btn btn-primary"><i class="bi bi-save"></i> @L["Save"]</button></div>
+</form></div></div>

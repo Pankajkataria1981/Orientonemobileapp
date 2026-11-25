@@ -1,0 +1,154 @@
+@model Orient.Admin.Controllers.FuelDetailsViewModel
+@{
+    var t = Model.Item;
+    ViewData["Title"] = L["Fuel transaction"] + " · " + t.VehicleNumber;
+    var reviewModel = new ReviewPanelModel(Url.Action("Review", new { id = t.FuelTransactionID })!, t.FuelTransactionID, t.VerificationStatus, Me.Has(Permissions.FuelVerify), Model.Approvals);
+    var unit = Labels.FuelUnit(t.FuelType);
+    var fields = new (string Key, string Label, string? Detected, decimal? Conf, string Final, bool Corrected, string? Reason, byte? Source)[]
+    {
+        ("VehicleNumber", "Vehicle number", t.VehicleNumberDetected, t.VehicleNumberConfidence, t.VehicleNumber, t.VehicleNumberCorrected, t.VehicleNumberCorrectionReason, t.VehicleNumberSource),
+        ("Odometer", "Odometer (km)", t.OdometerDetected, t.OdometerConfidence, t.OdometerKm.ToString("N0"), t.OdometerCorrected, t.OdometerCorrectionReason, t.OdometerSource),
+        ("Rate", "Rate (₹/" + unit + ")", t.RateDetected, t.RateConfidence, t.Rate.ToString("0.00"), t.RateCorrected, t.RateCorrectionReason, t.RateSource),
+        ("Quantity", "Quantity (" + unit + ")", t.QuantityDetected, t.QuantityConfidence, t.Quantity.ToString("0.000"), t.QuantityCorrected, t.QuantityCorrectionReason, t.QuantitySource),
+        ("Amount", "Amount (₹)", t.AmountDetected, t.AmountConfidence, t.Amount.ToString("N2"), t.AmountCorrected, t.AmountCorrectionReason, t.AmountSource),
+        ("BillNumber", "Bill number", t.BillNumberDetected, t.BillNumberConfidence, t.BillNumber ?? "—", t.BillNumberCorrected, t.BillNumberCorrectionReason, t.BillNumberSource),
+    };
+    string ServerOcr(string key)
+    {
+        var r = Model.Ocr.Where(o => o.Source == 2 && o.FieldName == key).OrderByDescending(o => o.ProcessedUtc).FirstOrDefault();
+        return r is null ? "—" : $"{r.NormalizedValue ?? r.DetectedText}{(r.Confidence is null ? "" : $" ({r.Confidence:P0})")}{(r.AgreesWithFinal == false ? " ≠ final" : "")}";
+    }
+}
+@section Styles { <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" /> }
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-fuel-pump me-2 text-teal"></i>@t.VehicleNumber · ₹@t.Amount.ToString("N2")</h1>
+        <div class="subtitle">@t.FullName (@t.EmployeeCode) · @t.DepartmentName · @Time.Format(t.DeviceCaptureTimeUtc) · @Labels.FuelType(t.FuelType) · @t.FuelStationName</div>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+        @HtmlHelpers.Badge(Labels.Verification(t.VerificationStatus), Labels.VerificationCss(t.VerificationStatus))
+        @HtmlHelpers.Badge(L["Risk"] + ": " + Labels.Risk(t.RiskLevel) + " (" + t.RiskScore + ")", Labels.RiskCss(t.RiskLevel))
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> @L["Back"]</a>
+    </div>
+</div>
+
+<div class="mb-3"><partial name="_EvidenceGallery" model="Model.Evidence" /></div>
+
+<div class="row g-3">
+    <div class="col-xl-8">
+        <div class="card mb-3">
+            <div class="card-header">@L["Values: device OCR vs server OCR vs final"]</div>
+            <div class="table-responsive"><table class="table table-sm table-orient mb-0">
+                <thead><tr><th>@L["Field"]</th><th>@L["Device OCR (confidence)"]</th><th>@L["Server OCR"]</th><th>@L["Final value"]</th><th>@L["Source"]</th><th>@L["Correction"]</th></tr></thead>
+                <tbody>
+                @foreach (var fl in fields)
+                {
+                    <tr>
+                        <td class="fw-semibold">@L[fl.Label]</td>
+                        <td>@(fl.Detected ?? "—") @(fl.Conf is null ? "" : $"({fl.Conf:P0})")</td>
+                        <td>@ServerOcr(fl.Key)</td>
+                        <td class="mono">@fl.Final</td>
+                        <td>@Labels.OcrSource(fl.Source)</td>
+                        <td class="small">@if (fl.Corrected) { <span class="badge text-bg-warning">@L["corrected"]</span> <span>@fl.Reason</span> }</td>
+                    </tr>
+                }
+                </tbody>
+            </table></div>
+            <div class="card-body small border-top">
+                <div class="row g-2">
+                    <div class="col-sm-4">@L["Computed rate × qty"]: <strong>@(t.ComputedAmount?.ToString("N2") ?? "—")</strong></div>
+                    <div class="col-sm-4">@L["Difference"]: <strong>@(t.AmountDifference?.ToString("N2") ?? "—")</strong></div>
+                    <div class="col-sm-4">@L["Bill date"]: <strong>@(t.BillDateLocal?.ToString("dd-MMM-yyyy") ?? "—")</strong> @if (t.ReceiptDeferred) { <span class="badge text-bg-secondary">@L["receipt deferred"]</span> }</div>
+                    <div class="col-sm-4">@L["Previous odometer"]: <strong>@(t.PreviousOdometerKm?.ToString("N0") ?? "—")</strong></div>
+                    <div class="col-sm-4">@L["Distance since last fill"]: <strong>@(t.DistanceSinceLastKm?.ToString("N0") ?? "—") km</strong></div>
+                    <div class="col-sm-4">@L["Efficiency"]: <strong>@(t.EfficiencyKmPerUnit?.ToString("0.00") ?? "—") km/@unit</strong> @if (t.ExpectedEfficiency is not null) { <span class="text-body-secondary">(@L["expected"] @t.ExpectedEfficiency)</span> }</div>
+                    <div class="col-sm-4">@L["Vehicle master"]: <strong>@(t.RegistrationNumber ?? L["not registered"].Value)</strong> @if (t.TankCapacity is not null) { <span class="text-body-secondary">(@L["tank"] @t.TankCapacity @unit)</span> }</div>
+                    <div class="col-sm-4">@L["Distance to station"]: <strong>@(t.DistanceToStationMeters?.ToString("N0") ?? "—") m</strong></div>
+                    <div class="col-sm-4">@L["Captured"]: @(t.CapturedOffline ? L["offline"].Value : L["online"].Value) · @L["received"] @Time.Format(t.ServerReceivedUtc, "dd-MMM HH:mm")</div>
+                </div>
+            </div>
+        </div>
+
+        @if (Me.Has(Permissions.FuelVerify))
+        {
+            <div class="card mb-3"><div class="card-header">@L["Correct a final value"]</div><div class="card-body">
+                <form method="post" asp-action="Correct" asp-route-id="@t.FuelTransactionID" class="row g-2 align-items-end">
+                    <div class="col-md-3"><label class="form-label small">@L["Field"]</label>
+                        <select name="field" class="form-select form-select-sm">@foreach (var fl in fields) { <option value="@fl.Key">@L[fl.Label]</option> }</select></div>
+                    <div class="col-md-3"><label class="form-label small">@L["Correct value"]</label><input name="value" required class="form-control form-control-sm" /></div>
+                    <div class="col-md-4"><label class="form-label small">@L["Reason"]</label><input name="reason" required minlength="5" maxlength="500" class="form-control form-control-sm" /></div>
+                    <div class="col-md-2"><button class="btn btn-sm btn-outline-primary w-100" data-confirm="@L["Apply this correction? It is recorded in the correction audit."]">@L["Apply"]</button></div>
+                </form>
+            </div></div>
+        }
+
+        <div class="card mb-3">
+            <div class="card-header">@L["Fuel rule alerts"] (@Model.Alerts.Count)</div>
+            <ul class="list-group list-group-flush small">
+                @if (Model.Alerts.Count == 0) { <li class="list-group-item text-body-secondary">@L["No fuel rules were triggered."]</li> }
+                @foreach (var a in Model.Alerts)
+                {
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between"><span class="mono fw-semibold">@a.RuleCode</span>
+                            <span>+@a.ScoreContribution · @HtmlHelpers.Badge(Labels.Risk(a.RiskLevel), Labels.RiskCss(a.RiskLevel)) · @Labels.AlertStatus(a.Status)</span></div>
+                        <div>@a.Explanation</div>
+                        @if (a.RelatedFuelTransactionID is not null) { <a asp-action="Details" asp-route-id="@a.RelatedFuelTransactionID">@L["Related transaction"]</a> }
+                        @if (a.ResolvedUtc is not null) { <div class="text-body-secondary">@a.ResolvedBy · @Time.Format(a.ResolvedUtc) · @a.ResolutionRemarks</div> }
+                    </li>
+                }
+            </ul>
+            <div class="card-footer small text-body-secondary">@L["Alerts can be acknowledged/resolved on the Fraud & Exception Alerts page."]</div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">@L["Correction audit"]</div>
+            <div class="table-responsive"><table class="table table-sm table-orient mb-0">
+                <thead><tr><th>@L["When"]</th><th>@L["Stage"]</th><th>@L["Field"]</th><th>@L["Detected"]</th><th>@L["Old"]</th><th>@L["New"]</th><th>@L["Reason"]</th><th>@L["By"]</th></tr></thead>
+                <tbody>
+                @if (Model.Corrections.Count == 0) { <tr><td colspan="8" class="text-body-secondary">@L["No corrections."]</td></tr> }
+                @foreach (var c in Model.Corrections)
+                {
+                    <tr><td>@Time.Format(c.CorrectedUtc)</td><td>@c.CorrectionStage</td><td>@c.FieldName</td><td>@c.DetectedValue</td><td>@c.OldValue</td><td>@c.NewValue</td><td class="small">@c.Reason</td><td>@c.CorrectedBy</td></tr>
+                }
+                </tbody>
+            </table></div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">@L["OCR results (all sources)"]</div>
+            <div class="table-responsive"><table class="table table-sm table-orient mb-0">
+                <thead><tr><th>@L["Field"]</th><th>@L["Source"]</th><th>@L["Detected"]</th><th>@L["Normalised"]</th><th>@L["Confidence"]</th><th>@L["Agrees"]</th><th>@L["Model"]</th><th>@L["ms"]</th></tr></thead>
+                <tbody>
+                @if (Model.Ocr.Count == 0) { <tr><td colspan="8" class="text-body-secondary">@L["No OCR results recorded."]</td></tr> }
+                @foreach (var o in Model.Ocr)
+                {
+                    <tr><td>@o.FieldName</td><td>@Labels.OcrSource(o.Source)</td><td>@o.DetectedText</td><td>@o.NormalizedValue</td><td>@(o.Confidence?.ToString("P0"))</td><td>@HtmlHelpers.YesNo(o.AgreesWithFinal)</td><td class="small">@o.ModelName</td><td>@o.DurationMs</td></tr>
+                }
+                </tbody>
+            </table></div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="mb-3"><partial name="_ReviewPanel" model="reviewModel" /></div>
+        <div class="mb-3"><partial name="_RuleResults" model="Model.Rules" /></div>
+        <div id="fuelMap" class="map-sm" @Html.MapAttributes(Model.Map)></div>
+        <div class="small text-body-secondary mt-1">
+            @if (t.IsMockLocation == true) { <span class="badge text-bg-danger">@L["mock fix"]</span> }
+            @if (t.MockLocationAppDetected) { <span class="badge text-bg-warning">@L["mock app"]</span> }
+            @if (t.RootIndicators) { <span class="badge text-bg-warning">@L["root indicators"]</span> }
+            @if (t.IsEmulator) { <span class="badge text-bg-danger">@L["emulator"]</span> }
+            @(t.Flags)
+        </div>
+    </div>
+</div>
+<partial name="_EvidenceModal" />
+@Html.JsonData("point-map-data", new
+{
+    points = new[] { t.Latitude is null ? null : new { lat = t.Latitude, lon = t.Longitude, acc = t.AccuracyMeters, label = "Fuel entry position", color = "#fd7e14", icon = "bi-fuel-pump" } }.Where(x => x is not null),
+    fence = t.StationLatitude is null ? null : new { lat = t.StationLatitude, lon = t.StationLongitude, radius = (int?)100, label = t.FuelStationName }
+})
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/map-common.js" asp-append-version="true"></script>
+    <script src="~/js/point-map.js" asp-append-version="true"></script>
+}

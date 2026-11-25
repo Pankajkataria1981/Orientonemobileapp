@@ -1,0 +1,36 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Orient.Infrastructure\Orient.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Pure (no MAUI) mobile core logic, compiled here so it can be unit-tested on the build machine -->
+    <Compile Include="..\..\src\Orient.Mobile\Core\TrustedClock.cs" Link="MobileCore\TrustedClock.cs" />
+    <Compile Include="..\..\src\Orient.Mobile\Core\OfflineUnlockVerifier.cs" Link="MobileCore\OfflineUnlockVerifier.cs" />
+    <Compile Include="..\..\src\Orient.Mobile\Core\FaceTracking.cs" Link="MobileCore\FaceTracking.cs" />
+    <Compile Include="..\..\src\Orient.Mobile\Core\Ocr\OcrParsers.cs" Link="MobileCore\OcrParsers.cs" />
+    <Compile Include="..\..\src\Orient.Mobile\Core\OcrValueBuilder.cs" Link="MobileCore\OcrValueBuilder.cs" />
+    <!-- Enterprise modules: access rules / dynamic menu, connectivity + GPS integrity state machines, event ingest, salary, inbox, leave form -->
+    <Compile Include="..\..\src\Orient.Mobile\Core\Enterprise\*.cs" LinkBase="MobileCore\Enterprise" />
+  </ItemGroup>
+
+</Project>

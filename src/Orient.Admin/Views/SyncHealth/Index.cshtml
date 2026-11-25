@@ -1,0 +1,54 @@
+@model Orient.Admin.Controllers.SyncHealthViewModel
+@{
+    ViewData["Title"] = L["Pending Synchronisation"];
+    string Owner(byte t, Guid id) => t switch
+    {
+        1 => Url.Action("Details", "Attendance", new { id })!, 3 => Url.Action("Details", "Visit", new { id })!, 4 => Url.Action("Details", "Fuel", new { id })!, _ => "#"
+    };
+}
+<div class="page-header"><div><h1><i class="bi bi-arrow-repeat me-2 text-teal"></i>@L["Pending Synchronisation"]</h1>
+    <div class="subtitle">@L["Phones keep unsynchronised data in their encrypted outbox. Counts below are from the last heartbeat each phone sent."]</div></div></div>
+<form method="get" class="filter-bar d-flex flex-wrap gap-2 align-items-end">
+    <div><label class="form-label">@L["Department"]</label><select name="departmentId" class="form-select form-select-sm">@Html.Options(Model.Departments, Model.DepartmentId)</select></div>
+    <div class="form-check mb-1"><input type="checkbox" class="form-check-input" name="onlyProblems" value="true" id="op" @(Model.OnlyProblems ? "checked" : "") /><label class="form-check-label small" for="op">@L["Only devices with sync problems"]</label></div>
+    <button class="btn btn-sm btn-primary"><i class="bi bi-funnel"></i> @L["Apply"]</button>
+</form>
+<div class="card mb-3">
+    <div class="card-header">@L["Devices"] (@Model.Devices.Count) · @Model.Devices.Count(d => d.HasSyncProblem) @L["with problems"]</div>
+    <div class="table-responsive"><table class="table table-sm table-hover table-orient">
+        <thead><tr><th>@L["Employee"]</th><th>@L["Device"]</th><th>@L["Last heartbeat"]</th><th>@L["Last successful sync"]</th>
+            <th class="text-end">@L["Pending tx"]</th><th class="text-end">@L["Pending GPS"]</th><th class="text-end">@L["Pending evidence"]</th><th class="text-end">@L["Missing evidence > 1 h"]</th>
+            <th class="text-end">@L["API errors 24 h"]</th><th>@L["Permissions"]</th><th>@L["Last error"]</th><th></th></tr></thead>
+        <tbody>
+        @if (Model.Devices.Count == 0) { <tr><td colspan="12" class="text-center text-body-secondary py-4">@L["No devices."]</td></tr> }
+        @foreach (var d in Model.Devices)
+        {
+            <tr class="@(d.HasSyncProblem ? "table-warning" : "")">
+                <td>@d.FullName <span class="small text-body-secondary">(@d.EmployeeCode)</span></td>
+                <td class="small">@d.Model · @d.AppVersion<div>@HtmlHelpers.Badge(Labels.DeviceStatus(d.DeviceStatus), Labels.DeviceStatusCss(d.DeviceStatus))</div></td>
+                <td class="small">@Time.Format(d.LastHeartbeatUtc)</td><td class="small">@Time.Format(d.LastSuccessfulSyncUtc)</td>
+                <td class="text-end">@(d.PendingTransactions ?? 0)</td><td class="text-end">@(d.PendingGpsPoints ?? 0)</td><td class="text-end">@(d.PendingEvidence ?? 0)</td>
+                <td class="text-end">@d.MissingEvidenceOver1h</td><td class="text-end">@d.ApiErrors24h</td>
+                <td class="small">@L["GPS"] @HtmlHelpers.YesNo(d.LocationPermissionGranted) @L["BG"] @HtmlHelpers.YesNo(d.BackgroundLocationGranted) @L["On"] @HtmlHelpers.YesNo(d.LocationServicesEnabled) @L["Batt.opt."] @HtmlHelpers.YesNo(d.BatteryOptimizationIgnored)</td>
+                <td class="small text-danger">@d.LastSyncError @d.LastErrorCode</td>
+                <td><a asp-controller="Device" asp-action="Details" asp-route-id="@d.DeviceID" class="btn btn-sm btn-outline-primary">@L["Device"]</a></td>
+            </tr>
+        }
+        </tbody></table></div>
+</div>
+<div class="card">
+    <div class="card-header">@L["Evidence declared but not yet received"] (@Model.Missing.Total)</div>
+    <div class="table-responsive"><table class="table table-sm table-orient">
+        <thead><tr><th>@L["Declared"]</th><th>@L["Employee"]</th><th>@L["Kind"]</th><th>@L["Captured"]</th><th class="text-end">@L["Size"]</th><th class="text-end">@L["Attempts"]</th><th>@L["Last upload error"]</th><th></th></tr></thead>
+        <tbody>
+        @if (Model.Missing.Items.Count == 0) { <tr><td colspan="8" class="text-center text-body-secondary py-3">@L["All declared evidence has been received."]</td></tr> }
+        @foreach (var m in Model.Missing.Items)
+        {
+            <tr><td class="small">@Time.Format(m.DeclaredUtc) <span class="text-body-secondary" data-ago-utc="@DateTime.SpecifyKind(m.DeclaredUtc, DateTimeKind.Utc).ToString("O")"></span></td>
+                <td>@m.FullName <span class="small text-body-secondary">(@m.EmployeeCode)</span></td><td>@Labels.EvidenceKind(m.Kind)</td><td class="small">@Time.Format(m.CapturedUtc)</td>
+                <td class="text-end">@((m.DeclaredSizeBytes / 1024.0).ToString("N0")) KB</td><td class="text-end">@m.UploadAttempts</td><td class="small text-danger">@m.LastUploadError</td>
+                <td><a href="@Owner(m.OwnerType, m.OwnerID)" class="btn btn-sm btn-outline-primary">@L["Record"]</a></td></tr>
+        }
+        </tbody></table></div>
+    <div class="card-footer"><partial name="_Pager" model="PagerModel.Of(Model.Missing)" /></div>
+</div>

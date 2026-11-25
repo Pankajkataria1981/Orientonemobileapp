@@ -1,0 +1,18 @@
+@host = http://localhost:5057
+
+GET {{host}}/health
+Accept: application/json
+
+###
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "employeeCode": "EMP001",
+  "password": "<password>",
+  "device": { "deviceId": "6f0d3c86-6f53-4c55-9d7e-2b2a6b1a1a11", "platform": "android", "manufacturer": "Test", "model": "Dev", "osVersion": "14", "appVersion": "1.0.0", "appBuild": 1 }
+}
+
+###
+GET {{host}}/api/v1/settings/company
+Accept: application/json

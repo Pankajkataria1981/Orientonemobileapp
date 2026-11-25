@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Editable OCR value: shows what was read, the editable final value and (when changed) the correction reason. BindingContext = ViewModels.OcrField -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:loc="clr-namespace:Orient.Mobile.Services"
+             x:Class="Orient.Mobile.Views.OcrFieldView"
+             x:Name="Self">
+    <VerticalStackLayout Spacing="4">
+        <Label Text="{Binding Source={x:Reference Self}, Path=Title}" Style="{StaticResource FieldLabel}" />
+        <Label Text="{Binding DetectedLabel}" Style="{StaticResource Muted}" IsVisible="{Binding HasDetected}" />
+        <Entry x:Name="ValueEntry" Text="{Binding Value}" IsReadOnly="{Binding IsEditable, Converter={StaticResource Not}}"
+               IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" FontSize="20" FontFamily="OpenSansSemibold" />
+        <VerticalStackLayout IsVisible="{Binding ShowReason}" Spacing="2">
+            <Label Text="{loc:Tr Fuel_CorrectionReason}" Style="{StaticResource FieldLabel}" TextColor="{StaticResource Warning}" />
+            <Entry Text="{Binding Reason}" MaxLength="200" />
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentView>

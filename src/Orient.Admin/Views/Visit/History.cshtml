@@ -1,0 +1,57 @@
+@model Orient.Admin.Controllers.VisitHistoryViewModel
+@{
+    ViewData["Title"] = L["Visit History"];
+    var f = Model.Filter;
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-clock-history me-2 text-teal"></i>@L["Visit History"]</h1></div>
+    <a asp-action="Dashboard" class="btn btn-sm btn-outline-primary"><i class="bi bi-geo-alt"></i> @L["Visit Dashboard"]</a>
+</div>
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <div class="col-6 col-md-2"><label class="form-label">@L["From"]</label><input type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["To"]</label><input type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Department"]</label><select name="departmentId" class="form-select form-select-sm">@Html.Options(Model.Departments, f.DepartmentId)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Employee"]</label><select name="employeeId" class="form-select form-select-sm">@Html.Options(Model.Employees, f.EmployeeId)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Status"]</label><select name="status" class="form-select form-select-sm">@Html.Options(Enumerable.Range(1, 6).Select(i => new SelectItem(i.ToString(), Labels.VisitStatus((byte)i))), f.Status)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Verification"]</label><select name="verification" class="form-select form-select-sm">@Html.Options(Enumerable.Range(0, 5).Select(i => new SelectItem(i.ToString(), Labels.Verification((byte)i))), f.Verification)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Visit type"]</label><select name="visitTypeId" class="form-select form-select-sm">@Html.Options(Model.Types, f.VisitTypeId)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Purpose"]</label><select name="purposeId" class="form-select form-select-sm">@Html.Options(Model.Purposes, f.PurposeId)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Outcome"]</label><select name="outcome" class="form-select form-select-sm">@Html.Options(new byte[] { 1, 2, 3, 4, 5, 9 }.Select(i => new SelectItem(i.ToString(), Labels.Outcome(i))), f.Outcome)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Party"]</label><input name="party" value="@f.Party" class="form-control form-control-sm" /></div>
+    <div class="col-6 col-md-2"><div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="followUpOnly" value="true" id="fu" @(f.FollowUpOnly ? "checked" : "") /><label class="form-check-label small" for="fu">@L["Follow-up required"]</label></div></div>
+    <div class="col-6 col-md-2"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-funnel"></i> @L["Apply"]</button></div>
+</form>
+<div class="card">
+    <div class="table-responsive"><table class="table table-sm table-hover table-orient">
+        <thead><tr>
+            <th><partial name="_SortHeader" model='new SortHeaderModel("date", "Date")' /></th>
+            <th><partial name="_SortHeader" model='new SortHeaderModel("employee", "Employee")' /></th>
+            <th><partial name="_SortHeader" model='new SortHeaderModel("party", "Party")' /></th>
+            <th>@L["Type / purpose"]</th>
+            <th><partial name="_SortHeader" model='new SortHeaderModel("checkin", "Check-in")' /></th><th>@L["Check-out"]</th>
+            <th class="text-end"><partial name="_SortHeader" model='new SortHeaderModel("duration", "Duration")' /></th>
+            <th><partial name="_SortHeader" model='new SortHeaderModel("status", "Status")' /></th><th>@L["Outcome"]</th><th>@L["Verification"]</th>
+            <th><partial name="_SortHeader" model='new SortHeaderModel("risk", "Risk")' /></th><th></th></tr></thead>
+        <tbody>
+        @if (Model.Rows.Items.Count == 0) { <tr><td colspan="12" class="text-center text-body-secondary py-4">@L["No visits match the filters."]</td></tr> }
+        @foreach (var v in Model.Rows.Items)
+        {
+            <tr>
+                <td class="text-nowrap">@v.VisitDateLocal.ToString("dd-MMM-yyyy")</td>
+                <td>@v.FullName <span class="small text-body-secondary">(@v.EmployeeCode)</span></td>
+                <td>@v.PartyName @if (!v.Planned) { <span class="badge text-bg-light border">@L["unplanned"]</span> }</td>
+                <td class="small">@v.VisitTypeName<div class="text-body-secondary">@v.PurposeName</div></td>
+                <td class="text-nowrap">@Time.Format(v.DeviceCheckInUtc, "HH:mm")@if (v.CheckInDistanceFromPlannedMeters is not null) { <div class="small text-body-secondary">@v.CheckInDistanceFromPlannedMeters.Value.ToString("N0") m @L["from plan"]</div> }</td>
+                <td class="text-nowrap">@Time.Format(v.DeviceCheckOutUtc, "HH:mm")</td>
+                <td class="text-end">@(v.DurationMinutes is null ? "—" : v.DurationMinutes + " min")</td>
+                <td>@HtmlHelpers.Badge(Labels.VisitStatus(v.Status), Labels.VisitStatusCss(v.Status))</td>
+                <td class="small">@Labels.Outcome(v.Outcome)@if (v.FollowUpRequired) { <i class="bi bi-arrow-return-right text-warning ms-1" title="@L["Follow-up required"]"></i> }</td>
+                <td>@HtmlHelpers.Badge(Labels.Verification(v.VerificationStatus), Labels.VerificationCss(v.VerificationStatus))</td>
+                <td>@HtmlHelpers.Badge(Labels.Risk(v.RiskLevel), Labels.RiskCss(v.RiskLevel))</td>
+                <td><a asp-action="Details" asp-route-id="@v.VisitID" class="btn btn-sm btn-outline-primary">@L["Open"]</a></td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+    <div class="card-footer"><partial name="_Pager" model="PagerModel.Of(Model.Rows)" /></div>
+</div>

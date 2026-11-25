@@ -1,0 +1,13 @@
+﻿@using Orient.Admin
+@using Orient.Admin.Models
+@using Orient.Admin.Infrastructure
+@using Orient.Admin.Security
+@using Orient.Admin.Data
+@using Orient.Admin.Services
+@using Orient.Domain
+@using Microsoft.Extensions.Localization
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject IStringLocalizer<SharedResource> L
+@inject ICurrentUser Me
+@inject PortalTime Time
+@inject Microsoft.Extensions.Options.IOptions<MapOptions> MapCfg

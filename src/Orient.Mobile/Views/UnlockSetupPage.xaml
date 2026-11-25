@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:controls="clr-namespace:Orient.Mobile.Controls"
+                     xmlns:views="clr-namespace:Orient.Mobile.Views"
+                     xmlns:loc="clr-namespace:Orient.Mobile.Services"
+                     x:Class="Orient.Mobile.Views.UnlockSetupPage">
+    <ScrollView>
+        <VerticalStackLayout Padding="20,32,20,24" Spacing="10">
+            <Label Text="{loc:Tr UnlockSetup_Title}" Style="{StaticResource Title}" />
+            <Label Text="{loc:Tr UnlockSetup_Intro}" Style="{StaticResource Muted}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding BiometricAvailable}">
+                        <Label controls:TapToggle.For="{x:Reference Tt1}" Text="{loc:Tr UnlockSetup_EnableBiometric}" VerticalOptions="Center" FontSize="16" />
+                        <Switch x:Name="Tt1" Grid.Column="1" IsToggled="{Binding EnableBiometric}" />
+                    </Grid>
+                    <Label Text="{loc:Tr UnlockSetup_BiometricUnavailable}" Style="{StaticResource Muted}"
+                           IsVisible="{Binding BiometricAvailable, Converter={StaticResource Not}}" />
+                </VerticalStackLayout>
+            </Border>
+            <Label Text="{loc:Tr UnlockSetup_Pin}" Style="{StaticResource FieldLabel}" />
+            <Entry Text="{Binding Pin}" IsPassword="True" Keyboard="Numeric" MaxLength="8" />
+            <Label Text="{loc:Tr UnlockSetup_PinConfirm}" Style="{StaticResource FieldLabel}" />
+            <Entry Text="{Binding PinConfirm}" IsPassword="True" Keyboard="Numeric" MaxLength="8" />
+            <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding ErrorMessage, Converter={StaticResource HasText}}" />
+            <Button Text="{loc:Tr UnlockSetup_Save}" Command="{Binding SaveCommand}" />
+            <Button Text="{loc:Tr Common_Skip}" Style="{StaticResource LinkButton}" Command="{Binding SkipCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</views:ViewModelPage>

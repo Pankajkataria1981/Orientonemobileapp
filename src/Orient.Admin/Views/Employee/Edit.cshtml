@@ -1,0 +1,129 @@
+@model Orient.Admin.Controllers.EmployeeEditViewModel
+@{
+    var f = Model.Form;
+    var isNew = f.EmployeeID is null;
+    ViewData["Title"] = isNew ? L["New employee"] : f.FullName;
+    var dis = Model.CanManage ? "" : "disabled";
+    var isSelf = f.EmployeeID == Me.EmployeeId;
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-person-vcard me-2 text-teal"></i>@ViewData["Title"] @if (!isNew) { <small class="text-body-secondary mono">@f.EmployeeCode</small> }</h1>
+        @if (!isNew && Model.Credential is { } c)
+        {
+            <div class="subtitle">@L["Last login"]: @Time.Format(c.LastLoginUtc) · @L["Password changed"]: @Time.Format(c.PasswordChangedUtc)
+                @if (c.MustChange) { <span class="badge text-bg-warning">@L["must change password"]</span> }
+                @if (c.LockoutEndUtc > DateTime.UtcNow) { <span class="badge text-bg-danger">@L["locked until"] @Time.Format(c.LockoutEndUtc)</span> }</div>
+        }
+    </div>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> @L["Back"]</a>
+</div>
+
+<form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@f.EmployeeID">
+    <div asp-validation-summary="All" class="text-danger small mb-2"></div>
+    <div class="row g-3">
+        <div class="col-xl-6">
+            <div class="card h-100"><div class="card-header">@L["Profile"]</div><div class="card-body row g-2">
+                <div class="col-md-4"><label class="form-label">@L["Employee code"] *</label><input name="EmployeeCode" value="@f.EmployeeCode" required maxlength="30" class="form-control" @dis /></div>
+                <div class="col-md-8"><label class="form-label">@L["Full name"] *</label><input name="FullName" value="@f.FullName" required maxlength="150" class="form-control" @dis /></div>
+                <div class="col-md-8"><label class="form-label">@L["Hindi name"]</label><input name="FullNameHindi" value="@f.FullNameHindi" maxlength="150" class="form-control" lang="hi" @dis /></div>
+                <div class="col-md-4"><label class="form-label">@L["Language"]</label><select name="PreferredLanguage" class="form-select" @dis>@Html.Options(new[] { new SelectItem("en", "English"), new SelectItem("hi", "हिंदी"), new SelectItem("hi-Latn", "Hinglish") }, f.PreferredLanguage, null)</select></div>
+                <div class="col-md-6"><label class="form-label">@L["Department"]</label><select name="DepartmentID" class="form-select" @dis>@Html.Options(Model.Departments, f.DepartmentID, "—")</select></div>
+                <div class="col-md-6"><label class="form-label">@L["Designation"]</label><input name="Designation" value="@f.Designation" maxlength="100" class="form-control" @dis /></div>
+                <div class="col-md-6"><label class="form-label">@L["Manager"]</label><select name="ManagerEmployeeID" class="form-select" @dis>@Html.Options(Model.Managers, f.ManagerEmployeeID, "—")</select></div>
+                <div class="col-md-6"><label class="form-label">@L["Date of joining"]</label><input type="date" name="DateOfJoiningLocal" value="@f.DateOfJoiningLocal?.ToString("yyyy-MM-dd")" class="form-control" @dis /></div>
+                <div class="col-md-6"><label class="form-label">@L["Mobile"]</label><input name="Mobile" value="@f.Mobile" maxlength="20" class="form-control" @dis /></div>
+                <div class="col-md-6"><label class="form-label">@L["E-mail"]</label><input type="email" name="Email" value="@f.Email" maxlength="256" class="form-control" @dis /></div>
+                <div class="col-12 d-flex flex-wrap gap-3 mt-2">
+                    <div class="form-check"><input type="checkbox" class="form-check-input" name="IsFieldEmployee" value="true" id="fe" @(f.IsFieldEmployee ? "checked" : "") @dis /><input type="hidden" name="IsFieldEmployee" value="false" /><label class="form-check-label" for="fe">@L["Field employee (tracked)"]</label></div>
+                    <div class="form-check"><input type="checkbox" class="form-check-input" name="IsMobileUser" value="true" id="mu" @(f.IsMobileUser ? "checked" : "") @dis /><input type="hidden" name="IsMobileUser" value="false" /><label class="form-check-label" for="mu">@L["Mobile app user"]</label></div>
+                    <div class="form-check"><input type="checkbox" class="form-check-input" name="IsPortalUser" value="true" id="pu" @(f.IsPortalUser ? "checked" : "") @dis /><input type="hidden" name="IsPortalUser" value="false" /><label class="form-check-label" for="pu">@L["Portal user"]</label></div>
+                    <input type="hidden" name="IsActive" value="@(f.IsActive ? "true" : "false")" />
+                </div>
+            </div></div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card mb-3"><div class="card-header">@L["Roles"]</div><div class="card-body">
+                @if (!Model.CanAssignRoles || isSelf)
+                {
+                    <div class="small text-body-secondary mb-2">@(isSelf ? L["You cannot change your own roles."] : L["Role assignment requires the role.manage permission. New employees receive the Employee role."])</div>
+                }
+                <div class="row">
+                @foreach (var r in Model.Roles)
+                {
+                    var rid = int.Parse(r.Value);
+                    <div class="col-md-6 form-check ms-2"><input type="checkbox" class="form-check-input" name="RoleIds" value="@rid" id="role@(rid)" @(f.RoleIds.Contains(rid) ? "checked" : "") @(Model.CanAssignRoles && !isSelf && Model.CanManage ? "" : "disabled") /><label class="form-check-label small" for="role@(rid)">@r.Text</label></div>
+                }
+                </div>
+            </div></div>
+            <div class="card"><div class="card-header">@L["Reporting locations & attendance categories"]</div><div class="card-body">
+                <div class="row">
+                    <div class="col-md-7">
+                        <div class="small fw-semibold mb-1">@L["Reporting locations"] <span class="text-body-secondary fw-normal">(@L["radio = primary"])</span></div>
+                        @if (Model.Locations.Count == 0) { <div class="small text-body-secondary">@L["No reporting locations defined yet."] <a asp-controller="ReportingLocation" asp-action="Edit">@L["Add one"]</a></div> }
+                        @foreach (var l in Model.Locations)
+                        {
+                            var lid = int.Parse(l.Value);
+                            <div class="d-flex align-items-center gap-2 small">
+                                <input type="checkbox" class="form-check-input mt-0" name="LocationIds" value="@lid" id="loc@(lid)" @(f.LocationIds.Contains(lid) ? "checked" : "") @dis />
+                                <input type="radio" class="form-check-input mt-0" name="PrimaryLocationId" value="@lid" title="@L["Primary"]" @(f.PrimaryLocationId == lid ? "checked" : "") @dis />
+                                <label for="loc@(lid)">@l.Text</label>
+                            </div>
+                        }
+                    </div>
+                    <div class="col-md-5">
+                        <div class="small fw-semibold mb-1">@L["Allowed attendance categories"]</div>
+                        @for (byte cat = 1; cat <= 5; cat++)
+                        {
+                            <div class="form-check small"><input type="checkbox" class="form-check-input" name="Categories" value="@cat" id="cat@(cat)" @(f.Categories.Contains(cat) ? "checked" : "") @dis /><label class="form-check-label" for="cat@(cat)">@Labels.Category(cat)</label></div>
+                        }
+                    </div>
+                </div>
+            </div></div>
+        </div>
+    </div>
+    @if (Model.CanManage)
+    {
+        <div class="mt-3"><button class="btn btn-primary"><i class="bi bi-save"></i> @(isNew ? L["Create employee & issue temporary password"] : L["Save"])</button></div>
+    }
+</form>
+
+@if (!isNew && Model.CanManage && !isSelf)
+{
+    <div class="row g-3 mt-1">
+        <div class="col-md-6"><div class="card border-warning"><div class="card-header">@L["Reset password"]</div><div class="card-body">
+            <form method="post" asp-action="ResetPassword" asp-route-id="@f.EmployeeID" class="d-flex gap-2" data-confirm="@L["Issue a new temporary password? The current password stops working and all app sessions are signed out."]">
+                <input name="reason" required minlength="3" class="form-control form-control-sm" placeholder="@L["Reason (e.g. ticket number)"]" />
+                <button class="btn btn-sm btn-warning text-nowrap"><i class="bi bi-key"></i> @L["Reset"]</button></form>
+            <div class="small text-body-secondary mt-1">@L["A new temporary password is generated and shown once. The employee must change it at next sign-in."]</div>
+        </div></div></div>
+        <div class="col-md-6"><div class="card border-danger"><div class="card-header">@(f.IsActive ? L["Deactivate employee"] : L["Reactivate employee"])</div><div class="card-body">
+            <form method="post" asp-action="SetActive" asp-route-id="@f.EmployeeID" class="d-flex gap-2" data-confirm="@L["Change the account status?"]">
+                <input type="hidden" name="active" value="@(f.IsActive ? "false" : "true")" />
+                <input name="reason" required minlength="3" class="form-control form-control-sm" placeholder="@L["Reason"]" />
+                <button class="btn btn-sm @(f.IsActive ? "btn-danger" : "btn-success") text-nowrap">@(f.IsActive ? L["Deactivate"] : L["Reactivate"])</button></form>
+            <div class="small text-body-secondary mt-1">@L["Deactivation signs the employee out of the portal and revokes all mobile refresh tokens. Records are kept."]</div>
+        </div></div></div>
+    </div>
+}
+
+@if (!isNew)
+{
+    <div class="card mt-3">
+        <div class="card-header d-flex justify-content-between"><span>@L["Devices"] (@Model.Devices.Count)</span>
+            @if (Me.Has(Permissions.DeviceManage)) { <a asp-controller="Device" asp-action="Index" asp-route-employeeId="@f.EmployeeID" class="small">@L["Manage devices"]</a> }</div>
+        <div class="table-responsive"><table class="table table-sm table-orient mb-0">
+            <thead><tr><th>@L["Device"]</th><th>@L["Status"]</th><th>@L["App"]</th><th>@L["Last heartbeat"]</th><th>@L["Last sync"]</th><th>@L["Pending"]</th><th></th></tr></thead>
+            <tbody>
+            @if (Model.Devices.Count == 0) { <tr><td colspan="7" class="text-body-secondary">@L["No device registered yet (the first app login registers the device)."]</td></tr> }
+            @foreach (var d in Model.Devices)
+            {
+                <tr><td>@d.Manufacturer @d.Model <div class="mono small text-body-secondary">@d.DeviceID</div></td>
+                    <td>@HtmlHelpers.Badge(Labels.DeviceStatus(d.Status), Labels.DeviceStatusCss(d.Status))</td><td>@d.AppVersion</td>
+                    <td>@Time.Format(d.LastHeartbeatUtc)</td><td>@Time.Format(d.LastSuccessfulSyncUtc)</td>
+                    <td class="small">@d.PendingTransactions tx · @d.PendingGpsPoints gps · @d.PendingEvidence ev</td>
+                    <td>@if (Me.Has(Permissions.DeviceManage)) { <a asp-controller="Device" asp-action="Details" asp-route-id="@d.DeviceID" class="btn btn-sm btn-outline-primary">@L["Open"]</a> }</td></tr>
+            }
+            </tbody>
+        </table></div>
+    </div>
+}

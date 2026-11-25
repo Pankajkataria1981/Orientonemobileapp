@@ -1,0 +1,113 @@
+@model Orient.Admin.Controllers.SecurityAuditViewModel
+@{
+    ViewData["Title"] = L["Security Audit"];
+    var f = Model.Filter;
+}
+<div class="page-header"><div><h1><i class="bi bi-shield-check me-2 text-teal"></i>@L["Security Audit"]</h1>
+    <div class="subtitle">@L["AppAuditLog is append-only and SHA-256 hash-chained; any modified or deleted row breaks the chain."]</div></div>
+    @if (Me.Has(Permissions.SecurityAlerts)) { <a asp-controller="SecurityDashboard" asp-action="Index" class="btn btn-sm btn-outline-primary"><i class="bi bi-shield-exclamation"></i> @L["Security Dashboard"]</a> }</div>
+
+<div class="card mb-3"><div class="card-body">
+    <form method="post" asp-action="VerifyChain" class="row g-2 align-items-end">
+        <div class="col-auto"><label class="form-label small">@L["From AuditID (optional)"]</label><input type="number" name="fromAuditId" min="1" class="form-control form-control-sm" /></div>
+        <div class="col-auto"><label class="form-label small">@L["To AuditID (optional)"]</label><input type="number" name="toAuditId" min="1" class="form-control form-control-sm" /></div>
+        <div class="col-auto"><button class="btn btn-primary btn-sm"><i class="bi bi-link-45deg"></i> @L["Verify hash chain"]</button></div>
+    </form>
+    @if (Model.Chain is { } c)
+    {
+        <div class="alert @(c.IsValid ? "alert-success" : "alert-danger") mt-3 mb-0">
+            <div class="fw-semibold"><i class="bi @(c.IsValid ? "bi-patch-check" : "bi-x-octagon") me-1"></i>@(c.IsValid ? L["Chain is VALID"] : L["Chain is BROKEN"])</div>
+            <div class="small">@L["Rows checked"]: @c.RowsChecked · @L["range"] @c.FromAuditID – @c.ToAuditID · @L["verified"] @Time.Format(c.VerifiedUtc, "dd-MMM-yyyy HH:mm:ss")</div>
+            @if (!c.IsValid) { <div class="small">@L["First broken AuditID"]: <strong>@c.FirstBrokenAuditID</strong> · @L["Problem"]: @c.Problem</div> }
+            <div class="small mono text-break-all">@L["Head row hash"]: @c.HeadHex</div>
+            <div class="small">@L["Record the head hash outside the database (e.g. e-mail / register) to detect tail truncation later."]</div>
+        </div>
+    }
+</div></div>
+
+<ul class="nav nav-tabs mb-2">
+    @foreach (var t in new[] { ("audit", "Audit log"), ("logins", "Login audit"), ("security", "Security events"), ("access", "Data access log") })
+    {
+        <li class="nav-item"><a class="nav-link @(f.Tab == t.Item1 ? "active" : "")" asp-route-tab="@t.Item1">@L[t.Item2]</a></li>
+    }
+</ul>
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <input type="hidden" name="tab" value="@f.Tab" />
+    <div class="col-6 col-md-2"><label class="form-label">@L["From"]</label><input type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["To"]</label><input type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Person"]</label><input name="actor" value="@f.Actor" class="form-control form-control-sm" /></div>
+    @if (f.Tab == "audit")
+    {
+        <div class="col-6 col-md-2"><label class="form-label">@L["Entity type"]</label><select name="entityType" class="form-select form-select-sm">@Html.Options(Model.EntityTypes.Select(e => new SelectItem(e, e)), f.EntityType)</select></div>
+        <div class="col-6 col-md-2"><label class="form-label">@L["Entity id"]</label><input name="entityId" value="@f.EntityId" class="form-control form-control-sm" /></div>
+    }
+    @if (f.Tab == "logins")
+    {
+        <div class="col-6 col-md-2"><label class="form-label">@L["Result"]</label><select name="result" class="form-select form-select-sm">@Html.Options(Enumerable.Range(0, 9).Select(i => new SelectItem(i.ToString(), Labels.LoginResult((byte)i))), f.Result)</select></div>
+    }
+    @if (f.Tab != "logins")
+    {
+        <div class="col-6 col-md-1"><label class="form-label">@(f.Tab == "audit" ? L["Action"] : L["Type"])</label><input name="action" value="@f.Action" class="form-control form-control-sm" /></div>
+    }
+    <div class="col-6 col-md-1"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-funnel"></i></button></div>
+</form>
+
+<div class="card"><div class="table-responsive">
+@if (Model.Audit is { } a)
+{
+    <table class="table table-sm table-orient">
+        <thead><tr><th>ID</th><th>@L["When"]</th><th>@L["Actor"]</th><th>@L["Action"]</th><th>@L["Entity"]</th><th>@L["Old → new values"]</th><th>IP</th></tr></thead>
+        <tbody>
+        @foreach (var r in a.Items)
+        {
+            <tr><td class="mono small">@r.AuditID</td><td class="small text-nowrap">@Time.Format(r.OccurredUtc, "dd-MMM-yyyy HH:mm:ss")</td>
+                <td class="small">@(r.ActorName ?? r.ActorType)</td><td class="small fw-semibold">@r.Action</td><td class="small">@r.EntityType <span class="mono">@r.EntityID</span></td>
+                <td class="small mono text-break-all" style="max-width:520px">@if (r.OldValues is not null) { <div class="text-danger">− @r.OldValues</div> }@if (r.NewValues is not null) { <div class="text-success">+ @r.NewValues</div> }</td>
+                <td class="small">@r.IpAddress</td></tr>
+        }
+        </tbody></table>
+    <div class="card-footer"><partial name="_Pager" model="PagerModel.Of(a)" /></div>
+}
+@if (Model.Logins is { } l)
+{
+    <table class="table table-sm table-orient">
+        <thead><tr><th>@L["When"]</th><th>@L["Code entered"]</th><th>@L["Employee"]</th><th>@L["Channel"]</th><th>@L["Result"]</th><th>IP</th><th>@L["Details"]</th></tr></thead>
+        <tbody>
+        @foreach (var r in l.Items)
+        {
+            <tr><td class="small text-nowrap">@Time.Format(r.AttemptUtc, "dd-MMM-yyyy HH:mm:ss")</td><td class="mono">@r.EmployeeCodeEntered</td><td>@r.FullName</td><td>@r.Channel</td>
+                <td>@HtmlHelpers.Badge(Labels.LoginResult(r.Result), r.Result == 0 ? "text-bg-success" : r.Result is 7 or 8 ? "text-bg-info" : "text-bg-danger")</td>
+                <td class="small">@r.IpAddress</td><td class="small">@r.Details @r.AppVersion</td></tr>
+        }
+        </tbody></table>
+    <div class="card-footer"><partial name="_Pager" model="PagerModel.Of(l)" /></div>
+}
+@if (Model.Events is { } s)
+{
+    <table class="table table-sm table-orient">
+        <thead><tr><th>@L["When"]</th><th>@L["Event"]</th><th>@L["Severity"]</th><th>@L["Employee"]</th><th>@L["Device"]</th><th>IP</th><th>@L["Details"]</th></tr></thead>
+        <tbody>
+        @if (s.Items.Count == 0) { <tr><td colspan="7" class="text-center text-body-secondary py-3">@L["No security events."]</td></tr> }
+        @foreach (var r in s.Items)
+        {
+            <tr><td class="small text-nowrap">@Time.Format(r.OccurredUtc, "dd-MMM-yyyy HH:mm:ss")</td><td class="mono small">@r.EventType</td>
+                <td>@HtmlHelpers.Badge(Labels.Severity(r.Severity), Labels.SeverityCss(r.Severity))</td><td>@r.FullName</td><td class="mono small">@r.DeviceID</td><td class="small">@r.IpAddress</td><td class="small">@r.Details</td></tr>
+        }
+        </tbody></table>
+    <div class="card-footer"><partial name="_Pager" model="PagerModel.Of(s)" /></div>
+}
+@if (Model.Access is { } x)
+{
+    <table class="table table-sm table-orient">
+        <thead><tr><th>@L["When"]</th><th>@L["Viewer"]</th><th>@L["Subject"]</th><th>@L["Access type"]</th><th>@L["Entity"]</th><th>IP</th><th>@L["Details"]</th></tr></thead>
+        <tbody>
+        @if (x.Items.Count == 0) { <tr><td colspan="7" class="text-center text-body-secondary py-3">@L["No entries."]</td></tr> }
+        @foreach (var r in x.Items)
+        {
+            <tr><td class="small text-nowrap">@Time.Format(r.AccessedUtc, "dd-MMM-yyyy HH:mm:ss")</td><td>@r.Viewer</td><td>@r.Subject</td><td class="mono small">@r.AccessType</td>
+                <td class="small">@r.EntityType <span class="mono">@r.EntityID</span></td><td class="small">@r.IpAddress</td><td class="small">@r.Details</td></tr>
+        }
+        </tbody></table>
+    <div class="card-footer"><partial name="_Pager" model="PagerModel.Of(x)" /></div>
+}
+</div></div>

@@ -1,0 +1,31 @@
+@model IReadOnlyList<Orient.Admin.Data.LocationForm>
+@{
+    ViewData["Title"] = L["Reporting Locations"];
+    var inc = ViewData["IncludeInactive"] as bool? ?? false;
+}
+@section Styles { <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" /> }
+<div class="page-header"><div><h1><i class="bi bi-pin-map me-2 text-teal"></i>@L["Reporting Locations"]</h1><div class="subtitle">@L["Geofences used for attendance (office / reporting place / site)."]</div></div>
+    <div class="d-flex gap-2">
+        <a asp-route-includeInactive="@(!inc)" class="btn btn-sm btn-outline-secondary">@(inc ? L["Hide inactive"] : L["Show inactive"])</a>
+        <a asp-action="Edit" class="btn btn-sm btn-teal"><i class="bi bi-plus-lg"></i> @L["Add location"]</a></div></div>
+<div class="row g-3">
+    <div class="col-xl-7"><div class="card"><div class="table-responsive"><table class="table table-sm table-hover table-orient">
+        <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Type"]</th><th>@L["Coordinates"]</th><th class="text-end">@L["Radius"]</th><th>@L["Department"]</th><th class="text-end">@L["Employees"]</th><th>@L["Active"]</th><th></th></tr></thead>
+        <tbody>
+        @if (Model.Count == 0) { <tr><td colspan="9" class="text-center text-body-secondary py-4">@L["No reporting locations yet."]</td></tr> }
+        @foreach (var l in Model)
+        {
+            <tr><td class="mono">@l.LocationCode</td><td>@l.LocationName<div class="small text-body-secondary">@l.Address</div></td><td>@Labels.Category(l.LocationType)</td>
+                <td class="mono small">@Inv.D(l.Latitude, "0.00000"), @Inv.D(l.Longitude, "0.00000")</td><td class="text-end">@l.RadiusMeters m</td><td>@l.DepartmentName</td>
+                <td class="text-end">@l.Employees</td><td>@HtmlHelpers.YesNo(l.IsActive)</td>
+                <td><a asp-action="Edit" asp-route-id="@l.ReportingLocationID" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a></td></tr>
+        }
+        </tbody></table></div></div></div>
+    <div class="col-xl-5"><div id="locMap" class="map-md" @Html.MapAttributes(MapCfg.Value)></div></div>
+</div>
+@Html.JsonData("locations-data", Model.Select(l => new { lat = l.Latitude, lon = l.Longitude, radius = l.RadiusMeters, name = l.LocationName + " (" + l.LocationCode + ")", active = l.IsActive }))
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/map-common.js" asp-append-version="true"></script>
+    <script src="~/js/locations-map.js" asp-append-version="true"></script>
+}

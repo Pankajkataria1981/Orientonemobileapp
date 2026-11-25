@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- In-app camera only. There is deliberately NO gallery/file picker anywhere in the app. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:loc="clr-namespace:Orient.Mobile.Services"
+             x:Class="Orient.Mobile.Views.CameraCapturePage"
+             BackgroundColor="Black"
+             Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Header -->
+        <Grid Padding="16,12" ColumnDefinitions="*,Auto" BackgroundColor="#CC1C1C21">
+            <VerticalStackLayout>
+                <Label x:Name="TitleLabel" TextColor="White" FontSize="18" FontFamily="OpenSansSemibold" />
+                <Label x:Name="InstructionLabel" TextColor="#C9C9D1" FontSize="14" />
+            </VerticalStackLayout>
+            <Button Grid.Column="1" Text="{loc:Tr Common_Cancel}" Clicked="OnCancel" BackgroundColor="Transparent" TextColor="White" MinimumHeightRequest="44" />
+        </Grid>
+
+        <!-- Live preview -->
+        <toolkit:CameraView x:Name="Camera" Grid.Row="1" />
+        <!-- Face-positioning guide (selfie modes only) -->
+        <Border x:Name="FaceGuide" Grid.Row="1" IsVisible="False" InputTransparent="True"
+                WidthRequest="236" HeightRequest="312" HorizontalOptions="Center" VerticalOptions="Center"
+                BackgroundColor="Transparent" Stroke="#B3FFFFFF" StrokeThickness="3" StrokeShape="Ellipse" />
+
+        <!-- Captured photo preview (after checks) -->
+        <Image x:Name="PreviewImage" Grid.Row="1" Aspect="AspectFit" IsVisible="False" BackgroundColor="Black" />
+
+        <!-- Overlay status -->
+        <VerticalStackLayout Grid.Row="1" VerticalOptions="End" Padding="16,24" Spacing="10">
+            <Border x:Name="StatusBorder" BackgroundColor="#E60F1620" StrokeShape="RoundRectangle 16" StrokeThickness="0"
+                    Padding="18,14" HorizontalOptions="Center" IsVisible="False">
+                <Label x:Name="StatusLabel" TextColor="White" FontSize="18" FontFamily="OpenSansSemibold" HorizontalTextAlignment="Center" />
+            </Border>
+            <ActivityIndicator x:Name="Busy" IsRunning="False" IsVisible="False" Color="White" />
+        </VerticalStackLayout>
+
+        <!-- Controls -->
+        <Grid Grid.Row="2" Padding="16" ColumnDefinitions="*,*" ColumnSpacing="12" BackgroundColor="#CC1C1C21">
+            <Button x:Name="CaptureButton" Grid.ColumnSpan="2" Text="{loc:Tr Camera_Capture}" Clicked="OnCapture" Style="{StaticResource AccentButton}" MinimumHeightRequest="64" />
+            <Button x:Name="RetakeButton" Text="{loc:Tr Camera_Retake}" Clicked="OnRetake" Style="{StaticResource OutlineButton}" TextColor="White" BorderColor="White" IsVisible="False" />
+            <Button x:Name="UseButton" Grid.Column="1" Text="{loc:Tr Camera_Use}" Clicked="OnUse" Style="{StaticResource AccentButton}" IsVisible="False" />
+        </Grid>
+    </Grid>
+</ContentPage>

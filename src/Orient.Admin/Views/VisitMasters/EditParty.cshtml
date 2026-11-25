@@ -1,0 +1,35 @@
+@model Orient.Admin.Controllers.PartyEditViewModel
+@{
+    ViewData["Title"] = L["Party"];
+    var f = Model.Form;
+}
+@section Styles { <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" /> }
+<div class="page-header"><h1><i class="bi bi-shop me-2 text-teal"></i>@L["Party"] @f.PartyName</h1><a asp-action="Index" asp-route-tab="parties" class="btn btn-sm btn-outline-secondary">@L["Back"]</a></div>
+<form method="post" asp-action="SaveParty" class="row g-3">
+    <div asp-validation-summary="All" class="col-12 text-danger small"></div>
+    <input type="hidden" name="PartyID" value="@f.PartyID" />
+    <div class="col-lg-6"><div class="card"><div class="card-body row g-2">
+        <div class="col-md-4"><label class="form-label">@L["Code"]</label><input name="PartyCode" value="@f.PartyCode" maxlength="30" class="form-control" /></div>
+        <div class="col-md-8"><label class="form-label">@L["Type"]</label><select name="PartyType" class="form-select">@Html.Options(PartyForm.Types.Select(t => new SelectItem(t, t)), f.PartyType, null)</select></div>
+        <div class="col-12"><label class="form-label">@L["Name"] *</label><input name="PartyName" value="@f.PartyName" required maxlength="200" class="form-control" /></div>
+        <div class="col-12"><label class="form-label">@L["Hindi name"]</label><input name="PartyNameHindi" value="@f.PartyNameHindi" maxlength="200" class="form-control" lang="hi" /></div>
+        <div class="col-md-6"><label class="form-label">@L["Contact person"]</label><input name="ContactPerson" value="@f.ContactPerson" maxlength="150" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label">@L["Contact phone"]</label><input name="ContactPhone" value="@f.ContactPhone" maxlength="20" class="form-control" /></div>
+        <div class="col-12"><label class="form-label">@L["Address"]</label><input name="Address" value="@f.Address" maxlength="500" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label">@L["City"]</label><input name="City" value="@f.City" maxlength="100" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label">@L["Department"]</label><select name="DepartmentID" class="form-select">@Html.Options(Model.Departments, f.DepartmentID, "—")</select></div>
+        <div class="col-12 form-check ms-2"><input type="checkbox" class="form-check-input" name="IsActive" value="true" id="act" @(f.IsActive ? "checked" : "") /><input type="hidden" name="IsActive" value="false" /><label class="form-check-label" for="act">@L["Active"]</label></div>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-body row g-2">
+        <div class="col-4"><label class="form-label">@L["Latitude"]</label><input name="Latitude" id="pickLat" value="@Inv.D(f.Latitude)" class="form-control" /></div>
+        <div class="col-4"><label class="form-label">@L["Longitude"]</label><input name="Longitude" id="pickLon" value="@Inv.D(f.Longitude)" class="form-control" /></div>
+        <div class="col-4"><label class="form-label">@L["Radius (m)"]</label><input type="number" name="RadiusMeters" id="pickRadius" value="@f.RadiusMeters" min="10" max="10000" class="form-control" /></div>
+        <div class="col-12"><div id="pickMap" class="map-md" @Html.MapAttributes(MapCfg.Value)></div><div class="small text-body-secondary">@L["Click the map to set the party location."]</div></div>
+    </div></div>
+    <div class="mt-3"><button class="btn btn-primary"><i class="bi bi-save"></i> @L["Save"]</button></div></div>
+</form>
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/map-common.js" asp-append-version="true"></script>
+    <script src="~/js/location-picker.js" asp-append-version="true"></script>
+}

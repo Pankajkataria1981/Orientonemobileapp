@@ -1,0 +1,61 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+publish/
+[Pp]ublished/
+artifacts/
+
+# Test output
+TestResults/
+[Tt]est[Rr]esults/
+*.trx
+*.coverage
+coverage*.json
+coverage*.xml
+*.cobertura.xml
+
+# .NET / Visual Studio
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+*.rsuser
+project.lock.json
+*.nuget.props
+*.nuget.targets
+
+# Rider / VS Code
+.idea/
+.vscode/
+
+# MAUI / Android build artifacts
+*.apk
+*.aab
+*.keystore
+*.jks
+*.aapt2
+src/Orient.Mobile/obj/
+src/Orient.Mobile/bin/
+
+# Secrets / local config (never commit)
+*.pfx
+*.p12
+*.snk
+.env
+.env.*
+appsettings.*.local.json
+settings.local.json
+secrets.json
+
+# Logs & temp
+*.log
+logs/
+*.tmp
+*.cache
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store

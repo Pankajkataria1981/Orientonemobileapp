@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="Orient.Mobile.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:Orient.Mobile.Views"
+    Shell.FlyoutBehavior="Disabled"
+    Shell.TabBarIsVisible="False"
+    Title="OrientOne">
+
+    <!-- Root screens (navigated with //route). Detail screens are registered in AppShell.xaml.cs. -->
+    <ShellContent Route="splash" ContentTemplate="{DataTemplate views:SplashPage}" Shell.NavBarIsVisible="False" />
+    <ShellContent Route="serversetup" ContentTemplate="{DataTemplate views:ServerSetupPage}" Shell.NavBarIsVisible="False" />
+    <ShellContent Route="login" ContentTemplate="{DataTemplate views:LoginPage}" Shell.NavBarIsVisible="False" />
+    <ShellContent Route="unlock" ContentTemplate="{DataTemplate views:UnlockPage}" Shell.NavBarIsVisible="False" />
+    <ShellContent Route="changepassword" ContentTemplate="{DataTemplate views:ChangePasswordPage}" Shell.NavBarIsVisible="False" />
+    <ShellContent Route="disclosure" ContentTemplate="{DataTemplate views:PermissionDisclosurePage}" Shell.NavBarIsVisible="False" />
+    <ShellContent Route="unlocksetup" ContentTemplate="{DataTemplate views:UnlockSetupPage}" Shell.NavBarIsVisible="False" />
+    <ShellContent Route="home" ContentTemplate="{DataTemplate views:HomePage}" />
+</Shell>

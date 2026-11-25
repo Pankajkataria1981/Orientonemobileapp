@@ -1,0 +1,58 @@
+@model Orient.Admin.Controllers.ArchiveIndexViewModel
+@{
+    ViewData["Title"] = L["Photo Archive"];
+    double gb = Model.Status.OffloadedBytes / (1024.0 * 1024.0 * 1024.0);
+}
+<div class="page-header"><div><h1><i class="bi bi-hdd-stack me-2 text-teal"></i>@L["Photo Archive"]</h1>
+    <div class="subtitle">@L["Photos the office archive agent has copied and verified are removed from this server to save space. They can be restored on request."]</div></div></div>
+
+<div class="row g-3 mb-3">
+    <div class="col"><div class="card h-100"><div class="card-body text-center"><div class="h3 mb-0">@Model.Status.OnServer.ToString("N0")</div><div class="small text-body-secondary">@L["On this server"]</div></div></div></div>
+    <div class="col"><div class="card h-100"><div class="card-body text-center"><div class="h3 mb-0">@Model.Status.ArchivedConfirmed.ToString("N0")</div><div class="small text-body-secondary">@L["Confirmed by office"]</div></div></div></div>
+    <div class="col"><div class="card h-100"><div class="card-body text-center"><div class="h3 mb-0 text-teal">@Model.Status.Offloaded.ToString("N0")</div><div class="small text-body-secondary">@L["Offloaded (space freed)"]</div></div></div></div>
+    <div class="col"><div class="card h-100"><div class="card-body text-center"><div class="h3 mb-0 @(Model.Status.RestoreRequested > 0 ? "text-warning" : "")">@Model.Status.RestoreRequested.ToString("N0")</div><div class="small text-body-secondary">@L["Restore requested"]</div></div></div></div>
+    <div class="col"><div class="card h-100"><div class="card-body text-center"><div class="h3 mb-0">@gb.ToString("N2") GB</div><div class="small text-body-secondary">@L["Server space freed"]</div></div></div></div>
+</div>
+
+<div class="alert @(Model.Status.LastAgentContactUtc is null ? "alert-warning" : "alert-info") py-2 small">
+    @if (Model.Status.LastAgentContactUtc is null)
+    {
+        <i class="bi bi-exclamation-triangle me-1"></i> @L["The office archive agent has not confirmed any photo yet. Keep PhotoOffloadEnabled OFF until it is running and has built up a verified archive."]
+    }
+    else
+    {
+        <i class="bi bi-check2-circle me-1"></i> @L["Last office confirmation:"] <strong>@Time.Format(Model.Status.LastAgentContactUtc)</strong>
+    }
+</div>
+
+<div class="card">
+    <div class="card-header">@L["Offloaded & restore-requested photos"] (@Model.Items.Count)</div>
+    <div class="table-responsive"><table class="table table-sm table-hover table-orient">
+        <thead><tr><th>@L["State"]</th><th>@L["Employee"]</th><th>@L["Kind"]</th><th>@L["Captured"]</th><th>@L["Offloaded"]</th><th></th></tr></thead>
+        <tbody>
+        @if (Model.Items.Count == 0) { <tr><td colspan="6" class="text-center text-body-secondary py-4">@L["No photos have been offloaded yet."]</td></tr> }
+        @foreach (var it in Model.Items)
+        {
+            <tr class="@(it.ArchiveState == 3 ? "table-warning" : "")">
+                <td>@if (it.ArchiveState == 3) { @HtmlHelpers.Badge(L["Restore requested"].Value, "bg-warning text-dark") } else { @HtmlHelpers.Badge(L["Offloaded"].Value, "bg-secondary") }</td>
+                <td>@it.EmployeeName</td>
+                <td>@Labels.EvidenceKind(it.Kind)</td>
+                <td class="small">@Time.Format(it.CapturedUtc)</td>
+                <td class="small">@Time.Format(it.OffloadedUtc)</td>
+                <td class="text-end">
+                    @if (it.ArchiveState == 2)
+                    {
+                        <form asp-action="RequestRestore" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@it.EvidenceID" />
+                            <button class="btn btn-sm btn-primary"><i class="bi bi-cloud-download"></i> @L["Request restore"]</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="small text-body-secondary">@L["Awaiting agent"]</span>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody></table></div>
+</div>

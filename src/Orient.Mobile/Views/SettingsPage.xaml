@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:controls="clr-namespace:Orient.Mobile.Controls"
+                     xmlns:views="clr-namespace:Orient.Mobile.Views"
+                     xmlns:loc="clr-namespace:Orient.Mobile.Services"
+                     x:Class="Orient.Mobile.Views.SettingsPage"
+                     Title="{loc:Tr Settings_Title}">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="10">
+            <!-- Company -->
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Image Source="{Binding Branding.Logo}" HeightRequest="64" WidthRequest="64" Aspect="AspectFit" VerticalOptions="Start" />
+                    <VerticalStackLayout Grid.Column="1" Spacing="2">
+                        <Label Text="{Binding Branding.CompanyName}" FontFamily="OpenSansSemibold" FontSize="17" />
+                        <Label Text="{Binding Branding.Tagline}" Style="{StaticResource Muted}" />
+                        <Label Text="{Binding CompanyDetails}" FontSize="13" IsVisible="{Binding CompanyDetails, Converter={StaticResource HasText}}" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- About -->
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
+                    <Label Text="{loc:Tr Settings_Employee}" Style="{StaticResource Muted}" />
+                    <Label Grid.Column="1" Text="{Binding EmployeeText}" />
+                    <Label Grid.Row="1" Text="{loc:Tr Settings_AppVersion}" Style="{StaticResource Muted}" />
+                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding VersionText}" />
+                    <Label Grid.Row="2" Text="{loc:Tr Settings_DeviceId}" Style="{StaticResource Muted}" />
+                    <Label Grid.Row="2" Grid.Column="1" Text="{Binding DeviceIdText}" FontSize="12" />
+                    <Label Grid.Row="3" Text="{loc:Tr Settings_Server}" Style="{StaticResource Muted}" />
+                    <Label Grid.Row="3" Grid.Column="1" Text="{Binding ServerText}" FontSize="13" />
+                    <Label Grid.Row="4" Text="{loc:Tr Settings_SettingsVersion}" Style="{StaticResource Muted}" />
+                    <Label Grid.Row="4" Grid.Column="1" Text="{Binding SettingsVersionText}" />
+                    <Label Grid.Row="5" Text="{loc:Tr Settings_OfflineUntil}" Style="{StaticResource Muted}" />
+                    <Label Grid.Row="5" Grid.Column="1" Text="{Binding OfflineUntilText}" />
+                </Grid>
+            </Border>
+
+            <Label Text="{Binding InfoMessage}" FontFamily="OpenSansSemibold" IsVisible="{Binding InfoMessage, Converter={StaticResource HasText}}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Button Text="{loc:Tr Settings_CheckUpdate}" Style="{StaticResource OutlineButton}" Command="{Binding CheckUpdateCommand}" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{loc:Tr Settings_Language}" FontSize="16" />
+                    <Picker ItemsSource="{Binding LanguageNames}" SelectedIndex="{Binding LanguageIndex}" Title="{loc:Tr Common_Language}" />
+                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding VoiceAllowed}">
+                        <Label controls:TapToggle.For="{x:Reference Tt1}" Text="{loc:Tr Settings_Voice}" VerticalOptions="Center" FontSize="16" />
+                        <Switch x:Name="Tt1" Grid.Column="1" IsToggled="{Binding VoiceEnabled}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="{loc:Tr Settings_QuickUnlock}" Style="{StaticResource OutlineButton}" Command="{Binding QuickUnlockCommand}" />
+            <Button Text="{loc:Tr Settings_Permissions}" Style="{StaticResource OutlineButton}" Command="{Binding PermissionsCommand}" />
+            <Button Text="{loc:Tr Perm_OpenSettings}" Style="{StaticResource LinkButton}" Command="{Binding OpenAppSettingsCommand}" />
+            <Button Text="{loc:Tr Settings_Logout}" Style="{StaticResource DangerButton}" Command="{Binding LogoutCommand}" Margin="0,12,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</views:ViewModelPage>

@@ -1,0 +1,160 @@
+@model Orient.Admin.Controllers.LeaveMastersViewModel
+@{
+    ViewData["Title"] = L["Leave Masters"];
+    var tabs = new[] { ("types", "Leave types"), ("purposes", "Purposes"), ("policies", "Policies"), ("holidays", "Holidays"), ("eligibility", "Eligibility"), ("hierarchy", "Approval hierarchy") };
+    var typeItems = Model.Types.Select(t => new SelectItem(t.LeaveTypeID!.Value.ToString(), $"{t.LeaveTypeName} ({t.LeaveTypeCode})")).ToList();
+    var eligPurposes = Model.Purposes.Where(p => p.RequiresEligibility).Select(p => new SelectItem(p.PurposeID!.Value.ToString(), p.PurposeName)).ToList();
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-journal-text me-2 text-teal"></i>@L["Leave Masters"]</h1>
+        <div class="subtitle">@L["Changes apply to new requests and are sent to the app with the leave masters. Records are deactivated, never deleted."]</div></div>
+    <div class="d-flex gap-2"><a asp-controller="Leave" asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Leave Requests"]</a>
+        <a asp-action="Balances" class="btn btn-sm btn-outline-primary"><i class="bi bi-123"></i> @L["Leave Balances"]</a></div>
+</div>
+<ul class="nav nav-tabs mb-3">
+    @foreach (var (key, title) in tabs) { <li class="nav-item"><a class="nav-link @(Model.Tab == key ? "active" : "")" asp-route-tab="@key">@L[title]</a></li> }
+</ul>
+
+@if (Model.Tab == "types")
+{
+    <div class="card"><div class="table-responsive"><table class="table table-sm table-orient align-middle">
+        <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Hindi name"]</th><th>@L["Tracks balance"]</th><th>@L["Sort"]</th><th>@L["Active"]</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var t in Model.Types.Append(new LeaveTypeForm()))
+        {
+            var fid = "lt" + (t.LeaveTypeID?.ToString() ?? "new");
+            <tr class="@(t.LeaveTypeID is null ? "table-light" : "")">
+                <td><input form="@fid" name="LeaveTypeCode" value="@t.LeaveTypeCode" required maxlength="10" class="form-control form-control-sm text-uppercase" style="width:90px" placeholder="@L["New"]" /></td>
+                <td><input form="@fid" name="LeaveTypeName" value="@t.LeaveTypeName" required maxlength="100" class="form-control form-control-sm" /></td>
+                <td><input form="@fid" name="LeaveTypeNameHindi" value="@t.LeaveTypeNameHindi" maxlength="100" class="form-control form-control-sm" lang="hi" /></td>
+                <td><input form="@fid" type="checkbox" name="TracksBalance" value="true" class="form-check-input" checked="@t.TracksBalance" /><input form="@fid" type="hidden" name="TracksBalance" value="false" /></td>
+                <td><input form="@fid" type="number" name="SortOrder" value="@t.SortOrder" class="form-control form-control-sm" style="width:80px" /></td>
+                <td><input form="@fid" type="checkbox" name="IsActive" value="true" class="form-check-input" checked="@t.IsActive" /><input form="@fid" type="hidden" name="IsActive" value="false" /></td>
+                <td><form id="@fid" method="post" asp-action="SaveType"><input type="hidden" name="LeaveTypeID" value="@t.LeaveTypeID" />
+                    <button class="btn btn-sm @(t.LeaveTypeID is null ? "btn-teal" : "btn-outline-primary")"><i class="bi @(t.LeaveTypeID is null ? "bi-plus-lg" : "bi-save")"></i></button></form></td>
+            </tr>
+        }
+        </tbody></table></div>
+        <div class="card-footer small text-body-secondary">@L["Only types that track a balance get opening balances and ledger debits on approval."]</div></div>
+}
+else if (Model.Tab == "purposes")
+{
+    <div class="card"><div class="table-responsive"><table class="table table-sm table-orient align-middle">
+        <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Hindi name"]</th><th>@L["Default type"]</th><th title="@L["Shown only to employees marked eligible"]">@L["Eligibility"]</th><th>@L["Attachment"]</th><th title="@L["Medical: visible only to HR and the employee"]">@L["Restricted"]</th><th>@L["Marriage for"]</th><th>@L["Sort"]</th><th>@L["Active"]</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var p in Model.Purposes.Append(new LeavePurposeForm()))
+        {
+            var fid = "lp" + (p.PurposeID?.ToString() ?? "new");
+            <tr class="@(p.PurposeID is null ? "table-light" : "")">
+                <td><input form="@fid" name="PurposeCode" value="@p.PurposeCode" required maxlength="20" class="form-control form-control-sm text-uppercase" style="width:110px" placeholder="@L["New"]" /></td>
+                <td><input form="@fid" name="PurposeName" value="@p.PurposeName" required maxlength="100" class="form-control form-control-sm" /></td>
+                <td><input form="@fid" name="NameHindi" value="@p.NameHindi" maxlength="100" class="form-control form-control-sm" lang="hi" /></td>
+                <td><select form="@fid" name="DefaultLeaveTypeID" class="form-select form-select-sm">@Html.Options(typeItems, p.DefaultLeaveTypeID, "—")</select></td>
+                <td><input form="@fid" type="checkbox" name="RequiresEligibility" value="true" class="form-check-input" checked="@p.RequiresEligibility" /><input form="@fid" type="hidden" name="RequiresEligibility" value="false" /></td>
+                <td><input form="@fid" type="checkbox" name="AllowsAttachment" value="true" class="form-check-input" checked="@p.AllowsAttachment" /><input form="@fid" type="hidden" name="AllowsAttachment" value="false" /></td>
+                <td><input form="@fid" type="checkbox" name="AttachmentRestricted" value="true" class="form-check-input" checked="@p.AttachmentRestricted" /><input form="@fid" type="hidden" name="AttachmentRestricted" value="false" /></td>
+                <td><input form="@fid" type="checkbox" name="ShowMarriageFor" value="true" class="form-check-input" checked="@p.ShowMarriageFor" /><input form="@fid" type="hidden" name="ShowMarriageFor" value="false" /></td>
+                <td><input form="@fid" type="number" name="SortOrder" value="@p.SortOrder" class="form-control form-control-sm" style="width:70px" /></td>
+                <td><input form="@fid" type="checkbox" name="IsActive" value="true" class="form-check-input" checked="@p.IsActive" /><input form="@fid" type="hidden" name="IsActive" value="false" /></td>
+                <td><form id="@fid" method="post" asp-action="SavePurpose"><input type="hidden" name="PurposeID" value="@p.PurposeID" />
+                    <button class="btn btn-sm @(p.PurposeID is null ? "btn-teal" : "btn-outline-primary")"><i class="bi @(p.PurposeID is null ? "bi-plus-lg" : "bi-save")"></i></button></form></td>
+            </tr>
+        }
+        </tbody></table></div></div>
+}
+else if (Model.Tab == "policies")
+{
+    <div class="card"><div class="table-responsive"><table class="table table-sm table-orient align-middle">
+        <thead><tr><th>@L["Leave type"]</th><th>@L["Max days per request"]</th><th>@L["Min. advance days"]</th><th>@L["Allow backdated"]</th><th>@L["Max backdated days"]</th><th>@L["Attachment required after (days)"]</th><th>@L["Allow negative balance"]</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var p in Model.Policies)
+        {
+            var fid = "pol" + p.LeaveTypeID;
+            <tr><td>@p.LeaveTypeName @if (!p.Exists) { <span class="badge text-bg-light border">@L["no limits"]</span> }</td>
+                <td><input form="@fid" type="number" step="0.5" min="0.5" name="MaxDaysPerRequest" value="@Inv.D(p.MaxDaysPerRequest)" class="form-control form-control-sm" style="width:90px" /></td>
+                <td><input form="@fid" type="number" min="0" name="MinAdvanceDays" value="@p.MinAdvanceDays" class="form-control form-control-sm" style="width:90px" /></td>
+                <td><input form="@fid" type="checkbox" name="AllowBackdated" value="true" class="form-check-input" checked="@p.AllowBackdated" /><input form="@fid" type="hidden" name="AllowBackdated" value="false" /></td>
+                <td><input form="@fid" type="number" min="0" name="BackdatedMaxDays" value="@p.BackdatedMaxDays" class="form-control form-control-sm" style="width:90px" /></td>
+                <td><input form="@fid" type="number" step="0.5" min="0.5" name="RequiresAttachmentAfterDays" value="@Inv.D(p.RequiresAttachmentAfterDays)" class="form-control form-control-sm" style="width:90px" /></td>
+                <td><input form="@fid" type="checkbox" name="AllowNegativeBalance" value="true" class="form-check-input" checked="@p.AllowNegativeBalance" /><input form="@fid" type="hidden" name="AllowNegativeBalance" value="false" /></td>
+                <td><form id="@fid" method="post" asp-action="SavePolicy"><input type="hidden" name="LeaveTypeID" value="@p.LeaveTypeID" /><button class="btn btn-sm btn-outline-primary"><i class="bi bi-save"></i></button></form></td></tr>
+        }
+        </tbody></table></div>
+        <div class="card-footer small text-body-secondary">@L["Empty = no limit. Global rules (short leave, backdating, approval levels, holiday calculation) are in Settings → Leave."]</div></div>
+}
+else if (Model.Tab == "holidays")
+{
+    <form method="get" class="d-flex gap-2 mb-2 align-items-center"><input type="hidden" name="tab" value="holidays" />
+        <label class="small">@L["Year"]</label><input type="number" name="year" value="@Model.Year" class="form-control form-control-sm" style="width:100px" /><button class="btn btn-sm btn-outline-primary">@L["Show"]</button></form>
+    <div class="card"><div class="table-responsive"><table class="table table-sm table-orient align-middle">
+        <thead><tr><th>@L["Date"]</th><th>@L["Name"]</th><th>@L["Hindi name"]</th><th>@L["Department"]</th><th>@L["Unit"]</th><th>@L["Active"]</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var h in Model.Holidays.Append(new HolidayForm()))
+        {
+            var fid = "hol" + (h.HolidayID?.ToString() ?? "new");
+            <tr class="@(h.HolidayID is null ? "table-light" : h.IsActive ? "" : "text-body-secondary")">
+                <td><input form="@fid" type="date" name="HolidayDate" value="@h.HolidayDate?.ToString("yyyy-MM-dd")" required class="form-control form-control-sm" /></td>
+                <td><input form="@fid" name="Name" value="@h.Name" required maxlength="150" class="form-control form-control-sm" /></td>
+                <td><input form="@fid" name="NameHindi" value="@h.NameHindi" maxlength="150" class="form-control form-control-sm" lang="hi" /></td>
+                <td><select form="@fid" name="DepartmentID" class="form-select form-select-sm">@Html.Options(Model.Departments, h.DepartmentID, L["Everyone"])</select></td>
+                <td><select form="@fid" name="UnitID" class="form-select form-select-sm">@Html.Options(Model.Units, h.UnitID, "—")</select></td>
+                <td><input form="@fid" type="checkbox" name="IsActive" value="true" class="form-check-input" checked="@h.IsActive" /><input form="@fid" type="hidden" name="IsActive" value="false" /></td>
+                <td><form id="@fid" method="post" asp-action="SaveHoliday"><input type="hidden" name="HolidayID" value="@h.HolidayID" />
+                    <button class="btn btn-sm @(h.HolidayID is null ? "btn-teal" : "btn-outline-primary")"><i class="bi @(h.HolidayID is null ? "bi-plus-lg" : "bi-save")"></i></button></form></td>
+            </tr>
+        }
+        </tbody></table></div>
+        <div class="card-footer small text-body-secondary">@L["A holiday applies to everyone, or only to one department or one unit. Untick Active to remove it."]</div></div>
+}
+else if (Model.Tab == "eligibility")
+{
+    <div class="card mb-3"><div class="card-header">@L["Set eligibility"]</div><div class="card-body">
+        @if (eligPurposes.Count == 0) { <div class="small text-body-secondary">@L["No purpose requires eligibility. Tick Eligibility on a purpose (e.g. Maternity) first."]</div> }
+        else
+        {
+            <form method="post" asp-action="SetEligibility" class="row g-2 align-items-end">
+                <div class="col-md-4"><label class="form-label small">@L["Employee"]</label><select name="employeeId" class="form-select form-select-sm" required>@Html.Options(Model.Employees, null, L["— Select —"])</select></div>
+                <div class="col-md-3"><label class="form-label small">@L["Purpose"]</label><select name="purposeId" class="form-select form-select-sm" required>@Html.Options(eligPurposes, null, null)</select></div>
+                <div class="col-md-1"><label class="form-label small">@L["Eligible"]</label><select name="eligible" class="form-select form-select-sm"><option value="true">@L["Yes"]</option><option value="false">@L["No"]</option></select></div>
+                <div class="col-md-3"><label class="form-label small">@L["Remarks"]</label><input name="remarks" maxlength="500" class="form-control form-control-sm" /></div>
+                <div class="col-md-1"><button class="btn btn-sm btn-primary w-100">@L["Save"]</button></div>
+            </form>
+        }
+    </div></div>
+    <div class="card"><div class="table-responsive"><table class="table table-sm table-orient">
+        <thead><tr><th>@L["Employee"]</th><th>@L["Purpose"]</th><th>@L["Eligible"]</th><th>@L["Remarks"]</th><th>@L["Set by"]</th><th>@L["When"]</th></tr></thead>
+        <tbody>
+        @if (Model.Eligibility.Count == 0) { <tr><td colspan="6" class="text-center text-body-secondary py-3">@L["No eligibility records."]</td></tr> }
+        @foreach (var e in Model.Eligibility)
+        {
+            <tr><td>@e.FullName <span class="mono small">@e.EmployeeCode</span></td><td>@e.PurposeName</td><td>@HtmlHelpers.YesNo(e.IsEligible)</td><td class="small">@e.Remarks</td><td class="small">@e.SetBy</td><td class="small">@Time.Format(e.SetUtc)</td></tr>
+        }
+        </tbody></table></div></div>
+}
+else
+{
+    <div class="card mb-3"><div class="card-header">@L["Set an explicit approver"]</div><div class="card-body">
+        <form method="post" asp-action="SetApprover" class="row g-2 align-items-end">
+            <div class="col-md-2"><label class="form-label small">@L["Applies to"]</label>
+                <select name="target" class="form-select form-select-sm"><option value="E">@L["Employee"]</option><option value="D">@L["Department"]</option><option value="O">@L["Organisation default"]</option></select></div>
+            <div class="col-md-3"><label class="form-label small">@L["Employee (for Employee)"]</label><select name="employeeId" class="form-select form-select-sm">@Html.Options(Model.Employees, null, "—")</select></div>
+            <div class="col-md-2"><label class="form-label small">@L["Department (for Department)"]</label><select name="departmentId" class="form-select form-select-sm">@Html.Options(Model.Departments, null, "—")</select></div>
+            <div class="col-md-1"><label class="form-label small">@L["Level"]</label><select name="level" class="form-select form-select-sm"><option>1</option><option>2</option><option>3</option></select></div>
+            <div class="col-md-2"><label class="form-label small">@L["Approver"]</label><select name="approverId" class="form-select form-select-sm" required>@Html.Options(Model.AllActiveEmployees, null, L["— Select —"])</select></div>
+            <div class="col-md-2"><label class="form-label small">@L["Reason"]</label><input name="reason" required minlength="3" maxlength="500" class="form-control form-control-sm" /></div>
+            <div class="col-12"><button class="btn btn-sm btn-primary"><i class="bi bi-save"></i> @L["Save"]</button>
+                <span class="small text-body-secondary ms-2">@L["Resolution order: employee → department → organisation default; otherwise the n-th manager above the employee. The approver also needs leave.approve.team and the employee in scope."]</span></div>
+        </form></div></div>
+    <div class="card"><div class="table-responsive"><table class="table table-sm table-orient">
+        <thead><tr><th>@L["Applies to"]</th><th>@L["Level"]</th><th>@L["Approver"]</th><th>@L["Since"]</th><th>@L["Remove"]</th></tr></thead>
+        <tbody>
+        @if (Model.Hierarchy.Count == 0) { <tr><td colspan="5" class="text-center text-body-secondary py-3">@L["No explicit approvers: the reporting manager chain is used."]</td></tr> }
+        @foreach (var h in Model.Hierarchy)
+        {
+            <tr><td>@(h.EmployeeName ?? (h.DepartmentName is null ? L["Organisation default"].Value : L["Department"].Value + ": " + h.DepartmentName))</td><td>@h.Level</td>
+                <td>@h.ApproverName @if (!h.ApproverActive) { <span class="badge text-bg-danger">@L["Inactive"]</span> }</td><td class="small">@Time.Format(h.CreatedUtc)</td>
+                <td><form method="post" asp-action="RemoveApprover" class="d-flex gap-1"><input type="hidden" name="id" value="@h.LeaveApprovalHierarchyID" />
+                    <input name="reason" required minlength="3" class="form-control form-control-sm" placeholder="@L["Reason"]" /><button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i></button></form></td></tr>
+        }
+        </tbody></table></div></div>
+}

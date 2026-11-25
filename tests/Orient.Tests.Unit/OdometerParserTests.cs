@@ -1,0 +1,136 @@
+using System.Linq;
+using Orient.Mobile.Core.Ocr;
+using Xunit;
+
+namespace Orient.Tests.Unit;
+
+/// <summary>
+/// Regression for the DL10CK2977 fuel entry: the odometer 146727 was saved as 14672 because OCR split the last
+/// digit ("14672 7") and the parser treated the space as a decimal point, dropping the real units digit.
+/// A space is digit grouping; only a decimal point marks tenths.
+/// </summary>
+public class OdometerParserTests
+{
+    private static string? Best(params string[] lines)
+        => OdometerParser.Parse(lines.Select(t => new OcrLine(t, 0.9)).ToArray()).FirstOrDefault()?.Value;
+
+    [Fact]
+    public void Space_before_last_digit_is_not_a_decimal_point()
+        => Assert.Equal("146727", Best("14672 7 km")); // the reported bug
+
+    [Fact]
+    public void Space_grouped_digits_are_joined()
+        => Assert.Equal("146727", Best("146 727"));
+
+    [Fact]
+    public void Contiguous_reading_is_kept_whole()
+        => Assert.Equal("146727", Best("146727 KM"));
+
+    [Fact]
+    public void Decimal_point_tenths_are_dropped()
+        => Assert.Equal("45210", Best("45210.7"));
+
+    [Fact]
+    public void Longest_plausible_number_wins()
+        => Assert.Equal("146727", Best("ODO 146727", "TRIP 123"));
+
+    [Fact]
+    public void Trip_lines_are_ignored()
+        => Assert.DoesNotContain(OdometerParser.Parse(new[] { new OcrLine("TRIP 1234", 0.9) }), c => c.Value == "1234");
+}
+
+/// <summary>
+/// Plate OCR correction against the company vehicle master. Regression for the DL10CK2977 entry read as "OL10CK2977":
+/// when the real plate is in the fleet, a single-character OCR slip is snapped to it; ambiguous reads are left alone.
+/// </summary>
+public class PlateParserTests
+{
+    private static PlateParseResult Parse(string text, IReadOnlyDictionary<string, int>? assigned = null, IReadOnlySet<string>? fleet = null)
+        => PlateParser.Parse(new[] { new OcrLine(text, 0.9) }, assigned, fleet);
+
+    [Fact]
+    public void Corrects_single_char_toward_fleet_master()
+    {
+        var fleet = new HashSet<string> { "DL10CK2977" };
+        var r = Parse("OL10CK2977", fleet: fleet);          // O misread for D
+        Assert.Equal("DL10CK2977", r.Best?.Value);
+        Assert.Null(r.MatchedVehicleId);                     // in fleet but not assigned to this driver
+    }
+
+    [Fact]
+    public void Keeps_exact_fleet_plate()
+    {
+        var fleet = new HashSet<string> { "DL10CK2977" };
+        Assert.Equal("DL10CK2977", Parse("DL10CK2977", fleet: fleet).Best?.Value);
+    }
+
+    [Fact]
+    public void Does_not_snap_when_two_fleet_plates_are_equally_close()
+    {
+        var fleet = new HashSet<string> { "DL10CK2977", "DL10CK2971" };
+        var r = Parse("DL10CK297", fleet: fleet);            // one edit from both -> ambiguous
+        Assert.NotEqual("DL10CK2977", r.Best?.Value);
+        Assert.NotEqual("DL10CK2971", r.Best?.Value);
+    }
+
+    [Fact]
+    public void Assigned_vehicle_takes_priority_and_sets_id()
+    {
+        var assigned = new Dictionary<string, int> { ["DL10CK2977"] = 42 };
+        var fleet = new HashSet<string> { "DL10CK2977" };
+        Assert.Equal(42, Parse("DL10CK2977", assigned, fleet).MatchedVehicleId);
+    }
+}
+
+/// <summary>Low-confidence OCR must be shown as a hint but not auto-accepted (MinimumOCRConfidence contract).</summary>
+public class OcrPrefillTests
+{
+    [Theory]
+    [InlineData(0.34, 0.70, false)] // the DL10CK2977 odometer: 0.34 < 0.70 -> do not prefill
+    [InlineData(0.95, 0.70, true)]  // confident -> prefill
+    [InlineData(0.70, 0.70, true)]  // at threshold -> prefill
+    [InlineData(null, 0.70, true)]  // unknown confidence -> keep old behaviour (prefill)
+    [InlineData(0.34, 0.0, true)]   // threshold disabled -> prefill
+    public void ShouldPrefill_respects_minimum_confidence(double? confidence, double min, bool expected)
+        => Assert.Equal(expected, Orient.Mobile.Core.OcrValueBuilder.ShouldPrefill(confidence, min));
+}
+
+/// <summary>Regression for HR51CN1535: a mis-read "Rate (/L)" label must not pre-fill an impossible rate like ₹2/L.</summary>
+public class PumpDisplayParserTests
+{
+    [Fact]
+    public void Implausible_label_rate_is_not_prefilled()
+    {
+        var lines = new[] { new OcrLine("Rate (/L)", 0.9), new OcrLine("2.00", 0.9) };
+        var r = PumpDisplayParser.Parse(lines, 1m, Orient.Domain.FuelType.Petrol);
+        Assert.Null(r.Rate); // ₹2 is below any real fuel price (50-250)
+    }
+
+    [Fact]
+    public void Plausible_label_rate_is_taken()
+    {
+        var lines = new[] { new OcrLine("Rate (/L)", 0.9), new OcrLine("101.72", 0.9) };
+        var r = PumpDisplayParser.Parse(lines, 1m, Orient.Domain.FuelType.Petrol);
+        Assert.Equal("101.72", r.Rate?.Value);
+    }
+}
+
+/// <summary>Regression: a correct low-confidence read is pre-filled, so an empty field must NOT demand a "reason".</summary>
+public class OcrReasonTests
+{
+    [Fact]
+    public void Empty_value_never_needs_a_reason()
+        => Assert.False(Orient.Mobile.Core.OcrValueBuilder.NeedsReason("DL10CK2977", "", null, requireReason: true));
+
+    [Fact]
+    public void Unchanged_value_needs_no_reason()
+        => Assert.False(Orient.Mobile.Core.OcrValueBuilder.NeedsReason("DL10CK2977", "DL10CK2977", null, requireReason: true));
+
+    [Fact]
+    public void Changed_value_without_reason_needs_a_reason()
+        => Assert.True(Orient.Mobile.Core.OcrValueBuilder.NeedsReason("DL10CK2977", "DL10CK2988", null, requireReason: true));
+
+    [Fact]
+    public void Changed_value_with_reason_is_satisfied()
+        => Assert.False(Orient.Mobile.Core.OcrValueBuilder.NeedsReason("DL10CK2977", "DL10CK2988", "misread last digit", requireReason: true));
+}

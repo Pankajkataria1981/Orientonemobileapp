@@ -1,0 +1,43 @@
+@model Orient.Admin.Controllers.SecurityDashboardViewModel
+@{
+    ViewData["Title"] = L["Security Dashboard"];
+    var f = Model.Filter;
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-shield-exclamation me-2 text-teal"></i>@L["Security Dashboard"]</h1>
+        <div class="subtitle">@Model.FromLocal.ToString("dd-MMM-yyyy") – @Model.ToLocal.ToString("dd-MMM-yyyy") · @L["Data scope"]: @Me.DataScope · @L["Opening this dashboard is recorded in the audit trail."]</div></div>
+    <div class="d-flex gap-2">
+        @if (Me.Has(Permissions.AuditView))
+        {
+            <a asp-controller="SecurityAudit" asp-action="Index" class="btn btn-sm btn-outline-primary"><i class="bi bi-shield-check"></i> @L["Security Audit"]</a>
+            <form method="post" asp-action="VerifyChain"><button class="btn btn-sm btn-outline-primary"><i class="bi bi-link-45deg"></i> @L["Verify central audit chain"]</button></form>
+        }
+    </div>
+</div>
+@if (Model.Chain is { } c)
+{
+    <div class="alert @(c.IsValid ? "alert-success" : "alert-danger")">
+        <strong>@(c.IsValid ? L["Central audit chain (AppAuditEvent) is VALID"] : L["Central audit chain is BROKEN"])</strong> · @L["rows checked"] @c.RowsChecked
+        · @L["head"] #@c.HeadAuditEventID <span class="mono small">@c.HeadHex</span> @if (c.HeadMatches == false) { <span class="badge text-bg-danger">@L["head mismatch"]</span> }
+        @if (!c.IsValid) { <div>@L["First broken row"]: @c.FirstBrokenAuditEventID · @c.Problem · @L["Do not modify anything; inform IT security (see SOP)."]</div> }
+    </div>
+}
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <div class="col-md-2"><label class="form-label">@L["From"]</label><input type="date" name="from" value="@Model.FromLocal.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-md-2"><label class="form-label">@L["To"]</label><input type="date" name="to" value="@Model.ToLocal.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-md-2"><label class="form-label">@L["Department"]</label><select name="departmentId" class="form-select form-select-sm">@Html.Options(Model.Departments, f.DepartmentId)</select></div>
+    <div class="col-md-2"><label class="form-label">@L["Employee"]</label><select name="employeeId" class="form-select form-select-sm">@Html.Options(Model.Employees, f.EmployeeId)</select></div>
+    <div class="col-md-2"><label class="form-label">@L["Device id"]</label><input name="deviceId" value="@f.DeviceId" class="form-control form-control-sm mono" placeholder="GUID" /></div>
+    <div class="col-md-1"><label class="form-label">@L["Event type"]</label><select name="eventType" class="form-select form-select-sm"><option value="">@L["All"]</option>
+        @foreach (var s in SecurityDashboardService.Sources) { <option value="@s" selected="@(f.EventType == s)">@L[s]</option> }</select></div>
+    <div class="col-md-1"><label class="form-label">@L["Min. severity"]</label><select name="severity" class="form-select form-select-sm"><option value="">@L["All"]</option>
+        @foreach (byte s in new byte[] { 1, 2, 3, 4 }) { <option value="@s" selected="@(f.Severity == s)">@L[Labels.Severity(s)]</option> }</select></div>
+    <div class="col-12 d-flex gap-2"><button class="btn btn-primary btn-sm"><i class="bi bi-search"></i> @L["Apply"]</button>
+        @if (f.EmployeeId is { } eid) { <a asp-action="Investigate" asp-route-employeeId="@eid" asp-route-from="@Model.FromLocal.ToString("yyyy-MM-dd")" asp-route-to="@Model.ToLocal.ToString("yyyy-MM-dd")" class="btn btn-sm btn-outline-primary"><i class="bi bi-search-heart"></i> @L["Investigate this employee"]</a> }</div>
+</form>
+<partial name="_Kpis" model="Model.Kpis" />
+<div class="card mb-3"><div class="card-header">@L["Open security alerts"]</div>
+    <partial name="_Alerts" model="Model.Alerts" /></div>
+<div class="card"><div class="card-header d-flex justify-content-between"><span>@L["Security events"]</span><span class="small text-body-secondary fw-normal">@L["latest 300 for the selection"]</span></div>
+    <partial name="_Timeline" model="Model.Events" />
+    <div class="card-footer small text-body-secondary">@L["Connectivity losses are shown as 'Connectivity interrupted — reason not confirmed'. Device and GPS indicators are not proof of manipulation. Device time is the phone's clock; server time is when the server received the event."]</div></div>

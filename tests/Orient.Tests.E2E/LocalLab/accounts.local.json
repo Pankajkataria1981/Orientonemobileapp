@@ -1,0 +1,49 @@
+{
+  "note": "LOCAL E2E LAB ONLY: database OrientOne_E2E on (localdb)\\OrientSql2014. Never used on the live server.",
+  "connection": "Data Source=(localdb)\\OrientSql2014;Initial Catalog=OrientOne_E2E;Integrated Security=True;Connect Timeout=30;Trust Server Certificate=True",
+  "accounts": [
+    {
+      "code": "E2E-ADM",
+      "password": "E2e!EBbxtF0r4hfG",
+      "roles": [
+        "SuperAdmin",
+        "Employee"
+      ],
+      "id": 1
+    },
+    {
+      "code": "E2E-SUP",
+      "password": "E2e!PLNyO0vqWHYw",
+      "roles": [
+        "Employee",
+        "Supervisor"
+      ],
+      "id": 2
+    },
+    {
+      "code": "E2E-EMP1",
+      "password": "E2e!WGYXJtt18gPZ",
+      "roles": [
+        "Employee"
+      ],
+      "id": 3
+    },
+    {
+      "code": "E2E-EMP2",
+      "password": "E2e!HHk8yRX33wMm",
+      "roles": [
+        "Employee"
+      ],
+      "id": 4
+    },
+    {
+      "code": "E2E-HR",
+      "password": "E2e!2OywSTlx2ds0",
+      "roles": [
+        "HRManager",
+        "Employee"
+      ],
+      "id": 5
+    }
+  ]
+}

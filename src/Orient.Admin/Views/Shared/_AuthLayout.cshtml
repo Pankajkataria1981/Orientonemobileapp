@@ -1,0 +1,41 @@
+@using System.Globalization
+@inject Orient.Admin.Services.BrandingService Branding
+@{
+    var company = await Branding.GetAsync();
+    var isHindi = CultureInfo.CurrentUICulture.Name.StartsWith("hi", StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
+<html lang="@(isHindi ? "hi" : "en")" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>@ViewData["Title"] · OrientOne Admin</title>
+    <link rel="icon" type="image/svg+xml" href="~/img/favicon.svg" />
+    <script src="~/js/theme-init.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="auth-body">
+<div class="auth-card card shadow-lg">
+    <div class="card-body p-4 p-md-5">
+        <div class="text-center mb-4">
+            <img src="~/img/orientone-logo.svg" alt="OrientOne" class="auth-logo mb-3" />
+            <h1 class="h4 mb-0 fw-semibold">OrientOne <span class="text-orient-red">Admin</span></h1>
+            <div class="small text-orient-red mb-1">@L["One App. Every Workday."]</div>
+            <div class="small text-body-secondary">@(isHindi && !string.IsNullOrWhiteSpace(company.CompanyNameHindi) ? company.CompanyNameHindi : company.CompanyName)</div>
+        </div>
+        <partial name="_Flash" />
+        @RenderBody()
+        <form method="post" asp-controller="Culture" asp-action="Set" class="text-center mt-3">
+            <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+            <button type="submit" name="culture" value="en-IN" class="btn btn-link btn-sm">English</button>
+            <button type="submit" name="culture" value="hi-IN" class="btn btn-link btn-sm">हिंदी</button>
+        </form>
+    </div>
+</div>
+<script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

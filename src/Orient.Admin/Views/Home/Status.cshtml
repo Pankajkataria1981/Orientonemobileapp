@@ -1,0 +1,11 @@
+@model Orient.Admin.Models.StatusPageModel
+@{
+    ViewData["Title"] = L[Model.Title];
+    if (!Me.IsAuthenticated) { Layout = "_AuthLayout"; }
+}
+<div class="text-center py-5">
+    <div class="display-4 fw-bold text-teal">@Model.StatusCode</div>
+    <h1 class="h4">@L[Model.Title]</h1>
+    <p class="text-body-secondary">@Model.Message</p>
+    <a class="btn btn-primary" href="~/">@L["Go to dashboard"]</a>
+</div>

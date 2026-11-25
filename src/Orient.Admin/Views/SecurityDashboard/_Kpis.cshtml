@@ -1,0 +1,27 @@
+@model Orient.Admin.Services.SecurityKpis
+@{
+    var k = Model;
+    var tiles = new (string Label, int Value, string? Sub, string Css, string Icon)[]
+    {
+        ("Login failures", k.LoginFailures, null, k.LoginFailures > 0 ? "kpi-warn" : "", "bi-door-closed"),
+        ("Account lockouts", k.Lockouts, null, k.Lockouts > 0 ? "kpi-danger" : "", "bi-lock"),
+        ("Revoked / blocked devices", k.RevokedDevices, null, "kpi-navy", "bi-phone-vibrate"),
+        ("Unauthorized requests (denied)", k.UnauthorizedRequests, null, k.UnauthorizedRequests > 0 ? "kpi-warn" : "", "bi-slash-circle"),
+        ("GPS gaps during duty", k.GpsGapAlerts, L["device-reported location failures"].Value + ": " + k.DeviceLocationFailures, k.GpsGapAlerts > 0 ? "kpi-warn" : "", "bi-geo"),
+        ("Connectivity gaps", k.ConnectivityLossEvents, L["server-observed gap alerts"].Value + ": " + k.ConnectivityGapAlerts, "", "bi-wifi-off"),
+        ("Suspected mock / suspicious locations", k.SuspectedMockLocations, L["indicators, not proof"].Value, k.SuspectedMockLocations > 0 ? "kpi-danger" : "", "bi-pin-map"),
+        ("Permission changes", k.PermissionChanges, null, "kpi-navy", "bi-person-lock"),
+        ("Salary slip access failures", k.SalarySlipAccessFailures, L["verification failures"].Value + ": " + k.SalarySlipVerificationFailures, k.SalarySlipAccessFailures > 0 ? "kpi-danger" : "", "bi-file-earmark-lock"),
+        ("Attendance anomalies", k.AttendanceAnomalies, null, k.AttendanceAnomalies > 0 ? "kpi-warn" : "", "bi-person-exclamation"),
+        ("Fuel verification exceptions", k.FuelExceptions, null, k.FuelExceptions > 0 ? "kpi-warn" : "", "bi-fuel-pump"),
+        ("Sync failures", k.SyncFailures, null, k.SyncFailures > 0 ? "kpi-warn" : "", "bi-arrow-repeat"),
+    };
+}
+<div class="row g-2 mb-3">
+    @foreach (var t in tiles)
+    {
+        <div class="col-6 col-md-4 col-xl-2"><div class="card kpi @t.Css h-100"><div class="card-body py-2 d-flex justify-content-between">
+            <div><div class="kpi-value">@t.Value</div><div class="kpi-label">@L[t.Label]</div>@if (t.Sub is not null) { <div class="small text-body-secondary">@t.Sub</div> }</div>
+            <i class="bi @t.Icon kpi-icon"></i></div></div></div>
+    }
+</div>

@@ -1,0 +1,31 @@
+@model Orient.Admin.Controllers.LocationEditViewModel
+@{
+    var f = Model.Form;
+    ViewData["Title"] = f.ReportingLocationID is null ? L["Add reporting location"] : L["Reporting location"] + " " + f.LocationCode;
+}
+@section Styles { <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" /> }
+<div class="page-header"><h1><i class="bi bi-pin-map me-2 text-teal"></i>@ViewData["Title"]</h1><a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Back"]</a></div>
+<form method="post" asp-action="Save" class="row g-3">
+    <div asp-validation-summary="All" class="col-12 text-danger small"></div>
+    <input type="hidden" name="ReportingLocationID" value="@f.ReportingLocationID" />
+    <div class="col-lg-5"><div class="card"><div class="card-body row g-2">
+        <div class="col-md-4"><label class="form-label">@L["Code"] *</label><input name="LocationCode" value="@f.LocationCode" required maxlength="30" class="form-control text-uppercase" /></div>
+        <div class="col-md-8"><label class="form-label">@L["Name"] *</label><input name="LocationName" value="@f.LocationName" required maxlength="150" class="form-control" /></div>
+        <div class="col-12"><label class="form-label">@L["Hindi name"]</label><input name="LocationNameHindi" value="@f.LocationNameHindi" maxlength="150" class="form-control" lang="hi" /></div>
+        <div class="col-md-6"><label class="form-label">@L["Type"]</label><select name="LocationType" class="form-select">@Html.Options(new[] { new SelectItem("1", "Office"), new SelectItem("2", "Reporting place"), new SelectItem("5", "Site") }, f.LocationType, null)</select></div>
+        <div class="col-md-6"><label class="form-label">@L["Department"]</label><select name="DepartmentID" class="form-select">@Html.Options(Model.Departments, f.DepartmentID, "—")</select></div>
+        <div class="col-12"><label class="form-label">@L["Address"]</label><textarea name="Address" maxlength="500" rows="2" class="form-control">@f.Address</textarea></div>
+        <div class="col-md-4"><label class="form-label">@L["Latitude"] *</label><input name="Latitude" id="pickLat" value="@Inv.D(f.Latitude)" required class="form-control" inputmode="decimal" /></div>
+        <div class="col-md-4"><label class="form-label">@L["Longitude"] *</label><input name="Longitude" id="pickLon" value="@Inv.D(f.Longitude)" required class="form-control" inputmode="decimal" /></div>
+        <div class="col-md-4"><label class="form-label">@L["Radius (m)"]</label><input type="number" name="RadiusMeters" id="pickRadius" value="@f.RadiusMeters" min="10" max="10000" class="form-control" /></div>
+        <div class="col-12 form-check ms-2"><input type="checkbox" class="form-check-input" name="IsActive" value="true" id="act" @(f.IsActive ? "checked" : "") /><input type="hidden" name="IsActive" value="false" /><label class="form-check-label" for="act">@L["Active"]</label></div>
+        <div class="col-12"><button class="btn btn-primary"><i class="bi bi-save"></i> @L["Save"]</button></div>
+    </div></div></div>
+    <div class="col-lg-7"><div id="pickMap" class="map-lg" @Html.MapAttributes(Model.Map)></div>
+        <div class="small text-body-secondary mt-1">@L["Click the map (or drag the marker) to set the centre; the circle shows the geofence radius."]</div></div>
+</form>
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/map-common.js" asp-append-version="true"></script>
+    <script src="~/js/location-picker.js" asp-append-version="true"></script>
+}

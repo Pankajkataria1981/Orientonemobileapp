@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  HTTPS only. Trust = the phone's system roots PLUS Sectigo's public root "Sectigo Public Server Authentication Root R46".
+  Why: the company certificate (*.orientfashions.com) is issued by Sectigo DV R36, which chains to R46. R46 is a newer root
+  that many Android versions do not have yet (checked: missing on Android 14), so without it the app cannot connect.
+  Nothing else is relaxed: user-installed CAs are not trusted, cleartext is not allowed, host names are still verified.
+  Raw file: res/raw/sectigo_public_server_auth_root_r46.pem (public root certificate; SHA-256 fingerprint in docs/DEPLOYMENT.md).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/sectigo_public_server_auth_root_r46" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

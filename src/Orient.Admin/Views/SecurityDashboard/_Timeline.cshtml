@@ -1,0 +1,20 @@
+@model IReadOnlyList<Orient.Admin.Services.SecurityTimelineRow>
+@{ var showEmployee = ViewData["ShowEmployee"] as bool? ?? true; }
+<div class="table-responsive"><table class="table table-sm table-orient align-top">
+    <thead><tr><th>@L["Server time"]</th><th>@L["Device time"]</th><th>@L["Source"]</th><th>@L["Event"]</th><th>@L["Severity"]</th><th>@L["Result"]</th>
+        @if (showEmployee) { <th>@L["Employee"]</th> }<th>@L["Device"]</th><th>@L["Details"]</th></tr></thead>
+    <tbody>
+    @if (Model.Count == 0) { <tr><td colspan="9" class="text-center text-body-secondary py-3">@L["No events for this selection."]</td></tr> }
+    @foreach (var e in Model)
+    {
+        <tr><td class="small text-nowrap">@Time.Format(e.ServerUtc, "dd-MMM HH:mm:ss")</td>
+            <td class="small text-nowrap">@(e.DeviceUtc is null ? "" : Time.Format(e.DeviceUtc, "dd-MMM HH:mm:ss")) @if (e.Offline) { <span class="badge text-bg-light border">@L["offline"]</span> }</td>
+            <td><span class="badge text-bg-light border">@L[e.Source]</span></td>
+            <td class="small">@e.DisplayText @if (e.Source == "Connectivity") { <div class="mono text-body-secondary">@e.EventType</div> }</td>
+            <td>@HtmlHelpers.Badge(L[Labels.Severity(e.Severity)], Labels.SeverityCss(e.Severity))</td>
+            <td class="small">@e.Result</td>
+            @if (showEmployee) { <td class="small">@if (e.EmployeeID is { } eid) { <a asp-action="Investigate" asp-route-employeeId="@eid">@e.EmployeeName</a> }</td> }
+            <td class="mono small">@(e.DeviceID?.ToString()[..8])</td>
+            <td class="small text-break" style="max-width:420px">@e.Details @if (!string.IsNullOrEmpty(e.IpAddress)) { <span class="mono text-body-secondary">· @e.IpAddress</span> }</td></tr>
+    }
+    </tbody></table></div>

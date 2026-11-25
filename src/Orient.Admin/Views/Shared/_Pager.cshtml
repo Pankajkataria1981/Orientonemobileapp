@@ -1,0 +1,29 @@
+@model Orient.Admin.Models.PagerModel
+@{
+    string Url(int page)
+    {
+        var q = Context.Request.Query.ToDictionary(k => k.Key, v => (string?)v.Value.ToString());
+        q["page"] = page.ToString();
+        return Context.Request.Path + Microsoft.AspNetCore.Http.QueryString.Create(q).ToString();
+    }
+    var start = Math.Max(1, Model.Page - 2);
+    var end = Math.Min(Model.TotalPages, Model.Page + 2);
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+    <div class="small text-body-secondary">@L["Total"]: @Model.Total · @L["Page"] @Model.Page / @Model.TotalPages</div>
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="paging">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" href="@Url(1)">«</a></li>
+                <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" href="@Url(Model.Page - 1)">‹</a></li>
+                @for (var i = start; i <= end; i++)
+                {
+                    <li class="page-item @(i == Model.Page ? "active" : "")"><a class="page-link" href="@Url(i)">@i</a></li>
+                }
+                <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")"><a class="page-link" href="@Url(Model.Page + 1)">›</a></li>
+                <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")"><a class="page-link" href="@Url(Model.TotalPages)">»</a></li>
+            </ul>
+        </nav>
+    }
+</div>

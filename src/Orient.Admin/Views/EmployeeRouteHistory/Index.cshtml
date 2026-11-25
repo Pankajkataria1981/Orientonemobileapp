@@ -1,0 +1,136 @@
+@model Orient.Admin.Controllers.RouteViewModel
+@{
+    ViewData["Title"] = L["Employee Route History"];
+    var q = Model.Query;
+    var r = Model.Result;
+    var exportQuery = new Dictionary<string, string?>
+    {
+        ["employeeId"] = q.EmployeeId?.ToString(), ["date"] = q.Date?.ToString("yyyy-MM-dd"), ["fromTime"] = q.FromTime,
+        ["toTime"] = q.ToTime, ["dutySessionId"] = q.DutySessionId?.ToString()
+    };
+    string ExportUrl(string f) => Url.Action("Export") + Microsoft.AspNetCore.Http.QueryString.Create(exportQuery.Append(new("format", f))).ToString();
+}
+@section Styles {
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+}
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-signpost-split me-2 text-teal"></i>@L["Employee Route History"]</h1>
+        @if (Model.Employee is not null)
+        {
+            <div class="subtitle">@Model.Employee.FullName (@Model.Employee.EmployeeCode) · @Model.Employee.DepartmentName · @Time.Format(Model.FromUtc) → @Time.Format(Model.ToUtc)</div>
+        }
+    </div>
+    @if (r is not null && Me.Has(Permissions.ReportExport))
+    {
+        <div class="btn-group btn-group-sm">
+            <a class="btn btn-outline-secondary" href="@ExportUrl("csv")"><i class="bi bi-filetype-csv"></i> CSV</a>
+            <a class="btn btn-outline-secondary" href="@ExportUrl("xlsx")"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+            <a class="btn btn-outline-secondary" href="@ExportUrl("pdf")"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+        </div>
+    }
+</div>
+
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <div class="col-6 col-md-2"><label class="form-label">@L["Department"]</label>
+        <select name="departmentId" class="form-select form-select-sm" data-autosubmit>@Html.Options(Model.Departments, q.DepartmentId)</select></div>
+    <div class="col-6 col-md-3"><label class="form-label">@L["Employee"]</label>
+        <select name="employeeId" class="form-select form-select-sm" required>@Html.Options(Model.Employees, q.EmployeeId, L["— Select employee —"])</select></div>
+    <div class="col-4 col-md-2"><label class="form-label">@L["Date"]</label><input type="date" name="date" value="@q.Date?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-4 col-md-1"><label class="form-label">@L["From"]</label><input type="time" name="fromTime" value="@q.FromTime" class="form-control form-control-sm" /></div>
+    <div class="col-4 col-md-1"><label class="form-label">@L["To"]</label><input type="time" name="toTime" value="@q.ToTime" class="form-control form-control-sm" /></div>
+    <div class="col-8 col-md-2"><label class="form-label">@L["Duty session"]</label>
+        <select name="dutySessionId" class="form-select form-select-sm">
+            <option value="">@L["All in window"]</option>
+            @if (r is not null)
+            {
+                foreach (var s in r.Sessions)
+                {
+                    <option value="@s.DutySessionID" selected="@(q.DutySessionId == s.DutySessionID)">@Time.Format(s.DeviceStartTimeUtc, "HH:mm") – @(s.DeviceEndTimeUtc is null ? L["active"].Value : Time.Format(s.DeviceEndTimeUtc, "HH:mm")) (@s.PointsReceived pts)</option>
+                }
+            }
+        </select></div>
+    <div class="col-4 col-md-1"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-search"></i> @L["Show"]</button></div>
+</form>
+
+@if (Model.Employee is null)
+{
+    <div class="alert alert-info">@L["Select an employee and a date to show the recorded route."]</div>
+}
+else if (r is not null)
+{
+    <div class="row g-3">
+        <div class="col-xl-9">
+            <div id="routeMap" class="map-lg" @Html.MapAttributes(Model.Map)></div>
+            <div class="card mt-2"><div class="card-body py-2 playback-bar" id="playback">
+                <button type="button" class="btn btn-sm btn-primary" id="pbPlay"><i class="bi bi-play-fill"></i></button>
+                <input type="range" class="form-range" id="pbSlider" />
+                <select id="pbSpeed" class="form-select form-select-sm w-auto">
+                    <option value="60">60×</option><option value="300" selected>300×</option><option value="900">900×</option><option value="3600">3600×</option>
+                </select>
+                <span class="small mono" id="pbLabel"></span>
+            </div></div>
+        </div>
+        <div class="col-xl-3">
+            <div class="card mb-3"><div class="card-body">
+                <div class="kpi-label">@L["GPS-estimated distance (not odometer)"]</div>
+                <div class="kpi-value">@r.Route.GpsDistanceKm.ToString("0.00") km</div>
+                <div class="small text-body-secondary mt-1">@L["Distance is summed only inside continuous segments, ignoring poor-accuracy and mock fixes and implausible jumps."]</div>
+                <hr />
+                <div class="small">
+                    <div>@L["GPS points"]: <strong>@r.Route.Points.Count</strong></div>
+                    <div>@L["Segments"]: <strong>@(r.Route.Points.Count == 0 ? 0 : r.Route.Points.Max(p => p.Segment) + 1)</strong></div>
+                    <div>@L["Stops"]: <strong>@r.Route.Stops.Count</strong></div>
+                    <div>@L["Diagnostic events"]: <strong>@r.DiagnosticCount</strong></div>
+                    <div>@L["Gap threshold"]: <strong>@r.GapThreshold.TotalMinutes.ToString("0") min</strong> (@L["interval"] @r.IntervalSeconds s × GpsGapFactor)</div>
+                </div>
+            </div></div>
+            <div class="card mb-3">
+                <div class="card-header">@L["Missing intervals"] (@r.Route.Gaps.Count)</div>
+                <ul class="list-group list-group-flush small">
+                    @if (r.Route.Gaps.Count == 0) { <li class="list-group-item text-body-secondary">@L["None"]</li> }
+                    @foreach (var g in r.Route.Gaps)
+                    {
+                        <li class="list-group-item">@Time.Format(g.FromUtc, "HH:mm") → @Time.Format(g.ToUtc, "HH:mm") · <strong>@g.Minutes min</strong>@(g.Reason is null ? "" : " · " + g.Reason)</li>
+                    }
+                </ul>
+            </div>
+            <div class="card">
+                <div class="card-header">@L["Events"] (@r.Events.Count)</div>
+                <ul class="list-group list-group-flush small">
+                    @if (r.Events.Count == 0) { <li class="list-group-item text-body-secondary">@L["None"]</li> }
+                    @foreach (var e in r.Events)
+                    {
+                        <li class="list-group-item">@Time.Format(e.OccurredUtc, "HH:mm") · @e.Title @if (e.Latitude is null) { <span class="badge text-bg-light border">@L["no location"]</span> }</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+    @Html.JsonData("route-data", new
+    {
+        route = new
+        {
+            points = r.Route.Points.Select(p => new { lat = p.Latitude, lon = p.Longitude, t = p.CaptureUtc, acc = p.AccuracyMeters, seg = p.Segment, spd = p.SpeedMps is null ? (double?)null : Math.Round(p.SpeedMps.Value * 3.6, 1), bat = p.BatteryPercent, mock = p.MockSignal }),
+            gaps = r.Route.Gaps,
+            stops = r.Route.Stops.Select(s => new { lat = s.Latitude, lon = s.Longitude, s.FromUtc, s.ToUtc, s.Minutes })
+        },
+        events = r.Events.Select(e => new
+        {
+            kind = e.Kind, title = e.Title, t = DateTime.SpecifyKind(e.OccurredUtc, DateTimeKind.Utc), lat = e.Latitude, lon = e.Longitude, acc = e.AccuracyMeters,
+            status = Labels.Verification(e.VerificationStatus),
+            url = e.RefType switch { "Attendance" => Url.Action("Details", "Attendance", new { id = e.RefId }), "Visit" => Url.Action("Details", "Visit", new { id = e.RefId }), _ => Url.Action("Details", "Fuel", new { id = e.RefId }) }
+        })
+    })
+}
+
+@section Scripts {
+    @if (r is not null)
+    {
+        <script src="~/lib/leaflet/leaflet.js"></script>
+        <script src="~/lib/leaflet-polylinedecorator/leaflet.polylineDecorator.js"></script>
+        <script src="~/js/map-common.js" asp-append-version="true"></script>
+        <script src="~/js/route-map.js" asp-append-version="true"></script>
+        <script src="~/js/route-history.js" asp-append-version="true"></script>
+    }
+}

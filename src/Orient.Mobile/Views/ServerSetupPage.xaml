@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:Orient.Mobile.Views"
+                     xmlns:loc="clr-namespace:Orient.Mobile.Services"
+                     x:Class="Orient.Mobile.Views.ServerSetupPage">
+    <ScrollView>
+        <VerticalStackLayout Padding="20,32,20,24" Spacing="10">
+            <Label Text="{loc:Tr Setup_Title}" Style="{StaticResource Title}" />
+            <Label Text="{loc:Tr Setup_Intro}" Style="{StaticResource Muted}" />
+
+            <Label Text="{loc:Tr Setup_ServerUrl}" Style="{StaticResource FieldLabel}" />
+            <Entry Text="{Binding Url}" Keyboard="Url" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" Placeholder="https://orientai.orientfashions.com:5443/" />
+
+            <Label Text="{loc:Tr Setup_CertPin}" Style="{StaticResource FieldLabel}" />
+            <Entry Text="{Binding CertPin}" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" FontSize="13" />
+
+            <Label Text="{loc:Tr Setup_CurrentPin}" Style="{StaticResource FieldLabel}" IsVisible="{Binding HasSetupPin}" />
+            <Entry Text="{Binding CurrentPin}" IsPassword="True" Keyboard="Numeric" MaxLength="12" IsVisible="{Binding HasSetupPin}" />
+
+            <Label Text="{loc:Tr Setup_NewPin}" Style="{StaticResource FieldLabel}" />
+            <Entry Text="{Binding NewPin}" IsPassword="True" Keyboard="Numeric" MaxLength="12" />
+            <Label Text="{loc:Tr Setup_KeepPin}" Style="{StaticResource Muted}" IsVisible="{Binding HasSetupPin}" />
+            <Label Text="{loc:Tr Setup_ConfirmPin}" Style="{StaticResource FieldLabel}" />
+            <Entry Text="{Binding ConfirmPin}" IsPassword="True" Keyboard="Numeric" MaxLength="12" />
+
+            <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding ErrorMessage, Converter={StaticResource HasText}}" />
+            <Label Text="{Binding InfoMessage}" TextColor="{StaticResource Success}" IsVisible="{Binding InfoMessage, Converter={StaticResource HasText}}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+            <Button Text="{loc:Tr Setup_Test}" Style="{StaticResource OutlineButton}" Command="{Binding TestCommand}" />
+            <Button Text="{loc:Tr Common_Save}" Command="{Binding SaveCommand}" />
+            <Button Text="{loc:Tr Common_Cancel}" Style="{StaticResource LinkButton}" Command="{Binding CancelCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</views:ViewModelPage>

@@ -1,0 +1,26 @@
+@model Orient.Admin.Controllers.AccessIndexViewModel
+@{ ViewData["Title"] = L["Employee Access"]; }
+<div class="page-header">
+    <div><h1><i class="bi bi-person-lock me-2 text-teal"></i>@L["Employee Access"]</h1>
+        <div class="subtitle">@L["Roles, permission overrides (grant / deny with expiry and reason), data scope and extra departments / units."] · @L["Data scope"]: @Me.DataScope</div></div>
+    <a asp-action="History" class="btn btn-sm btn-outline-primary"><i class="bi bi-clock-history"></i> @L["Access change history"]</a>
+</div>
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <div class="col-md-5"><label class="form-label">@L["Search"]</label><input name="search" value="@Model.Search" class="form-control form-control-sm" placeholder="@L["Search name or code"]" /></div>
+    <div class="col-md-4"><label class="form-label">@L["Department"]</label><select name="departmentId" class="form-select form-select-sm">@Html.Options(Model.Departments, Model.DepartmentId)</select></div>
+    <div class="col-md-1"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-search"></i></button></div>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-hover table-orient">
+    <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Department"]</th><th>@L["Unit"]</th><th>@L["Roles"]</th><th>@L["Scope override"]</th><th class="text-end">@L["Overrides"]</th><th class="text-end">@L["Assignments"]</th><th>@L["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @if (Model.Rows.Items.Count == 0) { <tr><td colspan="10" class="text-center text-body-secondary py-4">@L["No employees match the filters."]</td></tr> }
+    @foreach (var e in Model.Rows.Items)
+    {
+        <tr><td class="mono">@e.EmployeeCode</td><td>@e.FullName</td><td>@e.DepartmentName</td><td>@e.UnitName</td><td class="small">@e.Roles</td>
+            <td>@if (e.ScopeOverride is not null) { <span class="badge text-bg-warning">@e.ScopeOverride</span> }</td>
+            <td class="text-end">@e.Overrides</td><td class="text-end">@e.Assignments</td>
+            <td>@(e.IsActive ? HtmlHelpers.Badge(L["Active"], "text-bg-success") : HtmlHelpers.Badge(L["Inactive"], "text-bg-secondary"))</td>
+            <td class="text-end"><a asp-action="Edit" asp-route-id="@e.EmployeeID" class="btn btn-sm btn-outline-primary"><i class="bi bi-shield-lock"></i> @L["Manage access"]</a></td></tr>
+    }
+    </tbody></table></div></div>
+<partial name="_Pager" model="PagerModel.Of(Model.Rows)" />

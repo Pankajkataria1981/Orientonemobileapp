@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:controls="clr-namespace:Orient.Mobile.Controls"
+                     xmlns:views="clr-namespace:Orient.Mobile.Views"
+                     xmlns:loc="clr-namespace:Orient.Mobile.Services"
+                     x:Class="Orient.Mobile.Views.VisitDetailPage"
+                     x:Name="Root"
+                     Title="{loc:Tr Visit_Detail}">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="10">
+            <!-- Header -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding Visit.PartyName}" Style="{StaticResource Title}" FontSize="21" />
+                    <Label Text="{Binding Visit.VisitTypeName}" Style="{StaticResource Muted}" />
+                    <Label Text="{Binding Visit.ContactPerson}" IsVisible="{Binding Visit.ContactPerson, Converter={StaticResource HasText}}" />
+                    <Label Text="{Binding Visit.ContactPhone}" IsVisible="{Binding Visit.ContactPhone, Converter={StaticResource HasText}}" />
+                    <Label Text="{Binding Visit.PlannedLocationText}" IsVisible="{Binding Visit.PlannedLocationText, Converter={StaticResource HasText}}" />
+                    <Label Text="{Binding StatusText}" FontFamily="OpenSansSemibold" />
+                    <Label Text="{Binding TimesText}" Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource WarningBanner}" IsVisible="{Binding ReadOnly}">
+                <Label Text="{loc:Tr Visit_NotEditable}" />
+            </Border>
+
+            <ContentView IsVisible="{Binding ReadOnly, Converter={StaticResource Not}}">
+                <views:LocationPanelView BindingContext="{Binding Location}" />
+            </ContentView>
+
+            <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding ErrorMessage, Converter={StaticResource HasText}}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+            <!-- CHECK IN -->
+            <Button Text="{loc:Tr Visit_CheckIn}" ImageSource="ic_camera.png" Style="{StaticResource AccentButton}" Command="{Binding CheckInCommand}"
+                    IsVisible="{Binding CanCheckIn}" MinimumHeightRequest="64" />
+
+            <!-- ACTIVITY -->
+            <VerticalStackLayout IsVisible="{Binding CanWork}" Spacing="8">
+                <Label Text="{loc:Tr Visit_Activity}" Style="{StaticResource Section}" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="{loc:Tr Visit_Notes}" Style="{StaticResource FieldLabel}" VerticalOptions="End" />
+                    <Button Grid.Column="1" Text="{loc:Tr Visit_Dictate}" Style="{StaticResource LinkButton}" Command="{Binding DictateCommand}" />
+                </Grid>
+                <Label Text="{loc:Tr Visit_Listening}" TextColor="{StaticResource Accent}" IsVisible="{Binding IsListening}" />
+                <Editor Text="{Binding Notes}" MaxLength="2000" />
+                <Label Text="{loc:Tr Visit_WorkDetails}" Style="{StaticResource FieldLabel}" />
+                <Editor Text="{Binding WorkDetails}" MaxLength="2000" />
+                <Label Text="{loc:Tr Visit_ContactDetails}" Style="{StaticResource FieldLabel}" />
+                <Entry Text="{Binding ContactDetails}" MaxLength="300" />
+
+                <Label Text="{loc:Tr Visit_Checklist}" Style="{StaticResource FieldLabel}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Checklist}" Spacing="2">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <CheckBox x:Name="Tt2" IsChecked="{Binding Done}" />
+                                <Label controls:TapToggle.For="{x:Reference Tt2}" Grid.Column="1" Text="{Binding Item}" VerticalOptions="Center" />
+                                <Button Grid.Column="2" Text="✕" Style="{StaticResource LinkButton}"
+                                        Command="{Binding Source={x:Reference Root}, Path=BindingContext.RemoveChecklistItemCommand}" CommandParameter="{Binding .}" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Button Text="{loc:Tr Visit_ChecklistAdd}" Style="{StaticResource LinkButton}" Command="{Binding AddChecklistItemCommand}" HorizontalOptions="Start" />
+
+                <Label Text="{loc:Tr Visit_Photos}" Style="{StaticResource FieldLabel}" />
+                <CollectionView ItemsSource="{Binding Photos}" HeightRequest="110" ItemsLayout="HorizontalList" SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Padding="0,0,8,0">
+                                <Image Source="{Binding Jpeg, Converter={StaticResource BytesToImage}}" WidthRequest="100" HeightRequest="100" Aspect="AspectFill" />
+                                <Button Text="✕" HorizontalOptions="End" VerticalOptions="Start" Padding="0" MinimumHeightRequest="32" WidthRequest="32" HeightRequest="32"
+                                        Command="{Binding Source={x:Reference Root}, Path=BindingContext.RemovePhotoCommand}" CommandParameter="{Binding .}" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+                <Button Text="{loc:Tr Visit_AddPhoto}" ImageSource="ic_camera.png" Style="{StaticResource OutlineButton}" Command="{Binding AddPhotoCommand}" />
+                <Button Text="{loc:Tr Visit_SaveActivity}" Command="{Binding SaveActivityCommand}" />
+            </VerticalStackLayout>
+
+            <!-- CHECK OUT -->
+            <VerticalStackLayout IsVisible="{Binding CanWork}" Spacing="8">
+                <Label Text="{loc:Tr Visit_CheckOut}" Style="{StaticResource Section}" />
+                <Label Text="{loc:Tr Visit_Outcome}" Style="{StaticResource FieldLabel}" />
+                <Picker ItemsSource="{Binding Outcomes}" SelectedItem="{Binding SelectedOutcome}" />
+                <Label Text="{loc:Tr Visit_WorkCompleted}" Style="{StaticResource FieldLabel}" />
+                <Editor Text="{Binding WorkCompleted}" MaxLength="2000" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label controls:TapToggle.For="{x:Reference Tt1}" Text="{loc:Tr Visit_FollowUp}" VerticalOptions="Center" FontSize="16" />
+                    <Switch x:Name="Tt1" Grid.Column="1" IsToggled="{Binding FollowUpRequired}" />
+                </Grid>
+                <VerticalStackLayout IsVisible="{Binding FollowUpRequired}" Spacing="6">
+                    <Label Text="{loc:Tr Visit_FollowUpDate}" Style="{StaticResource FieldLabel}" />
+                    <DatePicker Date="{Binding FollowUpDate}" Format="dd MMM yyyy" />
+                </VerticalStackLayout>
+                <Label Text="{loc:Tr Visit_NextAction}" Style="{StaticResource FieldLabel}" />
+                <Entry Text="{Binding NextAction}" MaxLength="300" />
+                <Label Text="{loc:Tr Visit_Remarks}" Style="{StaticResource FieldLabel}" />
+                <Editor Text="{Binding CheckOutRemarks}" MaxLength="1000" />
+                <Image Source="{Binding CheckOutPhotoPreview, Converter={StaticResource BytesToImage}}" HeightRequest="160" Aspect="AspectFit"
+                       IsVisible="{Binding CheckOutPhoto, Converter={StaticResource NotNull}}" />
+                <Button Text="{loc:Tr Visit_CheckOutPhoto}" ImageSource="ic_camera.png" Style="{StaticResource OutlineButton}" Command="{Binding TakeCheckOutPhotoCommand}" />
+                <Button Text="{loc:Tr Visit_CheckOut}" Style="{StaticResource DangerButton}" Command="{Binding CheckOutCommand}" MinimumHeightRequest="64" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</views:ViewModelPage>

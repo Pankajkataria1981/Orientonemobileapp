@@ -1,0 +1,120 @@
+@model Orient.Admin.Controllers.AccessEditViewModel
+@{
+    var u = Model.User;
+    ViewData["Title"] = L["Employee Access"] + " · " + u.EmployeeCode;
+    var states = u.Permissions.ToDictionary(p => p.Code);
+    var active = u.Overrides.Where(o => !o.IsExpired).ToDictionary(o => o.PermissionCode);
+    var roleIds = u.Roles.Select(r => r.RoleId).ToHashSet();
+    var assigned = u.ScopeAssignments.Select(a => a.ScopeType + ":" + a.ScopeId).ToHashSet();
+    var rolePerms = Model.Roles.Roles.ToDictionary(r => r.RoleId, r => r.Permissions);
+    var i = 0;
+    string Until(DateTime? utc) => utc is null ? "" : Time.ToLocal(utc.Value.AddTicks(-1)).ToString("yyyy-MM-dd");
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-person-lock me-2 text-teal"></i>@u.FullName <span class="mono small text-body-secondary">@u.EmployeeCode</span></h1>
+        <div class="subtitle">@u.Department @(u.Unit is null ? "" : " · " + u.Unit) · @L["Effective data scope"]: <strong>@u.EffectiveDataScope</strong> · @L["Access version"] @u.AccessVersion
+            @if (!u.IsActive) { <span class="badge text-bg-secondary">@L["Inactive"]</span> }</div></div>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Back"]</a>
+</div>
+<div class="alert alert-info small">@L["Effective permissions = role grants + active grant overrides − active deny overrides. A deny always wins. You can only grant what you hold yourself; only a SuperAdmin can change a SuperAdmin."]</div>
+
+<form method="post" asp-action="Save" asp-route-id="@u.EmployeeId" data-confirm="@L["Save the access of this employee? The change is audited with your reason."]">
+    <input type="hidden" name="ExpectedAccessVersion" value="@u.AccessVersion" />
+    <input type="hidden" name="RolesPosted" value="true" />
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <div class="card mb-3"><div class="card-header">@L["Roles"]</div><div class="card-body">
+                @foreach (var r in Model.Roles.Roles)
+                {
+                    var locked = r.RoleName == Roles.SuperAdmin && !Model.CallerIsSuperAdmin;
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="RoleIds" value="@r.RoleId" id="role@(r.RoleId)" checked="@roleIds.Contains(r.RoleId)" disabled="@locked" />
+                        <label class="form-check-label" for="role@(r.RoleId)">@r.RoleName <span class="badge text-bg-light border">@r.DataScope</span> @if (!r.IsActive) { <span class="badge text-bg-secondary">@L["Inactive"]</span> }</label>
+                        @if (locked && roleIds.Contains(r.RoleId)) { <input type="hidden" name="RoleIds" value="@r.RoleId" /> }
+                    </div>
+                }
+            </div></div>
+            <div class="card mb-3"><div class="card-header">@L["Data scope"]</div><div class="card-body">
+                <label class="form-label small">@L["Scope override (empty = broadest scope of the roles)"]</label>
+                <select name="DataScopeOverride" class="form-select form-select-sm mb-2">
+                    <option value="" selected="@(u.DataScopeOverride is null)">— @L["role scope"] —</option>
+                    @foreach (var s in new[] { "all", "dept", "team", "self" }) { <option value="@s" selected="@(u.DataScopeOverride == s)">@s</option> }
+                </select>
+                <div class="small text-body-secondary mb-2">@L["team = the whole reporting hierarchy below the employee; dept = own department; extra departments / units below are added to any scope."]</div>
+                <label class="form-label small">@L["Extra departments"]</label>
+                <div class="border rounded p-2 mb-2" style="max-height:160px;overflow:auto">
+                    @foreach (var d in Model.Departments) { <div class="form-check"><input class="form-check-input" type="checkbox" name="Assignments" value="D:@d.Value" id="ad@(d.Value)" checked="@assigned.Contains("D:" + d.Value)" /><label class="form-check-label small" for="ad@(d.Value)">@d.Text</label></div> }
+                </div>
+                <label class="form-label small">@L["Extra units"]</label>
+                <div class="border rounded p-2" style="max-height:160px;overflow:auto">
+                    @if (Model.Units.Count == 0) { <div class="small text-body-secondary">@L["No units defined."]</div> }
+                    @foreach (var un in Model.Units) { <div class="form-check"><input class="form-check-input" type="checkbox" name="Assignments" value="U:@un.Value" id="au@(un.Value)" checked="@assigned.Contains("U:" + un.Value)" /><label class="form-check-label small" for="au@(un.Value)">@un.Text</label></div> }
+                </div>
+                @if (Model.CallerScope != "all" && !Model.CallerIsSuperAdmin) { <div class="small text-warning mt-2">@L["Only users with the all data scope may add departments or units."]</div> }
+            </div></div>
+            <div class="card mb-3 border-primary"><div class="card-body">
+                <label class="form-label fw-semibold">@L["Reason for this change"] *</label>
+                <textarea name="Reason" required minlength="3" maxlength="500" rows="3" class="form-control"></textarea>
+                <button class="btn btn-primary mt-2 w-100"><i class="bi bi-save"></i> @L["Save access"]</button>
+            </div></div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card"><div class="card-header d-flex flex-wrap justify-content-between gap-2"><span>@L["Permission matrix"]</span>
+                <span class="small text-body-secondary fw-normal">@L["Inherited = from an active role. Valid until = inclusive date, empty = no expiry."]</span></div>
+                <div class="table-responsive"><table class="table table-sm table-bordered mb-0 align-middle">
+                    <thead><tr><th>@L["Permission"]</th><th class="text-center">@L["Inherited"]</th><th>@L["Override"]</th><th>@L["Valid until"]</th><th class="text-center">@L["Effective"]</th></tr></thead>
+                    <tbody>
+                    @foreach (var g in PermissionRegistry.All.OrderBy(p => p.SortOrder).GroupBy(p => p.Module))
+                    {
+                        <tr class="table-light"><td colspan="5" class="fw-semibold small">@L[g.Key]</td></tr>
+                        @foreach (var p in g)
+                        {
+                            var st = states.GetValueOrDefault(p.Code);
+                            active.TryGetValue(p.Code, out var ov);
+                            var cannotGrant = !Model.CallerIsSuperAdmin && !Model.CallerPermissions.Contains(p.Code);
+                            var fromRoles = u.Roles.Where(r => r.IsActive && rolePerms.TryGetValue(r.RoleId, out var rp) && rp.Contains(p.Code)).Select(r => r.RoleName).ToList();
+                            <tr>
+                                <td><span class="mono small">@p.Code</span> @if (p.IsSensitive) { <span class="badge text-bg-warning">@L["sensitive"]</span> } @if (p.IsMobileFeature) { <span class="badge text-bg-info">app</span> }
+                                    <div class="small text-body-secondary">@p.DisplayName</div>
+                                    <input type="hidden" name="Overrides[@i].Code" value="@p.Code" /></td>
+                                <td class="text-center" title="@string.Join(", ", fromRoles)">@HtmlHelpers.YesNo(st?.Inherited ?? false)</td>
+                                <td><select name="Overrides[@i].Effect" class="form-select form-select-sm">
+                                        <option value="" selected="@(ov is null)">— @L["inherit"] —</option>
+                                        <option value="G" selected="@(ov?.Effect == "G")" disabled="@(cannotGrant && ov?.Effect != "G")">@L["Grant"]</option>
+                                        <option value="D" selected="@(ov?.Effect == "D")">@L["Deny"]</option>
+                                    </select>
+                                    @if (ov is not null) { <div class="small text-body-secondary">@ov.Reason · @ov.CreatedByName · @Time.Format(ov.CreatedUtc)</div> }</td>
+                                <td><input type="date" name="Overrides[@i].Until" value="@Until(ov?.ExpiresUtc)" class="form-control form-control-sm" /></td>
+                                <td class="text-center">@(st?.Effective == true ? HtmlHelpers.Badge("✔", "text-bg-success") : HtmlHelpers.Badge("✖", "text-bg-light border"))</td>
+                            </tr>
+                            i++;
+                        }
+                    }
+                    </tbody></table></div></div>
+        </div>
+    </div>
+</form>
+
+<div class="card mt-3"><div class="card-header">@L["Overrides"] (@u.Overrides.Count)</div><div class="table-responsive"><table class="table table-sm table-orient">
+    <thead><tr><th>@L["Permission"]</th><th>@L["Effect"]</th><th>@L["Valid until"]</th><th>@L["Reason"]</th><th>@L["Changed by"]</th><th>@L["When"]</th><th>@L["Revoke"]</th></tr></thead>
+    <tbody>
+    @if (u.Overrides.Count == 0) { <tr><td colspan="7" class="text-center text-body-secondary py-3">@L["No overrides."]</td></tr> }
+    @foreach (var o in u.Overrides)
+    {
+        <tr class="@(o.IsExpired ? "text-body-secondary" : "")"><td class="mono small">@o.PermissionCode</td>
+            <td>@(o.Effect == "D" ? HtmlHelpers.Badge(L["Deny"], "text-bg-danger") : HtmlHelpers.Badge(L["Grant"], "text-bg-success")) @if (o.IsExpired) { <span class="badge text-bg-secondary">@L["expired"]</span> }</td>
+            <td class="small">@(o.ExpiresUtc is null ? "—" : Time.Format(o.ExpiresUtc))</td><td class="small">@o.Reason</td><td class="small">@o.CreatedByName</td><td class="small">@Time.Format(o.CreatedUtc)</td>
+            <td>@if (!o.IsExpired)
+                {
+                    <form method="post" asp-action="RevokeOverride" asp-route-id="@u.EmployeeId" class="d-flex gap-1">
+                        <input type="hidden" name="code" value="@o.PermissionCode" />
+                        <input name="reason" required minlength="3" maxlength="500" class="form-control form-control-sm" placeholder="@L["Reason"]" />
+                        <button class="btn btn-sm btn-outline-danger" title="@L["Revoke"]"><i class="bi bi-x-circle"></i></button>
+                    </form>
+                }</td></tr>
+    }
+    </tbody></table></div>
+    <div class="card-footer small text-body-secondary">@L["Expired overrides are kept for information and removed at the next save."]</div></div>
+
+<h2 class="h6 mt-4">@L["Access change history"]</h2>
+<partial name="_AccessHistoryTable" model="Model.History" />

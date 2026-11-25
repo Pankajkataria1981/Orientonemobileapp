@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:Orient.Mobile.Views"
+                     xmlns:loc="clr-namespace:Orient.Mobile.Services"
+                     x:Class="Orient.Mobile.Views.LeaveApplyPage"
+                     Title="{loc:Tr Leave_ApplyTitle}">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="8">
+            <Border Style="{StaticResource WarningBanner}" IsVisible="{Binding HasMasters, Converter={StaticResource Not}}">
+                <Label Text="{loc:Tr Leave_NoMasters}" />
+            </Border>
+
+            <!-- Identity (from GET leave/masters, read-only) -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasMasters}">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+                    <Label Text="{loc:Tr Leave_Employee}" Style="{StaticResource Muted}" />
+                    <Label Grid.Column="1" Text="{Binding IdentityName}" FontFamily="OpenSansSemibold" />
+                    <Label Grid.Row="1" Text="{loc:Tr Leave_Code}" Style="{StaticResource Muted}" />
+                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding IdentityCode}" />
+                    <Label Grid.Row="2" Text="{loc:Tr Leave_Department}" Style="{StaticResource Muted}" />
+                    <Label Grid.Row="2" Grid.Column="1" Text="{Binding IdentityDepartment}" />
+                    <Label Grid.Row="3" Text="{loc:Tr Leave_Designation}" Style="{StaticResource Muted}" />
+                    <Label Grid.Row="3" Grid.Column="1" Text="{Binding IdentityDesignation}" />
+                    <Label Grid.Row="4" Text="{loc:Tr Leave_Manager}" Style="{StaticResource Muted}" />
+                    <Label Grid.Row="4" Grid.Column="1" Text="{Binding IdentityManager}" />
+                </Grid>
+            </Border>
+            <Label Text="{Binding MastersInfo}" Style="{StaticResource Muted}" IsVisible="{Binding MastersInfo, Converter={StaticResource HasText}}" />
+
+            <VerticalStackLayout Spacing="8" IsVisible="{Binding HasMasters}">
+              <Border Style="{StaticResource Card}">
+               <VerticalStackLayout Spacing="8">
+                <Label Text="{loc:Tr Leave_Kind}" Style="{StaticResource FieldLabel}" />
+                <Picker ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" />
+
+                <!-- Short leave: date (default today), from / to time, computed duration -->
+                <VerticalStackLayout Spacing="8" IsVisible="{Binding IsShort}">
+                    <Label Text="{loc:Tr Leave_Date}" Style="{StaticResource FieldLabel}" />
+                    <DatePicker Date="{Binding ShortDate}" MinimumDate="{Binding MinimumDate}" MaximumDate="{Binding MaximumDate}" Format="ddd, dd MMM yyyy" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <VerticalStackLayout>
+                            <Label Text="{loc:Tr Leave_FromTime}" Style="{StaticResource FieldLabel}" />
+                            <TimePicker Time="{Binding FromTime}" Format="HH:mm" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="{loc:Tr Leave_ToTime}" Style="{StaticResource FieldLabel}" />
+                            <TimePicker Time="{Binding ToTime}" Format="HH:mm" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
+
+                <!-- Full day: number of days, From (today unless AllowChangeFromDate), To computed from the calendar -->
+                <VerticalStackLayout Spacing="8" IsVisible="{Binding IsFullDay}">
+                    <Label Text="{loc:Tr Leave_DayCount}" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding DayCountText}" Keyboard="Numeric" MaxLength="3" />
+                    <Label Text="{loc:Tr Leave_FromDate}" Style="{StaticResource FieldLabel}" />
+                    <DatePicker Date="{Binding FromDate}" MinimumDate="{Binding MinimumDate}" MaximumDate="{Binding MaximumDate}" Format="ddd, dd MMM yyyy"
+                                IsEnabled="{Binding FromDateEditable}" />
+                    <Label Text="{loc:Tr Leave_FromLocked}" Style="{StaticResource Muted}" IsVisible="{Binding FromDateEditable, Converter={StaticResource Not}}" />
+                </VerticalStackLayout>
+
+               </VerticalStackLayout>
+              </Border>
+
+                <Border Style="{StaticResource Card}" IsVisible="{Binding ComputedText, Converter={StaticResource HasText}}">
+                    <Label Text="{Binding ComputedText}" FontFamily="OpenSansSemibold" />
+                </Border>
+
+              <Border Style="{StaticResource Card}">
+               <VerticalStackLayout Spacing="8">
+                <Label Text="{loc:Tr Leave_Purpose}" Style="{StaticResource FieldLabel}" />
+                <Picker ItemsSource="{Binding Purposes}" SelectedItem="{Binding SelectedPurpose}" />
+                <VerticalStackLayout IsVisible="{Binding ShowMarriageFor}">
+                    <Label Text="{loc:Tr Leave_MarriageFor}" Style="{StaticResource FieldLabel}" />
+                    <Picker ItemsSource="{Binding MarriageOptions}" SelectedItem="{Binding SelectedMarriageFor}" />
+                </VerticalStackLayout>
+                <Label Text="{loc:Tr Leave_Type}" Style="{StaticResource FieldLabel}" />
+                <Picker ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}" />
+
+                <Label Text="{loc:Tr Leave_Remarks}" Style="{StaticResource FieldLabel}" />
+                <Editor Text="{Binding Remarks}" MaxLength="1000" />
+               </VerticalStackLayout>
+              </Border>
+
+                <!-- Optional attachment (medical): camera JPEG or PDF/JPEG file -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding AllowsAttachment}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="{loc:Tr Leave_Attachment}" FontFamily="OpenSansSemibold" />
+                        <Label Text="{loc:Tr Leave_AttachmentRestricted}" Style="{StaticResource Muted}" IsVisible="{Binding AttachmentRestricted}" />
+                        <Label Text="{Binding AttachmentText}" IsVisible="{Binding HasAttachment}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button Text="{loc:Tr Leave_AttachmentCamera}" ImageSource="ic_camera.png" Style="{StaticResource OutlineButton}" Command="{Binding TakePhotoCommand}" />
+                            <Button Grid.Column="1" Text="{loc:Tr Leave_AttachmentPick}" Style="{StaticResource OutlineButton}" Command="{Binding PickFileCommand}" />
+                        </Grid>
+                        <Button Text="{loc:Tr Leave_AttachmentRemove}" Style="{StaticResource LinkButton}" Command="{Binding RemoveAttachmentCommand}" IsVisible="{Binding HasAttachment}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource WarningBanner}" IsVisible="{Binding ValidationText, Converter={StaticResource HasText}}">
+                    <Label Text="{Binding ValidationText}" />
+                </Border>
+                <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding ErrorMessage, Converter={StaticResource HasText}}" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+                <Button Text="{loc:Tr Leave_Submit}" Style="{StaticResource AccentButton}" Command="{Binding SubmitCommand}" />
+                <Label Text="{loc:Tr Leave_SubmitNote}" Style="{StaticResource Muted}" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</views:ViewModelPage>

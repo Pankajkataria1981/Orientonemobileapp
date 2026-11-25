@@ -1,0 +1,115 @@
+@model Orient.Admin.Controllers.AttendanceDetailsViewModel
+@{
+    var a = Model.Item;
+    ViewData["Title"] = L["Attendance"] + " · " + a.FullName;
+    var reviewModel = new ReviewPanelModel(Url.Action("Review", new { id = a.AttendanceID })!, a.AttendanceID, a.VerificationStatus, Me.Has(Permissions.AttendanceVerify), Model.Approvals);
+}
+@section Styles { <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" /> }
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-person-check me-2 text-teal"></i>@Labels.AttendanceType(a.AttendanceType) · @a.FullName <small class="text-body-secondary">(@a.EmployeeCode)</small></h1>
+        <div class="subtitle">@a.DepartmentName · @L["Business date"] @a.AttendanceDateLocal.ToString("dd-MMM-yyyy") · <span class="mono">@a.AttendanceID</span></div>
+    </div>
+    <div class="d-flex gap-2">
+        @HtmlHelpers.Badge(Labels.Verification(a.VerificationStatus), Labels.VerificationCss(a.VerificationStatus))
+        @HtmlHelpers.Badge(L["Risk"] + ": " + Labels.Risk(a.RiskLevel) + " (" + a.RiskScore + ")", Labels.RiskCss(a.RiskLevel))
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> @L["Back"]</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card mb-3">
+            <div class="card-header">@L["Capture details"]</div>
+            <div class="card-body">
+                <dl class="row small mb-0">
+                    <dt class="col-sm-4">@L["Device capture time"]</dt><dd class="col-sm-8">@Time.Format(a.DeviceCaptureTimeUtc, "dd-MMM-yyyy HH:mm:ss")</dd>
+                    <dt class="col-sm-4">@L["Server received"]</dt><dd class="col-sm-8">@Time.Format(a.ServerReceivedUtc, "dd-MMM-yyyy HH:mm:ss") @if (a.CapturedOffline) { <span class="badge text-bg-secondary">@L["captured offline"]</span> }</dd>
+                    <dt class="col-sm-4">@L["Clock skew"]</dt><dd class="col-sm-8">@(a.ClockSkewSeconds is null ? "—" : a.ClockSkewSeconds + " s")</dd>
+                    <dt class="col-sm-4">@L["Category"]</dt><dd class="col-sm-8">@Labels.Category(a.Category)</dd>
+                    <dt class="col-sm-4">@L["Reporting location"]</dt><dd class="col-sm-8">@(a.LocationName ?? "—") @if (a.LocationRadiusMeters is not null) { <span class="text-body-secondary">(@L["radius"] @a.LocationRadiusMeters m)</span> }</dd>
+                    <dt class="col-sm-4">@L["Geofence distance"]</dt><dd class="col-sm-8">@(a.DistanceFromLocationMeters is null ? "—" : a.DistanceFromLocationMeters.Value.ToString("N1") + " m") @HtmlHelpers.YesNo(a.InsideGeofence) @(a.InsideGeofence == true ? L["inside"].Value : a.InsideGeofence == false ? L["outside"].Value : "")</dd>
+                    <dt class="col-sm-4">@L["GPS fix"]</dt><dd class="col-sm-8">@(a.Latitude is null ? L["No location fix was captured"].Value : $"{Inv.D(a.Latitude, "0.000000")}, {Inv.D(a.Longitude, "0.000000")} ± {a.AccuracyMeters:N0} m · {a.LocationProvider} · {Time.Format(a.FixTimeUtc, "HH:mm:ss")}")</dd>
+                    <dt class="col-sm-4">@L["Device"]</dt><dd class="col-sm-8">@a.DeviceModel <span class="mono small text-body-secondary">@a.DeviceID</span></dd>
+                    <dt class="col-sm-4">@L["Device signals"]</dt>
+                    <dd class="col-sm-8">
+                        @if (a.IsMockLocation == true) { <span class="badge text-bg-danger">@L["mock fix"]</span> }
+                        @if (a.MockLocationAppDetected) { <span class="badge text-bg-warning">@L["mock app"]</span> }
+                        @if (a.DeveloperOptionsEnabled) { <span class="badge text-bg-warning">@L["developer options"]</span> }
+                        @if (a.RootIndicators) { <span class="badge text-bg-warning">@L["root indicators"]</span> }
+                        @if (a.IsEmulator) { <span class="badge text-bg-danger">@L["emulator"]</span> }
+                        @if (!a.AutoTimeEnabled) { <span class="badge text-bg-warning">@L["auto time off"]</span> }
+                        @if (a.BatteryPercent is not null) { <span class="badge text-bg-light border">@L["battery"] @a.BatteryPercent%</span> }
+                        @if (a.NetworkType is not null) { <span class="badge text-bg-light border">@a.NetworkType</span> }
+                    </dd>
+                    <dt class="col-sm-4">@L["Flags"]</dt><dd class="col-sm-8">@(a.Flags ?? "—")</dd>
+                    <dt class="col-sm-4">@L["Employee remarks"]</dt><dd class="col-sm-8">@(a.Remarks ?? "—")</dd>
+                    @if (a.ReviewedUtc is not null)
+                    {
+                        <dt class="col-sm-4">@L["Reviewed"]</dt><dd class="col-sm-8">@a.ReviewerName · @Time.Format(a.ReviewedUtc) · @a.ReviewerRemarks</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+        <div id="attMap" class="map-md" @Html.MapAttributes(Model.Map)></div>
+    </div>
+    <div class="col-lg-5">
+        <div class="mb-3"><partial name="_EvidenceGallery" model="Model.Evidence" /></div>
+        <div class="mb-3"><partial name="_ReviewPanel" model="reviewModel" /></div>
+        <div class="mb-3"><partial name="_RuleResults" model="Model.Rules" /></div>
+    </div>
+</div>
+
+<div class="card mt-3">
+    <div class="card-header">@L["Corrections"]</div>
+    <div class="card-body">
+        @if (Me.Has(Permissions.AttendanceCorrect))
+        {
+            <form method="post" asp-action="Correct" asp-route-id="@a.AttendanceID" class="row g-2 align-items-end mb-3">
+                <div class="col-md-3"><label class="form-label small">@L["Field"]</label>
+                    <select name="field" class="form-select form-select-sm" id="corrField">
+                        <option value="Category">@L["Category"]</option>
+                        <option value="ReportingLocationID">@L["Reporting location"]</option>
+                    </select></div>
+                <div class="col-md-3"><label class="form-label small">@L["New value"]</label>
+                    <select name="newValue" class="form-select form-select-sm">
+                        <optgroup label="@L["Category"]">
+                            @for (byte i = 1; i <= 5; i++) { <option value="@i">@Labels.Category(i)</option> }
+                        </optgroup>
+                        <optgroup label="@L["Reporting location (ID)"]">
+                            @foreach (var l in Model.Locations) { <option value="@l.Value">@l.Text</option> }
+                        </optgroup>
+                    </select></div>
+                <div class="col-md-4"><label class="form-label small">@L["Reason"]</label><input name="reason" class="form-control form-control-sm" required minlength="5" maxlength="1000" /></div>
+                <div class="col-md-2"><button class="btn btn-sm btn-outline-primary w-100" data-confirm="@L["Apply this correction? It is recorded in the audit log."]">@L["Apply correction"]</button></div>
+                <div class="col-12 small text-body-secondary">@L["Choose a category value for a Category correction, or a reporting location for a location correction (geofence distance is recalculated)."]</div>
+            </form>
+        }
+        @if (Model.Corrections.Count == 0) { <div class="small text-body-secondary">@L["No corrections."]</div> }
+        else
+        {
+            <table class="table table-sm table-orient"><thead><tr><th>@L["Requested"]</th><th>@L["By"]</th><th>@L["Change"]</th><th>@L["Reason"]</th><th>@L["Status"]</th><th>@L["Decided"]</th></tr></thead><tbody>
+            @foreach (var c in Model.Corrections)
+            {
+                <tr><td>@Time.Format(c.RequestedUtc)</td><td>@c.RequestedBy</td><td class="small">@c.FieldName: @c.OldValue → @c.NewValue</td><td class="small">@c.Reason</td>
+                    <td>@(c.Status switch { 1 => "Pending", 2 => "Approved", 3 => "Rejected", _ => c.Status.ToString() })</td>
+                    <td class="small">@c.DecidedBy @Time.Format(c.DecidedUtc) @c.DecisionRemarks</td></tr>
+            }
+            </tbody></table>
+        }
+    </div>
+</div>
+<partial name="_EvidenceModal" />
+@Html.JsonData("point-map-data", new
+{
+    points = new[]
+    {
+        a.Latitude is null ? null : new { lat = a.Latitude, lon = a.Longitude, acc = a.AccuracyMeters, label = Labels.AttendanceType(a.AttendanceType) + " position", color = "#198754", icon = "bi-person-check" }
+    }.Where(x => x is not null),
+    fence = a.LocationLatitude is null ? null : new { lat = a.LocationLatitude, lon = a.LocationLongitude, radius = a.LocationRadiusMeters, label = a.LocationName }
+})
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/map-common.js" asp-append-version="true"></script>
+    <script src="~/js/point-map.js" asp-append-version="true"></script>
+}

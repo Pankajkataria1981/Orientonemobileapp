@@ -1,0 +1,51 @@
+@model Orient.Contracts.BroadcastReportResponse
+@{
+    var b = Model.Broadcast;
+    ViewData["Title"] = L["Broadcast report"];
+    var c = b.Counts;
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-megaphone me-2 text-teal"></i>@b.Title</h1>
+        <div class="subtitle">@b.CategoryName · @HtmlHelpers.Badge(L[Labels.Priority(b.Priority)], Labels.PriorityCss(b.Priority)) · @HtmlHelpers.Badge(L[Labels.BroadcastStatus(b.Status)], Labels.BroadcastStatusCss(b.Status))
+            · @b.SenderName · @L["created"] @Time.Format(b.CreatedUtc) @if (b.ScheduledUtc is not null) { <span>· @L["scheduled"] @Time.Format(b.ScheduledUtc)</span> }
+            @if (b.SentUtc is not null) { <span>· @L["sent"] @Time.Format(b.SentUtc)</span> } @if (b.ExpiresUtc is not null) { <span>· @L["expires"] @Time.Format(b.ExpiresUtc)</span> }</div></div>
+    <div class="d-flex gap-2">
+        <a asp-action="ReportCsv" asp-route-id="@b.BroadcastId" class="btn btn-sm btn-outline-primary"><i class="bi bi-filetype-csv"></i> CSV</a>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Back"]</a></div>
+</div>
+<div class="row g-2 mb-3">
+    @foreach (var (label, value, css) in new[] { ("Recipients", c.Recipients, "kpi-navy"), ("Delivered", c.Delivered, ""), ("Read", c.Read, ""), ("Acknowledged", c.Acknowledged, ""), ("Failed", c.Failed, "kpi-danger"), ("Pending", c.Pending, "kpi-warn") })
+    {
+        <div class="col-6 col-md-2"><div class="card kpi @css"><div class="card-body py-2"><div class="kpi-value">@value</div><div class="kpi-label">@L[label]</div></div></div></div>
+    }
+</div>
+<div class="small text-body-secondary mb-2">@L["Accepted by the push provider"]: @c.AcceptedByProvider (@L["not delivery, not read"]). @L["Delivered = the app fetched the message. Read / acknowledged times are the phone's clock."]</div>
+<div class="row g-3 mb-3">
+    <div class="col-lg-8"><div class="card"><div class="card-header">@L["Message"]</div><div class="card-body"><div style="white-space:pre-wrap">@Model.Body</div>
+        <div class="small text-body-secondary mt-2">@L["Targets"]: @string.Join("; ", Model.Targets.Select(t => t.Kind + (t.Ids.Count > 0 ? " " + string.Join(",", t.Ids.Take(20)) : "")))</div></div></div></div>
+    <div class="col-lg-4"><div class="card"><div class="card-header">@L["Actions"]</div><div class="card-body">
+        @if (b.Status == BroadcastStatus.Scheduled)
+        {
+            <form method="post" asp-action="Cancel" asp-route-id="@b.BroadcastId" class="d-flex gap-1 mb-2" data-confirm="@L["Cancel this scheduled broadcast?"]">
+                <input name="reason" required minlength="3" class="form-control form-control-sm" placeholder="@L["Reason"]" /><button class="btn btn-sm btn-outline-danger text-nowrap">@L["Cancel broadcast"]</button></form>
+        }
+        else if (b.Status == BroadcastStatus.Sent)
+        {
+            <form method="post" asp-action="Expire" asp-route-id="@b.BroadcastId" class="d-flex gap-1 mb-2" data-confirm="@L["Expire this broadcast now?"]">
+                <input name="reason" required minlength="3" class="form-control form-control-sm" placeholder="@L["Reason"]" /><button class="btn btn-sm btn-outline-danger text-nowrap">@L["Expire now"]</button></form>
+        }
+        else { <div class="small text-body-secondary">@L["No actions for this status."]</div> }
+        <div class="small text-body-secondary">@L["Only the sender or broadcast.admin can cancel / expire."]</div>
+    </div></div></div>
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-orient">
+    <thead><tr><th>@L["Employee"]</th><th>@L["Department"]</th><th>@L["Delivery"]</th><th>@L["Last attempt"]</th><th>@L["Delivered"]</th><th>@L["Read"]</th><th>@L["Acknowledged"]</th><th>@L["Last error"]</th></tr></thead>
+    <tbody>
+    @if (Model.Recipients.Count == 0) { <tr><td colspan="8" class="text-center text-body-secondary py-3">@L["Recipients are resolved at send time."]</td></tr> }
+    @foreach (var r in Model.Recipients)
+    {
+        <tr><td>@r.FullName <span class="mono small">@r.EmployeeCode</span></td><td class="small">@r.Department</td><td class="small">@L[Labels.Delivery(r.DeliveryStatus)]</td>
+            <td class="small">@Time.Format(r.LastAttemptUtc)</td><td class="small">@Time.Format(r.DeliveredUtc)</td><td class="small">@Time.Format(r.ReadUtc)</td>
+            <td class="small">@Time.Format(r.AcknowledgedUtc)</td><td class="small text-danger">@r.LastError</td></tr>
+    }
+    </tbody></table></div></div>

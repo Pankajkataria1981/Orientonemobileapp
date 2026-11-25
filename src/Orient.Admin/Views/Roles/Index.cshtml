@@ -1,0 +1,51 @@
+@model Orient.Admin.Controllers.RolesViewModel
+@{ ViewData["Title"] = L["User Roles & Permissions"]; }
+<div class="page-header"><div><h1><i class="bi bi-shield-lock me-2 text-teal"></i>@L["User Roles & Permissions"]</h1>
+    <div class="subtitle">@L["Data scope: all = organisation, dept = own department, team = the whole reporting hierarchy below the user, self = own records."]</div></div>
+    <div class="d-flex gap-2">
+        @if (Me.Has(Permissions.AccessManage)) { <a asp-controller="Access" asp-action="Index" class="btn btn-sm btn-outline-primary"><i class="bi bi-person-lock"></i> @L["Employee Access"]</a> }
+        <a asp-action="Edit" class="btn btn-sm btn-teal"><i class="bi bi-plus-lg"></i> @L["New role"]</a></div></div>
+<div class="card mb-3"><div class="table-responsive"><table class="table table-sm table-orient">
+    <thead><tr><th>@L["Role"]</th><th>@L["Description"]</th><th>@L["Data scope"]</th><th class="text-end">@L["Active users"]</th><th class="text-end">@L["Permissions"]</th><th>@L["System"]</th><th>@L["Active"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var r in Model.Roles)
+    {
+        <tr><td class="fw-semibold">@r.RoleName</td><td class="small">@r.Description</td><td><span class="badge text-bg-light border">@r.DataScope</span></td>
+            <td class="text-end">@r.Users</td><td class="text-end">@r.PermissionCount</td><td>@(r.IsSystem ? Html.Raw("<i class=\"bi bi-lock-fill\"></i>") : Html.Raw(""))</td><td>@HtmlHelpers.YesNo(r.IsActive)</td>
+            <td class="text-end"><a asp-action="Edit" asp-route-id="@r.RoleID" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a></td></tr>
+    }
+    </tbody></table></div></div>
+
+<form method="post" asp-action="SaveMatrix" data-confirm="@L["Save the permission matrix? Every change is audited."]">
+    <div class="card">
+        <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center"><span>@L["Permission matrix"]</span>
+            <div class="d-flex gap-2"><input name="reason" required minlength="3" maxlength="500" class="form-control form-control-sm" style="min-width:280px" placeholder="@L["Reason for change"]" />
+                <button class="btn btn-sm btn-primary text-nowrap"><i class="bi bi-save"></i> @L["Save matrix"]</button></div></div>
+        <div class="table-responsive"><table class="table table-sm table-bordered matrix mb-0">
+            <thead><tr><th>@L["Permission"]</th>@foreach (var r in Model.Roles) { <th class="rot">@r.RoleName</th> }</tr></thead>
+            <tbody>
+            @foreach (var g in PermissionRegistry.All.OrderBy(p => p.SortOrder).GroupBy(p => p.Module))
+            {
+                <tr class="table-light"><td colspan="@(Model.Roles.Count + 1)" class="fw-semibold small">@L[g.Key]</td></tr>
+                @foreach (var p in g)
+                {
+                    <tr>
+                        <td><span class="mono small">@p.Code</span> @if (p.IsSensitive) { <span class="badge text-bg-warning">@L["sensitive"]</span> } @if (p.IsMobileFeature) { <span class="badge text-bg-info">app</span> }
+                            <div class="small text-body-secondary">@p.DisplayName · @p.ActionName</div></td>
+                        @foreach (var r in Model.Roles)
+                        {
+                            var on = Model.Matrix.TryGetValue(r.RoleID!.Value, out var set) && set.Contains(p.Code);
+                            var locked = (r.RoleName == Roles.SuperAdmin && !Model.CallerIsSuperAdmin) || (!Model.CallerIsSuperAdmin && !on && !Model.CallerPermissions.Contains(p.Code));
+                            <td>
+                                <input type="checkbox" class="form-check-input" name="rp" value="@r.RoleID:@p.Code" checked="@on" disabled="@locked" title="@r.RoleName / @p.Code" />
+                                @if (locked && on) { <input type="hidden" name="rp" value="@r.RoleID:@p.Code" /> }
+                            </td>
+                        }
+                    </tr>
+                }
+            }
+            </tbody>
+        </table></div>
+        <div class="card-footer small text-body-secondary">@L["You can only add permissions you hold yourself; only a SuperAdmin changes the SuperAdmin role, which always keeps access.manage and role.manage. Holders receive the change immediately in the portal and within 30 seconds in the app."]</div>
+    </div>
+</form>

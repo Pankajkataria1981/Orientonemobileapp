@@ -1,0 +1,42 @@
+@model Orient.Admin.Services.ReleaseForm
+@{
+    ViewData["Title"] = L["App Releases"];
+    var releases = (IReadOnlyList<ReleaseRow>)ViewData["Releases"]!;
+}
+<div class="page-header"><div><h1><i class="bi bi-android2 me-2 text-teal"></i>@L["App Releases"]</h1>
+    <div class="subtitle">@L["The API offers the newest published release to phones; builds below MinSupportedVersionCode are forced to update. Android verifies that the APK signature matches the installed app."]</div></div></div>
+<div class="row g-3">
+    <div class="col-lg-5"><div class="card"><div class="card-header">@L["Upload signed APK"]</div><div class="card-body">
+        <form method="post" asp-action="Upload" enctype="multipart/form-data" class="row g-2">
+            <div asp-validation-summary="All" class="col-12 text-danger small"></div>
+            <div class="col-12"><input type="file" name="apk" accept=".apk,application/vnd.android.package-archive" required class="form-control form-control-sm" /></div>
+            <div class="col-md-6"><label class="form-label small">@L["Version name"]</label><input name="VersionName" value="@Model.VersionName" required maxlength="30" placeholder="1.0.1" class="form-control form-control-sm" /></div>
+            <div class="col-md-6"><label class="form-label small">@L["Version code"]</label><input type="number" name="VersionCode" value="@(Model.VersionCode == 0 ? "" : Model.VersionCode.ToString())" min="1" required class="form-control form-control-sm" /></div>
+            <div class="col-md-6"><label class="form-label small">@L["Min. supported version code"]</label><input type="number" name="MinSupportedVersionCode" value="@Model.MinSupportedVersionCode" min="0" class="form-control form-control-sm" /></div>
+            <div class="col-md-6 d-flex flex-column justify-content-end">
+                <div class="form-check"><input type="checkbox" class="form-check-input" name="Mandatory" value="true" id="man" @(Model.Mandatory ? "checked" : "") /><input type="hidden" name="Mandatory" value="false" /><label class="form-check-label small" for="man">@L["Mandatory update"]</label></div>
+                <div class="form-check"><input type="checkbox" class="form-check-input" name="PublishNow" value="true" id="pub" @(Model.PublishNow ? "checked" : "") /><input type="hidden" name="PublishNow" value="false" /><label class="form-check-label small" for="pub">@L["Publish immediately"]</label></div>
+            </div>
+            <div class="col-12"><label class="form-label small">@L["Release notes (English)"]</label><textarea name="ReleaseNotes" maxlength="2000" rows="2" class="form-control form-control-sm">@Model.ReleaseNotes</textarea></div>
+            <div class="col-12"><label class="form-label small">@L["Release notes (Hindi)"]</label><textarea name="ReleaseNotesHindi" maxlength="2000" rows="2" class="form-control form-control-sm" lang="hi">@Model.ReleaseNotesHindi</textarea></div>
+            <div class="col-12"><button class="btn btn-teal btn-sm"><i class="bi bi-upload"></i> @L["Upload"]</button></div>
+            <div class="col-12 small text-body-secondary">@L["Checks: .apk extension, ZIP signature, AndroidManifest.xml present, size limit (EvidenceStorage:MaxApkBytes). SHA-256 is computed on the server and sent to phones for verification."]</div>
+        </form>
+    </div></div></div>
+    <div class="col-lg-7"><div class="card"><div class="table-responsive"><table class="table table-sm table-orient">
+        <thead><tr><th>@L["Version"]</th><th>@L["Min."]</th><th>@L["Mandatory"]</th><th>@L["Size"]</th><th>SHA-256</th><th>@L["Status"]</th><th></th></tr></thead>
+        <tbody>
+        @if (releases.Count == 0) { <tr><td colspan="7" class="text-center text-body-secondary py-3">@L["No releases uploaded."]</td></tr> }
+        @foreach (var r in releases)
+        {
+            <tr><td><strong>@r.VersionName</strong> <span class="text-body-secondary">(@r.VersionCode)</span><div class="small text-body-secondary">@Time.Format(r.CreatedUtc) · @r.UploadedBy</div>
+                    @if (!string.IsNullOrEmpty(r.ReleaseNotes)) { <div class="small">@r.ReleaseNotes</div> }</td>
+                <td>@r.MinSupportedVersionCode</td><td>@HtmlHelpers.YesNo(r.Mandatory)</td><td class="text-nowrap">@((r.FileSizeBytes / 1048576.0).ToString("0.0")) MB</td>
+                <td class="mono small text-break-all" style="max-width:160px">@r.Sha256</td>
+                <td>@(r.IsPublished ? HtmlHelpers.Badge(L["Published"], "text-bg-success") : HtmlHelpers.Badge(r.WithdrawnUtc is null ? L["Draft"] : L["Withdrawn"], "text-bg-secondary"))</td>
+                <td><form method="post" asp-action="Publish" asp-route-id="@r.ReleaseID" data-confirm="@(r.IsPublished ? L["Withdraw this release?"] : L["Publish this release to all phones?"])">
+                    <input type="hidden" name="publish" value="@(r.IsPublished ? "false" : "true")" />
+                    <button class="btn btn-sm @(r.IsPublished ? "btn-outline-danger" : "btn-outline-success")">@(r.IsPublished ? L["Withdraw"] : L["Publish"])</button></form></td></tr>
+        }
+        </tbody></table></div></div></div>
+</div>

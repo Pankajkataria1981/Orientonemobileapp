@@ -1,0 +1,68 @@
+@model Orient.Admin.Controllers.BroadcastCreateViewModel
+@{
+    ViewData["Title"] = L["New broadcast"];
+    var m = Model.Meta;
+    var f = Model.Form;
+    var kinds = m.AllowedTargetKinds.ToHashSet();
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-send me-2 text-teal"></i>@L["New broadcast"]</h1>
+        <div class="subtitle">@L["Allowed targets for you"]: @string.Join(", ", m.AllowedTargetKinds.Select(k => L[k].Value)) · @L["Targets outside the employees you may address are refused, never silently narrowed."]</div></div>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Back"]</a>
+</div>
+@if (Model.Error is not null) { <div class="alert alert-danger">@Model.Error</div> }
+<form method="post" asp-action="Create" enctype="multipart/form-data" data-confirm="@L["Send / schedule this broadcast now?"]">
+    <input type="hidden" name="BroadcastId" value="@f.BroadcastId" />
+    <div class="row g-3">
+        <div class="col-lg-7"><div class="card"><div class="card-header">@L["Message"]</div><div class="card-body row g-2">
+            <div class="col-12"><label class="form-label">@L["Title"] *</label><input name="Title" value="@f.Title" required maxlength="@m.MaxTitleLength" class="form-control" /></div>
+            <div class="col-12"><label class="form-label">@L["Message"] *</label><textarea name="Body" required maxlength="@m.MaxBodyLength" rows="7" class="form-control">@f.Body</textarea></div>
+            <div class="col-md-5"><label class="form-label">@L["Category"]</label><select name="CategoryId" class="form-select">
+                @foreach (var c in m.Categories) { <option value="@c.CategoryId" selected="@(f.CategoryId == c.CategoryId)">@c.NameEn @(c.NameHi is null ? "" : " / " + c.NameHi)</option> }</select></div>
+            <div class="col-md-4"><label class="form-label">@L["Priority"]</label><select name="Priority" class="form-select">
+                @foreach (var p in new[] { BroadcastPriority.Normal, BroadcastPriority.Important, BroadcastPriority.Emergency }) { <option value="@((byte)p)" selected="@(f.Priority == (byte)p)">@L[Labels.Priority(p)]</option> }</select></div>
+            <div class="col-md-3 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" name="RequireAck" value="true" id="ack" checked="@f.RequireAck" /><input type="hidden" name="RequireAck" value="false" />
+                <label class="form-check-label" for="ack">@L["Acknowledgment required"]</label></div></div>
+            <div class="col-md-6"><label class="form-label">@L["Schedule (empty = send now)"]</label>
+                <input type="datetime-local" name="ScheduleLocal" value="@f.ScheduleLocal?.ToString("yyyy-MM-ddTHH:mm")" class="form-control" disabled="@(!m.CanSchedule)" />
+                @if (!m.CanSchedule) { <div class="small text-body-secondary">@L["Scheduling needs broadcast.schedule (and must be enabled in Settings)."]</div> }</div>
+            <div class="col-md-6"><label class="form-label">@L["Expires (optional)"]</label><input type="datetime-local" name="ExpiresLocal" value="@f.ExpiresLocal?.ToString("yyyy-MM-ddTHH:mm")" class="form-control" /></div>
+            <div class="col-12"><label class="form-label">@L["Attachment (JPEG, PNG or PDF, max. 10 MB)"]</label><input type="file" name="attachment" accept=".jpg,.jpeg,.png,.pdf" class="form-control" /></div>
+            <div class="col-12 small text-body-secondary">@L["Emergency broadcasts always require acknowledgment. Phones show the message after their next sync or push; delivery to a phone is never guaranteed while it is offline."] @L["Times are"] @Time.Zone.StandardName.</div>
+        </div></div></div>
+        <div class="col-lg-5"><div class="card"><div class="card-header">@L["Recipients"]</div><div class="card-body">
+            @if (kinds.Contains(BroadcastTargetKinds.All))
+            {
+                <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="TargetAll" value="true" id="tall" checked="@f.TargetAll" /><input type="hidden" name="TargetAll" value="false" />
+                    <label class="form-check-label fw-semibold" for="tall">@L["All active employees"]</label></div>
+            }
+            @if (kinds.Contains(BroadcastTargetKinds.Departments))
+            {
+                <label class="form-label small">@L["Departments"]</label>
+                <select name="DepartmentIds" multiple size="4" class="form-select form-select-sm mb-2">@foreach (var i in m.Departments) { <option value="@i.Id" selected="@(f.DepartmentIds?.Contains(i.Id) == true)">@i.Name</option> }</select>
+            }
+            @if (kinds.Contains(BroadcastTargetKinds.Units) && m.Units.Count > 0)
+            {
+                <label class="form-label small">@L["Units"]</label>
+                <select name="UnitIds" multiple size="3" class="form-select form-select-sm mb-2">@foreach (var i in m.Units) { <option value="@i.Id" selected="@(f.UnitIds?.Contains(i.Id) == true)">@i.Name</option> }</select>
+            }
+            @if (kinds.Contains(BroadcastTargetKinds.Roles))
+            {
+                <label class="form-label small">@L["Roles"]</label>
+                <select name="RoleIds" multiple size="4" class="form-select form-select-sm mb-2">@foreach (var i in m.Roles) { <option value="@i.Id" selected="@(f.RoleIds?.Contains(i.Id) == true)">@i.Name</option> }</select>
+            }
+            @if (kinds.Contains(BroadcastTargetKinds.Groups))
+            {
+                <label class="form-label small">@L["Recipient groups"] <a asp-action="Groups" class="small">(@L["manage"])</a></label>
+                <select name="GroupIds" multiple size="3" class="form-select form-select-sm mb-2">@foreach (var i in m.Groups) { <option value="@i.Id" selected="@(f.GroupIds?.Contains(i.Id) == true)">@i.Name</option> }</select>
+            }
+            @if (kinds.Contains(BroadcastTargetKinds.Employees))
+            {
+                <label class="form-label small">@L["Employees"] (@m.Employees.Count)</label>
+                <select name="EmployeeIds" multiple size="10" class="form-select form-select-sm mb-2">@foreach (var i in m.Employees) { <option value="@i.Id" selected="@(f.EmployeeIds?.Contains(i.Id) == true)">@i.Name @(i.Code is null ? "" : "(" + i.Code + ")")</option> }</select>
+                <div class="small text-body-secondary">@L["Ctrl / Shift + click to select several."]</div>
+            }
+        </div></div>
+        <button class="btn btn-primary mt-3 w-100"><i class="bi bi-send"></i> @L["Send broadcast"]</button></div>
+    </div>
+</form>

@@ -1,0 +1,99 @@
+@model Orient.Admin.Controllers.AlertsViewModel
+@{
+    ViewData["Title"] = L["Fraud & Exception Alerts"];
+    var f = Model.Filter;
+    var back = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-exclamation-triangle me-2 text-teal"></i>@L["Fraud & Exception Alerts"]</h1></div>
+</div>
+<div class="disclaimer mb-3"><i class="bi bi-info-circle me-1"></i>@L["Alerts are automatically generated flags for human review. They are not proof of fraud or misconduct. Record your findings in the remarks when resolving or dismissing."]</div>
+<ul class="nav nav-tabs mb-2">
+    <li class="nav-item"><a class="nav-link @(f.Tab != "fuel" ? "active" : "")" asp-route-tab="alerts">@L["Operational alerts"]</a></li>
+    <li class="nav-item"><a class="nav-link @(f.Tab == "fuel" ? "active" : "")" asp-route-tab="fuel">@L["Fuel rule alerts"]</a></li>
+</ul>
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <input type="hidden" name="tab" value="@f.Tab" />
+    <div class="col-6 col-md-2"><label class="form-label">@L["From"]</label><input type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["To"]</label><input type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Status"]</label><select name="status" class="form-select form-select-sm">@Html.Options(Enumerable.Range(1, 4).Select(i => new SelectItem(i.ToString(), Labels.AlertStatus((byte)i))), f.Status)</select></div>
+    @if (f.Tab != "fuel")
+    {
+        <div class="col-6 col-md-2"><label class="form-label">@L["Min. severity"]</label><select name="severity" class="form-select form-select-sm">@Html.Options(Enumerable.Range(1, 4).Select(i => new SelectItem(i.ToString(), Labels.Severity((byte)i))), f.Severity)</select></div>
+        <div class="col-6 col-md-2"><label class="form-label">@L["Type"]</label><select name="type" class="form-select form-select-sm">@Html.Options(Enum.GetValues<AlertType>().Select(t => new SelectItem(((short)t).ToString(), Labels.AlertType((short)t))), f.Type)</select></div>
+    }
+    else
+    {
+        <div class="col-6 col-md-2"><label class="form-label">@L["Rule"]</label><select name="rule" class="form-select form-select-sm">@Html.Options(Model.RuleCodes.Select(r => new SelectItem(r, r)), f.Rule)</select></div>
+    }
+    <div class="col-6 col-md-2"><label class="form-label">@L["Department"]</label><select name="departmentId" class="form-select form-select-sm">@Html.Options(Model.Departments, f.DepartmentId)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Employee"]</label><select name="employeeId" class="form-select form-select-sm">@Html.Options(Model.Employees, f.EmployeeId)</select></div>
+    <div class="col-6 col-md-2"><div class="form-check mt-3"><input type="checkbox" class="form-check-input" name="openOnly" value="true" id="oo" @(f.OpenOnly ? "checked" : "") /><input type="hidden" name="openOnly" value="false" /><label class="form-check-label small" for="oo">@L["Open / acknowledged only"]</label></div></div>
+    <div class="col-6 col-md-2"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-funnel"></i> @L["Apply"]</button></div>
+</form>
+
+@if (f.Tab != "fuel")
+{
+    <div class="card"><div class="table-responsive"><table class="table table-sm table-hover table-orient">
+        <thead><tr><th>@L["Severity"]</th><th>@L["Type"]</th><th>@L["Title"]</th><th>@L["Employee"]</th><th>@L["First / last seen"]</th><th class="text-end">×</th><th>@L["Status"]</th><th>@L["Action"]</th></tr></thead>
+        <tbody>
+        @if (Model.Alerts.Items.Count == 0) { <tr><td colspan="8" class="text-center text-body-secondary py-4">@L["No alerts match the filters."]</td></tr> }
+        @foreach (var a in Model.Alerts.Items)
+        {
+            <tr>
+                <td>@HtmlHelpers.Badge(Labels.Severity(a.Severity), Labels.SeverityCss(a.Severity))</td>
+                <td class="small">@Labels.AlertType(a.AlertType)</td>
+                <td><a asp-action="Details" asp-route-id="@a.AlertID">@a.Title</a><div class="small text-body-secondary">@a.Message</div></td>
+                <td class="small">@a.EmployeeName @(a.EmployeeCode is null ? "" : "(" + a.EmployeeCode + ")")</td>
+                <td class="small text-nowrap">@Time.Format(a.FirstSeenUtc)<br />@Time.Format(a.LastSeenUtc)</td>
+                <td class="text-end">@a.OccurrenceCount</td>
+                <td>@Labels.AlertStatus(a.Status)</td>
+                <td>
+                    @if (Me.Has(Permissions.AlertManage) && a.Status is 1 or 2)
+                    {
+                        <form method="post" asp-action="Update" asp-route-id="@a.AlertID" class="d-flex gap-1">
+                            <input type="hidden" name="returnUrl" value="@back" />
+                            <input name="remarks" class="form-control form-control-sm" placeholder="@L["Remarks"]" maxlength="1000" />
+                            @if (a.Status == 1) { <button name="status" value="Acknowledged" class="btn btn-sm btn-outline-secondary" title="@L["Acknowledge"]"><i class="bi bi-eye"></i></button> }
+                            <button name="status" value="Resolved" class="btn btn-sm btn-outline-success" title="@L["Resolve"]"><i class="bi bi-check2"></i></button>
+                            <button name="status" value="Dismissed" class="btn btn-sm btn-outline-danger" title="@L["Dismiss (false positive)"]"><i class="bi bi-x"></i></button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody></table></div>
+        <div class="card-footer"><partial name="_Pager" model="PagerModel.Of(Model.Alerts)" /></div></div>
+}
+else
+{
+    <div class="card"><div class="table-responsive"><table class="table table-sm table-hover table-orient">
+        <thead><tr><th>@L["Created"]</th><th>@L["Rule"]</th><th>@L["Explanation"]</th><th>@L["Employee / vehicle"]</th><th class="text-end">@L["Score"]</th><th>@L["Risk"]</th><th>@L["Status"]</th><th>@L["Action"]</th></tr></thead>
+        <tbody>
+        @if (Model.FuelAlerts.Items.Count == 0) { <tr><td colspan="8" class="text-center text-body-secondary py-4">@L["No fuel rule alerts match the filters."]</td></tr> }
+        @foreach (var a in Model.FuelAlerts.Items)
+        {
+            <tr>
+                <td class="small text-nowrap">@Time.Format(a.CreatedUtc)</td><td class="mono small">@a.RuleCode</td>
+                <td class="small">@a.Explanation <a asp-controller="Fuel" asp-action="Details" asp-route-id="@a.FuelTransactionID">@L["transaction"]</a>
+                    @if (a.ResolvedUtc is not null) { <div class="text-body-secondary">@a.ResolvedBy · @Time.Format(a.ResolvedUtc) · @a.ResolutionRemarks</div> }</td>
+                <td class="small">@a.EmployeeName<div class="mono">@a.VehicleNumber</div></td>
+                <td class="text-end">+@a.ScoreContribution</td><td>@HtmlHelpers.Badge(Labels.Risk(a.RiskLevel), Labels.RiskCss(a.RiskLevel))</td>
+                <td>@Labels.AlertStatus(a.Status)</td>
+                <td>
+                    @if (Me.Has(Permissions.FuelVerify) && a.Status is 1 or 2)
+                    {
+                        <form method="post" asp-action="UpdateFuel" asp-route-id="@a.FuelFraudAlertID" class="d-flex gap-1">
+                            <input type="hidden" name="returnUrl" value="@back" />
+                            <input name="remarks" class="form-control form-control-sm" placeholder="@L["Remarks"]" maxlength="1000" />
+                            @if (a.Status == 1) { <button name="status" value="Acknowledged" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></button> }
+                            <button name="status" value="Resolved" class="btn btn-sm btn-outline-success"><i class="bi bi-check2"></i></button>
+                            <button name="status" value="Dismissed" class="btn btn-sm btn-outline-danger"><i class="bi bi-x"></i></button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody></table></div>
+        <div class="card-footer"><partial name="_Pager" model="PagerModel.Of(Model.FuelAlerts)" /></div></div>
+}

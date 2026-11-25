@@ -1,0 +1,84 @@
+@model Orient.Admin.Controllers.LeaveDetailsViewModel
+@{
+    var r = Model.Request;
+    ViewData["Title"] = L["Leave request"] + " · " + r.EmployeeCode;
+    var status = (byte)r.Status;
+    var canAct = r.CanDecide || (Model.IsHr && r.EmployeeId != Me.EmployeeId && r.Status is LeaveStatus.PendingApproval or LeaveStatus.ClarificationRequired);
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-calendar2-check me-2 text-teal"></i>@r.EmployeeName <span class="mono small text-body-secondary">@r.EmployeeCode</span></h1>
+        <div class="subtitle">@r.Department · @HtmlHelpers.Badge(L[Labels.LeaveStatus(status)], Labels.LeaveStatusCss(status)) · @L["Level"] @r.CurrentLevel / @r.RequiredLevels</div></div>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Back"]</a>
+</div>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card mb-3"><div class="card-header">@L["Details"]</div><div class="card-body">
+            <dl class="row mb-0 small">
+                <dt class="col-sm-4">@L["Kind"]</dt><dd class="col-sm-8">@L[Labels.LeaveKind((byte)r.LeaveKind)]</dd>
+                <dt class="col-sm-4">@L["Leave type"]</dt><dd class="col-sm-8">@r.LeaveTypeName</dd>
+                <dt class="col-sm-4">@L["Purpose"]</dt><dd class="col-sm-8">@r.PurposeName @(r.MarriageFor is null ? "" : "(" + r.MarriageFor + ")")</dd>
+                <dt class="col-sm-4">@L["From"]</dt><dd class="col-sm-8">@r.FromDateLocal.ToString("dd-MMM-yyyy (ddd)") @r.FromTimeLocal</dd>
+                <dt class="col-sm-4">@L["To"]</dt><dd class="col-sm-8">@r.ToDateLocal.ToString("dd-MMM-yyyy (ddd)") @r.ToTimeLocal</dd>
+                <dt class="col-sm-4">@L["Days"]</dt><dd class="col-sm-8">@AccessDisplay.Days(r.DayCount) @if (r.WorkingDayCount is not null) { <span class="text-body-secondary">(@L["working days"] @AccessDisplay.Days(r.WorkingDayCount))</span> }
+                    @if (r.DurationMinutes is not null) { <span>@r.DurationMinutes min</span> }</dd>
+                <dt class="col-sm-4">@L["Remarks"]</dt><dd class="col-sm-8">@r.Remarks</dd>
+                <dt class="col-sm-4">@L["Applied on"]</dt><dd class="col-sm-8">@r.ApplicationDateLocal.ToString("dd-MMM-yyyy") · @L["received"] @Time.Format(r.ServerReceivedUtc)</dd>
+                @if (r.DecidedUtc is not null) { <dt class="col-sm-4">@L["Decided"]</dt><dd class="col-sm-8">@Time.Format(r.DecidedUtc)</dd> }
+            </dl></div></div>
+        <div class="card mb-3"><div class="card-header">@L["Approval history"]</div><div class="table-responsive"><table class="table table-sm table-orient">
+            <thead><tr><th>@L["Level"]</th><th>@L["Approver"]</th><th>@L["Decision"]</th><th>@L["Remarks"]</th><th>@L["When"]</th></tr></thead>
+            <tbody>
+            @if (r.Approvals.Count == 0) { <tr><td colspan="5" class="text-center text-body-secondary py-3">@L["No decisions yet."]</td></tr> }
+            @foreach (var a in r.Approvals)
+            {
+                <tr><td>@a.Level</td><td>@a.ApproverName</td><td>@L[Labels.LeaveDecision(a.Decision)]</td><td class="small">@a.Remarks</td><td class="small">@Time.Format(a.DecidedUtc)</td></tr>
+            }
+            </tbody></table></div></div>
+        <div class="card"><div class="card-header">@L["Attachments"]</div><div class="card-body">
+            @if (r.Attachments.Count == 0) { <div class="small text-body-secondary">@L["No attachments visible to you. Medical (restricted) documents are shown only to HR (leave.admin)."]</div> }
+            @foreach (var a in r.Attachments)
+            {
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <i class="bi @(a.ContentType == "application/pdf" ? "bi-file-earmark-pdf" : "bi-file-earmark-image")"></i>
+                    <a asp-action="Attachment" asp-route-id="@a.AttachmentId" target="_blank" rel="noopener">@(string.IsNullOrEmpty(a.FileName) ? a.ContentType : a.FileName)</a>
+                    <span class="small text-body-secondary">@((a.SizeBytes / 1024.0).ToString("0")) KB · @Time.Format(a.UploadedUtc)</span>
+                    @if (a.Restricted) { <span class="badge text-bg-danger">@L["restricted (medical)"]</span> }
+                </div>
+            }
+            <div class="small text-body-secondary mt-2">@L["Every opening of an attachment is audited."]</div>
+        </div></div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card"><div class="card-header">@L["Decision"]</div><div class="card-body">
+            @if (!canAct)
+            {
+                <div class="small text-body-secondary">@L["You cannot decide on this request (not the approver of the current level, own request, or no longer pending)."]</div>
+            }
+            else
+            {
+                <form method="post" asp-action="Decide" asp-route-id="@r.LeaveRequestId" data-confirm="@L["Record this decision? It is final for this level and audited."]">
+                    <input type="hidden" name="intentId" value="@Model.DecisionIntentId" />
+                    <label class="form-label small">@L["Decision"]</label>
+                    <select name="decision" class="form-select form-select-sm mb-2" required>
+                        @if (r.CanDecide)
+                        {
+                            <option value="@((byte)LeaveDecision.Approve)">@L["Approve"]</option>
+                            <option value="@((byte)LeaveDecision.Reject)">@L["Reject"]</option>
+                            <option value="@((byte)LeaveDecision.Clarify)">@L["Ask for clarification"]</option>
+                        }
+                        @if (Model.IsHr)
+                        {
+                            <option value="@((byte)LeaveDecision.HrOverrideApprove)">@L["HR override: approve"]</option>
+                            <option value="@((byte)LeaveDecision.HrOverrideReject)">@L["HR override: reject"]</option>
+                            @if (!r.CanDecide) { <option value="@((byte)LeaveDecision.Clarify)">@L["Ask for clarification"]</option> }
+                        }
+                    </select>
+                    <label class="form-label small">@L["Remarks"] <span class="text-body-secondary">(@L["required for reject, clarification and HR override"])</span></label>
+                    <textarea name="remarks" maxlength="1000" rows="3" class="form-control form-control-sm mb-2"></textarea>
+                    <button class="btn btn-primary btn-sm"><i class="bi bi-check2-square"></i> @L["Record decision"]</button>
+                </form>
+                @if (Model.IsHr && !r.CanDecide) { <div class="small text-warning mt-2">@L["You are not the approver of the current level: your decision is recorded as an HR override."]</div> }
+            }
+        </div></div>
+    </div>
+</div>

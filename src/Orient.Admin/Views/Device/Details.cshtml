@@ -1,0 +1,67 @@
+@model Orient.Admin.Data.DeviceRow
+@{
+    var d = Model;
+    ViewData["Title"] = L["Device"] + " · " + d.FullName;
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-phone me-2 text-teal"></i>@d.Manufacturer @d.Model</h1>
+        <div class="subtitle">@d.FullName (@d.EmployeeCode) · <span class="mono">@d.DeviceID</span></div></div>
+    <div class="d-flex gap-2 align-items-center">@HtmlHelpers.Badge(Labels.DeviceStatus(d.Status), Labels.DeviceStatusCss(d.Status))
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Back"]</a></div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">@L["Registration"]</div><div class="card-body"><dl class="row small mb-0">
+        <dt class="col-5">@L["Platform / OS"]</dt><dd class="col-7">@d.Platform @d.OsVersion</dd>
+        <dt class="col-5">@L["App version"]</dt><dd class="col-7">@d.AppVersion (@d.AppBuild)</dd>
+        <dt class="col-5">@L["Hardware id"]</dt><dd class="col-7 mono text-break-all">@d.HardwareId</dd>
+        <dt class="col-5">@L["Registered"]</dt><dd class="col-7">@Time.Format(d.RegisteredUtc)</dd>
+        <dt class="col-5">@L["Approved"]</dt><dd class="col-7">@Time.Format(d.ApprovedUtc) @d.ApprovedBy</dd>
+        <dt class="col-5">@L["Revoked"]</dt><dd class="col-7">@Time.Format(d.RevokedUtc) @d.RevokedBy</dd>
+        <dt class="col-5">@L["Status reason"]</dt><dd class="col-7">@d.StatusReason</dd>
+        <dt class="col-5">@L["Last login / seen"]</dt><dd class="col-7">@Time.Format(d.LastLoginUtc) / @Time.Format(d.LastSeenUtc)</dd>
+    </dl></div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header">@L["Heartbeat diagnostics"] · @Time.Format(d.LastHeartbeatUtc)
+        @if (d.LastHeartbeatUtc is not null) { <span class="text-body-secondary small" data-ago-utc="@DateTime.SpecifyKind(d.LastHeartbeatUtc.Value, DateTimeKind.Utc).ToString("O")"></span> }</div>
+        <div class="card-body"><dl class="row small mb-0">
+        <dt class="col-6">@L["Pending transactions"]</dt><dd class="col-6">@(d.PendingTransactions?.ToString() ?? "—")</dd>
+        <dt class="col-6">@L["Pending GPS points"]</dt><dd class="col-6">@(d.PendingGpsPoints?.ToString() ?? "—")</dd>
+        <dt class="col-6">@L["Pending evidence files"]</dt><dd class="col-6">@(d.PendingEvidence?.ToString() ?? "—")</dd>
+        <dt class="col-6">@L["Local storage"]</dt><dd class="col-6">@(d.LocalStorageBytes is null ? "—" : (d.LocalStorageBytes.Value / 1048576.0).ToString("0.0") + " MB")</dd>
+        <dt class="col-6">@L["Last successful sync"]</dt><dd class="col-6">@Time.Format(d.LastSuccessfulSyncUtc)</dd>
+        <dt class="col-6">@L["Last sync error"]</dt><dd class="col-6 text-danger">@d.LastSyncError</dd>
+        <dt class="col-6">@L["Clock skew"]</dt><dd class="col-6">@(d.LastClockSkewSeconds is null ? "—" : d.LastClockSkewSeconds + " s")</dd>
+        <dt class="col-6">@L["Location permission / background"]</dt><dd class="col-6">@HtmlHelpers.YesNo(d.LocationPermissionGranted) / @HtmlHelpers.YesNo(d.BackgroundLocationGranted)</dd>
+        <dt class="col-6">@L["Location services on"]</dt><dd class="col-6">@HtmlHelpers.YesNo(d.LocationServicesEnabled)</dd>
+        <dt class="col-6">@L["Battery optimisation ignored"]</dt><dd class="col-6">@HtmlHelpers.YesNo(d.BatteryOptimizationIgnored)</dd>
+        <dt class="col-6">@L["Battery"]</dt><dd class="col-6">@(d.BatteryPercent is null ? "—" : d.BatteryPercent + "%") @(d.IsCharging == true ? L["charging"].Value : "") · @d.NetworkType</dd>
+        <dt class="col-6">@L["Integrity signals"]</dt><dd class="col-6">
+            @if (d.MockLocationAppDetected == true) { <span class="badge text-bg-warning">@L["mock app"]</span> }
+            @if (d.DeveloperOptionsEnabled == true) { <span class="badge text-bg-warning">@L["developer options"]</span> }
+            @if (d.RootIndicators == true) { <span class="badge text-bg-warning">@L["root indicators"]</span> }
+            @if (d.IsEmulator == true) { <span class="badge text-bg-danger">@L["emulator"]</span> }
+            @if (d.AutoTimeEnabled == false) { <span class="badge text-bg-warning">@L["auto time off"]</span> }</dd>
+    </dl></div></div></div>
+</div>
+<div class="row g-3 mt-1">
+    @if (d.Status != 1)
+    {
+        <div class="col-md-6"><div class="card border-success"><div class="card-body">
+            <form method="post" asp-action="Approve" asp-route-id="@d.DeviceID" data-confirm="@L["Approve this device for the employee?"]">
+                <button class="btn btn-success"><i class="bi bi-check2-circle"></i> @L["Approve device"]</button></form>
+            <div class="small text-body-secondary mt-1">@L["Respects MaxDevicesPerEmployee; revoke an old device first if the limit is reached."]</div>
+        </div></div></div>
+    }
+    @if (d.Status is 0 or 1)
+    {
+        <div class="col-md-6"><div class="card border-danger"><div class="card-body">
+            <form method="post" asp-action="Revoke" asp-route-id="@d.DeviceID" class="row g-2" data-confirm="@L["Revoke this device? Its refresh tokens are revoked; the app is signed out at its next server contact."]">
+                <div class="col-12"><input name="reason" required minlength="3" class="form-control form-control-sm" placeholder="@L["Reason (e.g. phone lost)"]" /></div>
+                <div class="col-12 d-flex gap-2">
+                    <button name="block" value="false" class="btn btn-sm btn-danger"><i class="bi bi-slash-circle"></i> @L["Revoke"]</button>
+                    <button name="block" value="true" class="btn btn-sm btn-outline-danger"><i class="bi bi-lock"></i> @L["Block"]</button>
+                </div>
+            </form>
+            <div class="small text-body-secondary mt-1">@L["Revocation cannot be enforced while the phone is offline; it takes effect at the next server contact or when the offline window expires."]</div>
+        </div></div></div>
+    }
+</div>

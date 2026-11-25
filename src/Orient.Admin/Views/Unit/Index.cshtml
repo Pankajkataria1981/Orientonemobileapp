@@ -1,0 +1,17 @@
+@model IReadOnlyList<Orient.Admin.Controllers.UnitForm>
+@{ ViewData["Title"] = L["Units"]; }
+<div class="page-header"><div><h1><i class="bi bi-grid-3x3-gap me-2 text-teal"></i>@L["Units"]</h1>
+    <div class="subtitle">@L["Units group employees across departments (e.g. plants, branches). Users can be given extra units in Employee Access."]</div></div>
+    <a asp-action="Edit" class="btn btn-sm btn-teal"><i class="bi bi-plus-lg"></i> @L["Add unit"]</a></div>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-hover table-orient">
+    <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Hindi name"]</th><th>@L["Department"]</th><th class="text-end">@L["Active employees"]</th><th>@L["Active"]</th><th></th></tr></thead>
+    <tbody>
+    @if (Model.Count == 0) { <tr><td colspan="7" class="text-center text-body-secondary py-4">@L["No units defined."]</td></tr> }
+    @foreach (var u in Model)
+    {
+        <tr><td class="mono">@u.UnitCode</td><td>@u.UnitName</td><td>@u.UnitNameHindi</td><td>@u.DepartmentName</td>
+            <td class="text-end"><a asp-action="Members" asp-route-id="@u.UnitID">@u.Employees</a></td><td>@HtmlHelpers.YesNo(u.IsActive)</td>
+            <td class="text-end text-nowrap"><a asp-action="Members" asp-route-id="@u.UnitID" class="btn btn-sm btn-outline-primary" title="@L["Employees"]"><i class="bi bi-people"></i></a>
+                <a asp-action="Edit" asp-route-id="@u.UnitID" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a></td></tr>
+    }
+    </tbody></table></div></div>

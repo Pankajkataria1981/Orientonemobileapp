@@ -1,0 +1,71 @@
+@model Orient.Admin.Controllers.ReportRunViewModel
+@{
+    var d = Model.Definition;
+    var p = Model.Params;
+    ViewData["Title"] = L[d.Title];
+    var t = Model.Table;
+    var q = new Dictionary<string, string?>
+    {
+        ["key"] = d.Key, ["date"] = p.Date?.ToString("yyyy-MM-dd"), ["from"] = p.From?.ToString("yyyy-MM-dd"), ["to"] = p.To?.ToString("yyyy-MM-dd"),
+        ["departmentId"] = p.DepartmentId?.ToString(), ["employeeId"] = p.EmployeeId?.ToString(), ["vehicleId"] = p.VehicleId?.ToString()
+    };
+    string ExportUrl(string f) => Url.Action("Export") + Microsoft.AspNetCore.Http.QueryString.Create(q.Where(x => x.Value is not null).Append(new("format", f))).ToString();
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-table me-2 text-teal"></i>@L[d.Title]</h1><div class="subtitle">@L[d.Description] · <span class="mono">@d.Source</span></div></div>
+    <div class="d-flex gap-2">
+        @if (t is not null && Me.Has(Permissions.ReportExport))
+        {
+            <div class="btn-group btn-group-sm">
+                <a class="btn btn-outline-secondary" href="@ExportUrl("xlsx")"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+                <a class="btn btn-outline-secondary" href="@ExportUrl("csv")"><i class="bi bi-filetype-csv"></i> CSV</a>
+                <a class="btn btn-outline-secondary" href="@ExportUrl("pdf")"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+            </div>
+        }
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["All reports"]</a>
+    </div>
+</div>
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <input type="hidden" name="key" value="@d.Key" /><input type="hidden" name="run" value="1" />
+    @if (d.Inputs.HasFlag(ReportInputs.Date)) { <div class="col-6 col-md-2"><label class="form-label">@L["Date"]</label><input type="date" name="date" value="@(p.Date?.ToString("yyyy-MM-dd") ?? Time.Today.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" /></div> }
+    @if (d.Inputs.HasFlag(ReportInputs.Range))
+    {
+        <div class="col-6 col-md-2"><label class="form-label">@L["From"]</label><input type="date" name="from" value="@(p.From?.ToString("yyyy-MM-dd") ?? Time.Today.AddDays(-6).ToString("yyyy-MM-dd"))" class="form-control form-control-sm" /></div>
+        <div class="col-6 col-md-2"><label class="form-label">@L["To"]</label><input type="date" name="to" value="@(p.To?.ToString("yyyy-MM-dd") ?? Time.Today.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" /></div>
+    }
+    @if (d.Inputs.HasFlag(ReportInputs.Department)) { <div class="col-6 col-md-2"><label class="form-label">@L["Department"]</label><select name="departmentId" class="form-select form-select-sm">@Html.Options(Model.Departments, p.DepartmentId)</select></div> }
+    @if (d.Inputs.HasFlag(ReportInputs.Employee) || d.Inputs.HasFlag(ReportInputs.EmployeeRequired))
+    {
+        <div class="col-6 col-md-3"><label class="form-label">@L["Employee"]@(d.Inputs.HasFlag(ReportInputs.EmployeeRequired) ? " *" : "")</label>
+            <select name="employeeId" class="form-select form-select-sm" @(d.Inputs.HasFlag(ReportInputs.EmployeeRequired) ? "required" : "")>@Html.Options(Model.Employees, p.EmployeeId, d.Inputs.HasFlag(ReportInputs.EmployeeRequired) ? L["— Select —"] : L["— All —"])</select></div>
+    }
+    @if (d.Inputs.HasFlag(ReportInputs.Vehicle) || d.Inputs.HasFlag(ReportInputs.VehicleRequired))
+    {
+        <div class="col-6 col-md-2"><label class="form-label">@L["Vehicle"]@(d.Inputs.HasFlag(ReportInputs.VehicleRequired) ? " *" : "")</label>
+            <select name="vehicleId" class="form-select form-select-sm" @(d.Inputs.HasFlag(ReportInputs.VehicleRequired) ? "required" : "")>@Html.Options(Model.Vehicles, p.VehicleId, d.Inputs.HasFlag(ReportInputs.VehicleRequired) ? L["— Select —"] : L["— All —"])</select></div>
+    }
+    <div class="col-6 col-md-1"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-play-fill"></i> @L["Run"]</button></div>
+</form>
+@if (Model.Error is not null) { <div class="alert alert-warning">@Model.Error</div> }
+@if (t is not null)
+{
+    <div class="card">
+        <div class="card-header d-flex justify-content-between"><span>@t.Subtitle</span><span class="small text-body-secondary">@t.Rows.Count @L["rows"]</span></div>
+        <div class="table-responsive"><table class="table table-sm table-hover table-orient">
+            <thead><tr>@foreach (var c in t.Columns) { <th class="@(c.Numeric ? "text-end" : "")">@L[c.Header]</th> }</tr></thead>
+            <tbody>
+            @if (t.Rows.Count == 0) { <tr><td colspan="@t.Columns.Count" class="text-center text-body-secondary py-4">@L["No data for the selected parameters."]</td></tr> }
+            @foreach (var r in t.Rows.Take(Orient.Admin.Controllers.ReportRunViewModel.DisplayLimit))
+            {
+                <tr>@for (var i = 0; i < t.Columns.Count; i++) { <td class="@(t.Columns[i].Numeric ? "text-end" : "")">@ReportTable.FormatCell(r[i], t.Columns[i].Format)</td> }</tr>
+            }
+            </tbody>
+        </table></div>
+        @if (t.Rows.Count > Orient.Admin.Controllers.ReportRunViewModel.DisplayLimit) { <div class="card-footer small text-warning">@L["Only the first 1000 rows are displayed; export to get all rows."]</div> }
+        @foreach (var n in t.Notes) { <div class="card-footer small text-body-secondary">@n</div> }
+    </div>
+}
+else if (Model.Error is null)
+{
+    <div class="alert alert-info">@L["Choose the parameters and press Run."]</div>
+}

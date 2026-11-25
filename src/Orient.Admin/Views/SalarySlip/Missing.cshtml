@@ -1,0 +1,24 @@
+@model Orient.Admin.Controllers.SalarySlipMissingViewModel
+@{ ViewData["Title"] = L["Missing slips"]; }
+<div class="page-header">
+    <div><h1><i class="bi bi-exclamation-diamond me-2 text-teal"></i>@L["Missing slips"] @Model.Year-@Model.Month.ToString("00")</h1>
+        <div class="subtitle">@L["Active employees with a card number but no available slip for the month (in your data scope)."]</div></div>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Salary Slips"]</a>
+</div>
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <div class="col-md-2"><label class="form-label">@L["Year"]</label><input type="number" name="year" value="@Model.Year" class="form-control form-control-sm" /></div>
+    <div class="col-md-2"><label class="form-label">@L["Month"]</label><input type="number" min="1" max="12" name="month" value="@Model.Month" class="form-control form-control-sm" /></div>
+    <div class="col-md-4"><label class="form-label">@L["Department"]</label><select name="departmentId" class="form-select form-select-sm">@Html.Options(Model.Departments, Model.DepartmentId)</select></div>
+    <div class="col-md-1"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-search"></i></button></div>
+</form>
+@if (Model.Error is not null) { <div class="alert alert-danger">@Model.Error</div> }
+<div class="card"><div class="table-responsive"><table class="table table-sm table-orient">
+    <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Department"]</th><th>@L["Slip status"]</th></tr></thead>
+    <tbody>
+    @if (Model.Rows.Count == 0) { <tr><td colspan="4" class="text-center text-body-secondary py-3">@L["No missing slips."]</td></tr> }
+    @foreach (var r in Model.Rows)
+    {
+        <tr><td class="mono">@r.EmployeeCode</td><td>@r.FullName</td><td>@r.DepartmentName</td>
+            <td>@(r.SlipStatus is null ? HtmlHelpers.Badge(L["no slip"], "text-bg-warning") : HtmlHelpers.Badge(L[r.SlipStatus.ToString()!], "text-bg-danger"))</td></tr>
+    }
+    </tbody></table></div><div class="card-footer small">@L["Total"]: @Model.Rows.Count</div></div>

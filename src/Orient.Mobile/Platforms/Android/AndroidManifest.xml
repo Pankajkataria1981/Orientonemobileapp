@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+	<!-- Network: talk to Orient.API over HTTPS; check connectivity before sync. -->
+	<uses-permission android:name="android.permission.INTERNET" />
+	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+	<!-- Location: attendance/visit/fuel geotag and duty tracking (only while a duty session is active). -->
+	<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+	<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+	<!-- Keeps duty tracking running when the screen is off / app in background; needed to restart after reboot. -->
+	<uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+
+	<!-- Foreground service with type "location" + its persistent notification. -->
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+	<!-- In-app camera only (selfies, plates, odometer, pump display, receipts). No gallery access is requested. -->
+	<uses-permission android:name="android.permission.CAMERA" />
+	<!-- Speech-to-text dictation of visit notes. -->
+	<uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+	<!-- Restart tracking after reboot if a duty session is still active; WorkManager keeps periodic sync scheduled. -->
+	<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+	<uses-permission android:name="android.permission.WAKE_LOCK" />
+	<!-- Lets the employee exempt the app from battery optimisation (prompted, never forced). -->
+	<uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+	<!-- In-app update: launch the system installer for the downloaded, SHA-256-verified APK. -->
+	<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+	<!-- Salary slip "Download" on Android 8-9 only (Android 10+ uses MediaStore Downloads, which needs no permission). -->
+	<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+
+	<uses-feature android:name="android.hardware.camera" android:required="false" />
+	<uses-feature android:name="android.hardware.camera.front" android:required="false" />
+	<uses-feature android:name="android.hardware.location.gps" android:required="false" />
+
+	<!-- allowBackup=false: SecureStorage keys must never be restored onto another device (DB/evidence would be undecryptable
+	     and the device identity would be cloned). -->
+	<application
+		android:allowBackup="false"
+		android:fullBackupContent="false"
+		android:icon="@mipmap/appicon"
+		android:roundIcon="@mipmap/appicon_round"
+		android:supportsRtl="true"
+		android:usesCleartextTraffic="false"
+		android:networkSecurityConfig="@xml/network_security_config">
+
+		<!-- FileProvider for handing the downloaded APK to the package installer. -->
+		<provider
+			android:name="androidx.core.content.FileProvider"
+			android:authorities="com.orientfashions.fieldforce.updates"
+			android:exported="false"
+			android:grantUriPermissions="true">
+			<meta-data
+				android:name="android.support.FILE_PROVIDER_PATHS"
+				android:resource="@xml/update_file_paths" />
+		</provider>
+
+	</application>
+
+	<!-- Text-to-speech engine visibility (voice guidance) on Android 11+. -->
+	<queries>
+		<intent>
+			<action android:name="android.intent.action.TTS_SERVICE" />
+		</intent>
+		<intent>
+			<action android:name="android.speech.RecognitionService" />
+		</intent>
+		<!-- Viewer apps for salary slip PDFs and message attachments (opened via FileProvider, read-only grant). -->
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:mimeType="application/pdf" />
+		</intent>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:mimeType="image/*" />
+		</intent>
+	</queries>
+</manifest>

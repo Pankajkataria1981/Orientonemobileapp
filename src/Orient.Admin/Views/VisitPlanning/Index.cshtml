@@ -1,0 +1,69 @@
+@model Orient.Admin.Controllers.PlanningIndexViewModel
+@{
+    ViewData["Title"] = L["Visit Planning"];
+    var f = Model.Filter;
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-calendar-plus me-2 text-teal"></i>@L["Visit Planning"]</h1>
+        <div class="subtitle">@L["Assignments appear in the employee's app after the next synchronisation."]</div></div>
+    <a asp-action="Create" class="btn btn-sm btn-teal"><i class="bi bi-plus-lg"></i> @L["New assignment"]</a>
+</div>
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <div class="col-6 col-md-2"><label class="form-label">@L["From"]</label><input type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["To"]</label><input type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Department"]</label><select name="departmentId" class="form-select form-select-sm">@Html.Options(Model.Departments, f.DepartmentId)</select></div>
+    <div class="col-6 col-md-3"><label class="form-label">@L["Employee"]</label><select name="employeeId" class="form-select form-select-sm">@Html.Options(Model.Employees, f.EmployeeId)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Status"]</label><select name="status" class="form-select form-select-sm">@Html.Options(Enumerable.Range(1, 6).Select(i => new SelectItem(i.ToString(), Labels.VisitStatus((byte)i))), f.Status)</select></div>
+    <div class="col-6 col-md-1"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-funnel"></i></button></div>
+</form>
+<div class="card">
+    <div class="table-responsive"><table class="table table-sm table-hover table-orient">
+        <thead><tr>
+            <th><partial name="_SortHeader" model='new SortHeaderModel("date", "Planned")' /></th>
+            <th><partial name="_SortHeader" model='new SortHeaderModel("employee", "Employee")' /></th>
+            <th><partial name="_SortHeader" model='new SortHeaderModel("party", "Party")' /></th>
+            <th>@L["Type / purpose"]</th><th><partial name="_SortHeader" model='new SortHeaderModel("priority", "Priority")' /></th>
+            <th><partial name="_SortHeader" model='new SortHeaderModel("status", "Status")' /></th><th>@L["Assigned by"]</th><th class="text-end">@L["Actions"]</th></tr></thead>
+        <tbody>
+        @if (Model.Rows.Items.Count == 0) { <tr><td colspan="8" class="text-center text-body-secondary py-4">@L["No assignments in this period."]</td></tr> }
+        @foreach (var a in Model.Rows.Items)
+        {
+            <tr>
+                <td class="text-nowrap">@a.PlannedDateLocal.ToString("dd-MMM-yyyy") @(a.PlannedTimeLocal?.ToString(@"hh\:mm"))</td>
+                <td>@a.FullName <span class="small text-body-secondary">(@a.EmployeeCode)</span></td>
+                <td>@a.PartyName<div class="small text-body-secondary">@a.LocationText</div></td>
+                <td class="small">@a.VisitTypeName<div class="text-body-secondary">@a.PurposeName</div></td>
+                <td>@Labels.Priority(a.Priority)</td>
+                <td>@HtmlHelpers.Badge(Labels.VisitStatus(a.Status), Labels.VisitStatusCss(a.Status))<div class="small text-body-secondary">@a.StatusReason</div></td>
+                <td class="small">@a.AssignedBy</td>
+                <td class="text-end text-nowrap">
+                    @if (a.VisitID is not null && Me.Has(Permissions.VisitView)) { <a asp-controller="Visit" asp-action="Details" asp-route-id="@a.VisitID" class="btn btn-sm btn-outline-primary">@L["Visit"]</a> }
+                    @if (a.Status == 1)
+                    {
+                        <a asp-action="Edit" asp-route-id="@a.AssignmentID" class="btn btn-sm btn-outline-secondary" title="@L["Edit"]"><i class="bi bi-pencil"></i></a>
+                        <button class="btn btn-sm btn-outline-warning" type="button" data-bs-toggle="collapse" data-bs-target="#rs-@a.AssignmentID" title="@L["Reschedule / cancel"]"><i class="bi bi-calendar-event"></i></button>
+                    }
+                </td>
+            </tr>
+            @if (a.Status == 1)
+            {
+                <tr class="collapse" id="rs-@a.AssignmentID"><td colspan="8" class="bg-body-tertiary">
+                    <div class="row g-2">
+                        <form method="post" asp-action="Reschedule" asp-route-id="@a.AssignmentID" class="col-md-7 d-flex flex-wrap gap-2 align-items-end">
+                            <div><label class="form-label small mb-0">@L["New date"]</label><input type="date" name="newDate" required class="form-control form-control-sm" min="@Time.Today.ToString("yyyy-MM-dd")" /></div>
+                            <div><label class="form-label small mb-0">@L["Time"]</label><input type="time" name="newTime" class="form-control form-control-sm" /></div>
+                            <div class="flex-grow-1"><label class="form-label small mb-0">@L["Reason"]</label><input name="reason" required minlength="3" class="form-control form-control-sm" /></div>
+                            <button class="btn btn-sm btn-warning">@L["Reschedule"]</button>
+                        </form>
+                        <form method="post" asp-action="Cancel" asp-route-id="@a.AssignmentID" class="col-md-5 d-flex gap-2 align-items-end" data-confirm="@L["Cancel this assignment?"]">
+                            <div class="flex-grow-1"><label class="form-label small mb-0">@L["Cancellation reason"]</label><input name="reason" required minlength="3" class="form-control form-control-sm" /></div>
+                            <button class="btn btn-sm btn-outline-danger">@L["Cancel visit"]</button>
+                        </form>
+                    </div>
+                </td></tr>
+            }
+        }
+        </tbody>
+    </table></div>
+    <div class="card-footer"><partial name="_Pager" model="PagerModel.Of(Model.Rows)" /></div>
+</div>

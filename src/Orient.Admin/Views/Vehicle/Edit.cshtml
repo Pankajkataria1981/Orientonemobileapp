@@ -1,0 +1,66 @@
+@model Orient.Admin.Controllers.VehicleEditViewModel
+@{
+    var f = Model.Form;
+    ViewData["Title"] = f.VehicleID is null ? L["Add vehicle"] : L["Vehicle"] + " " + f.RegistrationNumber;
+}
+<div class="page-header"><h1><i class="bi bi-truck me-2 text-teal"></i>@ViewData["Title"]</h1><a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Back"]</a></div>
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card"><div class="card-header">@L["Vehicle master"]</div><div class="card-body">
+            <form method="post" asp-action="Save" class="row g-2">
+                <div asp-validation-summary="All" class="col-12 text-danger small"></div>
+                <input type="hidden" name="VehicleID" value="@f.VehicleID" />
+                <div class="col-md-6"><label class="form-label">@L["Registration number"] *</label><input name="RegistrationNumber" value="@f.RegistrationNumber" required maxlength="20" class="form-control text-uppercase" />
+                    @if (f.RegistrationNormalized is not null) { <div class="small text-body-secondary">@L["Normalised"]: <span class="mono">@f.RegistrationNormalized</span></div> }</div>
+                <div class="col-md-6"><label class="form-label">@L["Make / model"]</label><input name="MakeModel" value="@f.MakeModel" maxlength="100" class="form-control" /></div>
+                <div class="col-md-6"><label class="form-label">@L["Vehicle type"]</label><select name="VehicleType" class="form-select">@Html.Options(VehicleForm.Types.Select(t => new SelectItem(t, t)), f.VehicleType, "—")</select></div>
+                <div class="col-md-6"><label class="form-label">@L["Fuel type"]</label><select name="FuelType" class="form-select">@Html.Options(new[] { new SelectItem("1", "Petrol (L)"), new SelectItem("2", "Diesel (L)"), new SelectItem("3", "CNG (kg)") }, f.FuelType, null)</select></div>
+                <div class="col-md-6"><label class="form-label">@L["Tank capacity"]</label><input name="TankCapacity" value="@Inv.D(f.TankCapacity)" class="form-control" inputmode="decimal" /></div>
+                <div class="col-md-6"><label class="form-label">@L["Expected km per unit"]</label><input name="ExpectedEfficiency" value="@Inv.D(f.ExpectedEfficiency)" class="form-control" inputmode="decimal" /></div>
+                <div class="col-md-8"><label class="form-label">@L["Department"]</label><select name="DepartmentID" class="form-select">@Html.Options(Model.Departments, f.DepartmentID, "—")</select></div>
+                <div class="col-md-4 form-check mt-4 ps-4"><input type="checkbox" class="form-check-input" name="IsActive" value="true" id="act" @(f.IsActive ? "checked" : "") /><input type="hidden" name="IsActive" value="false" /><label class="form-check-label" for="act">@L["Active"]</label></div>
+                @if (f.LastAcceptedOdometerKm is not null) { <div class="col-12 small text-body-secondary">@L["Last accepted odometer"]: @f.LastAcceptedOdometerKm?.ToString("N0") km · @Time.Format(f.LastAcceptedOdometerUtc)</div> }
+                <div class="col-12"><button class="btn btn-primary"><i class="bi bi-save"></i> @L["Save"]</button></div>
+            </form>
+        </div></div>
+    </div>
+    @if (f.VehicleID is not null)
+    {
+        <div class="col-lg-7">
+            <div class="card mb-3"><div class="card-header">@L["Assignments"]</div><div class="card-body">
+                <form method="post" asp-action="Assign" class="row g-2 align-items-end mb-3">
+                    <input type="hidden" name="vehicleId" value="@f.VehicleID" />
+                    <div class="col-md-4"><label class="form-label small">@L["Employee"]</label><select name="employeeId" required class="form-select form-select-sm">@Html.Options(Model.Employees, null, L["— Select —"])</select></div>
+                    <div class="col-md-3"><label class="form-label small">@L["From"]</label><input type="date" name="fromDate" required value="@Time.Today.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+                    <div class="col-md-3"><label class="form-label small">@L["To (optional)"]</label><input type="date" name="toDate" class="form-control form-control-sm" /></div>
+                    <div class="col-md-2"><input type="hidden" name="isPrimary" value="true" /><button class="btn btn-sm btn-teal w-100">@L["Assign"]</button></div>
+                </form>
+                <table class="table table-sm table-orient mb-0"><thead><tr><th>@L["Employee"]</th><th>@L["From"]</th><th>@L["To"]</th><th>@L["By"]</th><th></th></tr></thead><tbody>
+                @if (Model.Assignments.Count == 0) { <tr><td colspan="5" class="text-body-secondary">@L["No assignments."]</td></tr> }
+                @foreach (var a in Model.Assignments)
+                {
+                    <tr><td>@a.EmployeeName</td><td>@a.FromDateLocal.ToString("dd-MMM-yyyy")</td><td>@(a.ToDateLocal?.ToString("dd-MMM-yyyy") ?? L["open"].Value)</td><td class="small">@a.AssignedBy</td>
+                        <td class="text-end">@if (a.ToDateLocal is null || a.ToDateLocal >= Time.Today)
+                        {
+                            <form method="post" asp-action="EndAssignment" class="d-inline" data-confirm="@L["End this assignment today?"]">
+                                <input type="hidden" name="vehicleId" value="@f.VehicleID" /><input type="hidden" name="assignmentId" value="@a.VehicleAssignmentID" />
+                                <button class="btn btn-sm btn-outline-danger">@L["End"]</button></form>
+                        }</td></tr>
+                }
+                </tbody></table>
+            </div></div>
+            <div class="card"><div class="card-header">@L["Odometer history (from fuel entries)"]</div>
+                <div class="table-responsive"><table class="table table-sm table-orient mb-0"><thead><tr><th>@L["Time"]</th><th>@L["Employee"]</th><th class="text-end">@L["Odometer"]</th>
+                    <th class="text-end">@L["km since last"]</th><th class="text-end">@L["Qty"]</th><th class="text-end">@L["km/unit"]</th><th>@L["Verification"]</th></tr></thead><tbody>
+                @if (Model.Odometer.Count == 0) { <tr><td colspan="7" class="text-body-secondary">@L["No fuel entries for this vehicle."]</td></tr> }
+                @foreach (var o in Model.Odometer)
+                {
+                    <tr><td><a asp-controller="Fuel" asp-action="Details" asp-route-id="@o.FuelTransactionID">@Time.Format(o.DeviceCaptureTimeUtc)</a></td><td>@o.EmployeeName</td>
+                        <td class="text-end">@o.OdometerKm.ToString("N0") @if (o.OdometerCorrected) { <i class="bi bi-pencil-square" title="@L["corrected"]"></i> }</td>
+                        <td class="text-end">@(o.DistanceSinceLastKm?.ToString("N0") ?? "—")</td><td class="text-end">@o.Quantity.ToString("0.00")</td>
+                        <td class="text-end">@(o.EfficiencyKmPerUnit?.ToString("0.0") ?? "—")</td><td>@HtmlHelpers.Badge(Labels.Verification(o.VerificationStatus), Labels.VerificationCss(o.VerificationStatus))</td></tr>
+                }
+                </tbody></table></div></div>
+        </div>
+    }
+</div>

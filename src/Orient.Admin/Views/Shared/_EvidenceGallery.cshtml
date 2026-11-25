@@ -1,0 +1,42 @@
+@model IReadOnlyList<Orient.Admin.Data.EvidenceBrief>
+<div class="card h-100">
+    <div class="card-header">@L["Evidence"] (@Model.Count)</div>
+    <div class="card-body">
+        @if (Model.Count == 0) { <div class="text-body-secondary small">@L["No evidence declared."]</div> }
+        else if (!Me.Has(Permissions.EvidenceView)) { <div class="text-body-secondary small">@L["You do not have permission to view evidence."]</div> }
+        else
+        {
+            <div class="evidence-grid">
+                @foreach (var ev in Model)
+                {
+                    <div>
+                        <div class="small fw-semibold mb-1">@Labels.EvidenceKind(ev.Kind)</div>
+                        @if (ev.ReceivedUtc is null)
+                        {
+                            <div class="thumb-lg d-flex align-items-center justify-content-center text-warning small p-3"><i class="bi bi-cloud-upload me-1"></i>@L["Declared, not yet received from the device"]</div>
+                        }
+                        else if (ev.RetentionStatus == 2)
+                        {
+                            <div class="thumb-lg d-flex align-items-center justify-content-center text-body-secondary small p-3">@L["File deleted by retention policy"]</div>
+                        }
+                        else if (ev.IsImage)
+                        {
+                            <a href="@Url.Action("View", "Evidence", new { id = ev.EvidenceID })" data-evidence-preview data-title="@Labels.EvidenceKind(ev.Kind)">
+                                <img src="@Url.Action("View", "Evidence", new { id = ev.EvidenceID })" class="thumb-lg" loading="lazy" alt="@Labels.EvidenceKind(ev.Kind)" />
+                            </a>
+                        }
+                        else
+                        {
+                            <a class="btn btn-sm btn-outline-secondary" target="_blank" href="@Url.Action("View", "Evidence", new { id = ev.EvidenceID })"><i class="bi bi-file-earmark"></i> @ev.ContentType</a>
+                        }
+                        <div class="small text-body-secondary mt-1">
+                            @L["Captured"] @Time.Format(ev.CapturedUtc)
+                            @if (ev.ServerFacesDetected is not null || ev.FacesDetected is not null) { <span> · @L["faces"] @(ev.ServerFacesDetected ?? ev.FacesDetected)</span> }
+                            @if (ev.DuplicateOfEvidenceID is not null) { <div class="text-danger"><i class="bi bi-files"></i> @L["Possible reuse of an earlier image"]</div> }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,84 @@
+@model Orient.Admin.Controllers.SettingsViewModel
+@{
+    ViewData["Title"] = L["Settings"];
+    var cats = Model.Global.Select(g => g.Category).Distinct().ToList();
+    var current = Model.Category ?? cats.FirstOrDefault();
+}
+@functions {
+    private static string InputType(SettingRow s) => s.DataType switch { "int" or "decimal" => "number", "time" => "time", _ => "text" };
+    private static string Step(SettingRow s) => s.DataType == "decimal" ? "any" : "1";
+    private static string Num(decimal? d) => d?.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture) ?? "";
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-sliders me-2 text-teal"></i>@L["Settings"]</h1>
+        <div class="subtitle">@L["Settings version"] <strong>@Model.Version</strong> · @L["Every change goes through usp_AppSettings_Set (validation, history, version bump)."]</div></div>
+    <a asp-action="History" class="btn btn-sm btn-outline-primary"><i class="bi bi-clock-history"></i> @L["Change history"]</a>
+</div>
+<ul class="nav nav-pills mb-3 flex-wrap">
+    @foreach (var c in cats) { <li class="nav-item"><a class="nav-link @(c == current ? "active" : "")" asp-route-category="@c">@L[c]</a></li> }
+    <li class="nav-item"><a class="nav-link @(current == "_overrides" ? "active" : "")" asp-route-category="_overrides">@L["Overrides"] (@Model.Overrides.Count)</a></li>
+</ul>
+@if (current != "_overrides")
+{
+    <div class="card"><div class="table-responsive"><table class="table table-sm table-orient align-middle">
+        <thead><tr><th style="width:24%">@L["Setting"]</th><th style="width:30%">@L["Value"]</th><th>@L["Reason"]</th><th></th><th class="small">@L["Last change"]</th></tr></thead>
+        <tbody>
+        @foreach (var s in Model.Global.Where(g => g.Category == current))
+        {
+            <tr>
+                <td><div class="mono fw-semibold">@s.SettingKey</div><div class="small text-body-secondary">@s.Description</div>
+                    <div class="small text-body-secondary">@s.DataType @(s.MinValue is not null || s.MaxValue is not null ? $"· {Num(s.MinValue)} – {Num(s.MaxValue)}" : "") · @L["default"] @s.DefaultValue
+                        @if (s.IsEmployeeVisible) { <span class="badge text-bg-light border">@L["sent to app"]</span> }
+                        @if (s.Overrides > 0) { <a asp-route-category="_overrides" class="badge text-bg-info">@s.Overrides @L["overrides"]</a> }</div></td>
+                <td colspan="3">
+                    <form method="post" asp-action="Set" class="d-flex gap-2 align-items-center">
+                        <input type="hidden" name="key" value="@s.SettingKey" /><input type="hidden" name="scopeType" value="Global" /><input type="hidden" name="category" value="@current" />
+                        @if (s.DataType == "bool")
+                        {
+                            <select name="value" class="form-select form-select-sm w-auto"><option value="true" selected="@(s.SettingValue == "true")">true</option><option value="false" selected="@(s.SettingValue == "false")">false</option></select>
+                        }
+                        else
+                        {
+                            <input name="value" type="@InputType(s)" step="@Step(s)" min="@Num(s.MinValue)" max="@Num(s.MaxValue)" value="@s.SettingValue" required class="form-control form-control-sm" style="max-width:220px" />
+                        }
+                        <input name="reason" required minlength="3" maxlength="500" class="form-control form-control-sm" placeholder="@L["Reason for change"]" />
+                        <button class="btn btn-sm btn-primary text-nowrap"><i class="bi bi-save"></i></button>
+                    </form>
+                </td>
+                <td class="small text-body-secondary text-nowrap">@Time.Format(s.UpdatedUtc)<div>@s.UpdatedBy</div></td>
+            </tr>
+        }
+        </tbody></table></div></div>
+}
+else
+{
+    <div class="card mb-3"><div class="card-header">@L["Add or change an override"]</div><div class="card-body">
+        <form method="post" asp-action="Set" class="row g-2 align-items-end">
+            <input type="hidden" name="category" value="_overrides" />
+            <div class="col-md-2"><label class="form-label small">@L["Setting"]</label><select name="key" class="form-select form-select-sm" required>@Html.Options(Model.Global.Select(g => new SelectItem(g.SettingKey, g.SettingKey + " (" + g.DataType + ")")), null, L["— Select —"])</select></div>
+            <div class="col-md-1"><label class="form-label small">@L["Scope"]</label><select name="scopeType" class="form-select form-select-sm" id="ovScope"><option value="Department">@L["Department"]</option><option value="Employee">@L["Employee"]</option></select></div>
+            <div class="col-md-2"><label class="form-label small">@L["Department (for Department scope)"]</label>
+                <select name="departmentScopeId" class="form-select form-select-sm">@Html.Options(Model.Departments, null, "—")</select></div>
+            <div class="col-md-2"><label class="form-label small">@L["Employee (for Employee scope)"]</label>
+                <select name="employeeScopeId" class="form-select form-select-sm">@Html.Options(Model.Employees, null, "—")</select></div>
+            <div class="col-md-1"><label class="form-label small">@L["Value"]</label><input name="value" required class="form-control form-control-sm" /></div>
+            <div class="col-md-2"><label class="form-label small">@L["Reason"]</label><input name="reason" required minlength="3" class="form-control form-control-sm" /></div>
+            <div class="col-md-1"><button class="btn btn-sm btn-primary w-100">@L["Save"]</button></div>
+            <div class="col-12 small text-body-secondary">@L["Precedence: Employee override → Department override → Global."]</div>
+        </form>
+    </div></div>
+    <div class="card"><div class="table-responsive"><table class="table table-sm table-orient">
+        <thead><tr><th>@L["Setting"]</th><th>@L["Scope"]</th><th>@L["Applies to"]</th><th>@L["Value"]</th><th>@L["Changed"]</th><th>@L["Remove override"]</th></tr></thead>
+        <tbody>
+        @if (Model.Overrides.Count == 0) { <tr><td colspan="6" class="text-center text-body-secondary py-3">@L["No overrides."]</td></tr> }
+        @foreach (var o in Model.Overrides)
+        {
+            <tr><td class="mono">@o.SettingKey</td><td>@o.ScopeType</td><td>@o.ScopeName</td><td class="mono">@o.SettingValue</td><td class="small">@Time.Format(o.UpdatedUtc) @o.UpdatedBy</td>
+                <td><form method="post" asp-action="Set" class="d-flex gap-1">
+                    <input type="hidden" name="key" value="@o.SettingKey" /><input type="hidden" name="scopeType" value="@o.ScopeType" /><input type="hidden" name="scopeId" value="@o.ScopeID" />
+                    <input type="hidden" name="remove" value="true" /><input type="hidden" name="category" value="_overrides" />
+                    <input name="reason" required minlength="3" class="form-control form-control-sm" placeholder="@L["Reason"]" />
+                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form></td></tr>
+        }
+        </tbody></table></div></div>
+}

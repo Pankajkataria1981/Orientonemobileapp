@@ -1,0 +1,56 @@
+@model Orient.Admin.Controllers.VisitDashboardViewModel
+@{
+    ViewData["Title"] = L["Visit Dashboard"];
+    var rows = Model.Rows;
+    int planned = rows.Sum(r => r.PlannedAssignments), plannedDone = rows.Sum(r => r.AssignmentsCompleted), pending = rows.Sum(r => r.AssignmentsPending),
+        missed = rows.Sum(r => r.AssignmentsMissed), total = rows.Sum(r => r.TotalVisits), completed = rows.Sum(r => r.Completed),
+        inProgress = rows.Sum(r => r.InProgress), unplanned = rows.Sum(r => r.UnplannedVisits), followUps = rows.Sum(r => r.FollowUpsRequired),
+        flagged = rows.Sum(r => r.FlaggedVisits), minutes = rows.Sum(r => r.TotalDurationMinutes);
+    var avg = completed > 0 ? minutes / (double)completed : 0;
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-geo-alt me-2 text-teal"></i>@L["Visit Dashboard"]</h1>
+        <div class="subtitle">@Model.From.ToString("dd-MMM-yyyy") – @Model.To.ToString("dd-MMM-yyyy") · @L["source"]: usp_Report_VisitSummary</div></div>
+    <div class="d-flex gap-2">
+        <a asp-action="History" asp-route-from="@Model.From.ToString("yyyy-MM-dd")" asp-route-to="@Model.To.ToString("yyyy-MM-dd")" class="btn btn-sm btn-outline-primary"><i class="bi bi-clock-history"></i> @L["Visit History"]</a>
+        @if (Me.Has(Permissions.VisitPlan)) { <a asp-controller="VisitPlanning" asp-action="Index" class="btn btn-sm btn-teal"><i class="bi bi-calendar-plus"></i> @L["Visit Planning"]</a> }
+    </div>
+</div>
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <div class="col-6 col-md-3"><label class="form-label">@L["From"]</label><input type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-6 col-md-3"><label class="form-label">@L["To"]</label><input type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-8 col-md-4"><label class="form-label">@L["Department"]</label><select name="departmentId" class="form-select form-select-sm">@Html.Options(Model.Departments, Model.DepartmentId)</select></div>
+    <div class="col-4 col-md-2"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-funnel"></i> @L["Apply"]</button></div>
+</form>
+<div class="row g-3 mb-3">
+    @foreach (var t in new (string L, string V, string C)[] {
+        ("Planned assignments", planned.ToString(), "kpi-navy"), ("Planned completed", plannedDone.ToString(), ""), ("Planned pending", pending.ToString(), pending > 0 ? "kpi-warn" : ""),
+        ("Planned missed", missed.ToString(), missed > 0 ? "kpi-danger" : ""), ("Visits recorded", total.ToString(), "kpi-navy"), ("Completed", completed.ToString(), ""),
+        ("In progress", inProgress.ToString(), ""), ("Unplanned visits", unplanned.ToString(), ""), ("Avg. duration (min)", avg.ToString("0.0"), ""),
+        ("Follow-ups required", followUps.ToString(), followUps > 0 ? "kpi-warn" : ""), ("Flagged for review", flagged.ToString(), flagged > 0 ? "kpi-danger" : "") })
+    {
+        <div class="col-6 col-md-3 col-xl-2"><div class="card kpi @t.C h-100"><div class="card-body"><div class="kpi-value">@t.V</div><div class="kpi-label">@L[t.L]</div></div></div></div>
+    }
+</div>
+<div class="card">
+    <div class="card-header">@L["Employee-wise"]</div>
+    <div class="table-responsive"><table class="table table-sm table-hover table-orient">
+        <thead><tr><th>@L["Employee"]</th><th>@L["Department"]</th><th class="text-end">@L["Planned"]</th><th class="text-end">@L["Planned done"]</th>
+            <th class="text-end">@L["Pending"]</th><th class="text-end">@L["Missed"]</th><th class="text-end">@L["Visits"]</th><th class="text-end">@L["Completed"]</th>
+            <th class="text-end">@L["Unplanned"]</th><th class="text-end">@L["Avg min"]</th><th class="text-end">@L["Follow-ups"]</th><th class="text-end">@L["Flagged"]</th><th></th></tr></thead>
+        <tbody>
+        @if (rows.Count == 0) { <tr><td colspan="13" class="text-center text-body-secondary py-4">@L["No visits or assignments in this period."]</td></tr> }
+        @foreach (var r in rows)
+        {
+            <tr>
+                <td>@r.FullName <span class="small text-body-secondary">(@r.EmployeeCode)</span></td><td>@r.DepartmentName</td>
+                <td class="text-end">@r.PlannedAssignments</td><td class="text-end">@r.AssignmentsCompleted</td><td class="text-end">@r.AssignmentsPending</td>
+                <td class="text-end">@r.AssignmentsMissed</td><td class="text-end">@r.TotalVisits</td><td class="text-end">@r.Completed</td><td class="text-end">@r.UnplannedVisits</td>
+                <td class="text-end">@(r.AvgDurationMinutes?.ToString("0.0") ?? "—")</td><td class="text-end">@r.FollowUpsRequired</td>
+                <td class="text-end">@(r.FlaggedVisits > 0 ? Html.Raw($"<span class=\"badge text-bg-warning\">{r.FlaggedVisits}</span>") : "0")</td>
+                <td><a asp-action="History" asp-route-employeeId="@r.EmployeeID" asp-route-from="@Model.From.ToString("yyyy-MM-dd")" asp-route-to="@Model.To.ToString("yyyy-MM-dd")" class="btn btn-sm btn-outline-primary">@L["Visits"]</a></td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+</div>

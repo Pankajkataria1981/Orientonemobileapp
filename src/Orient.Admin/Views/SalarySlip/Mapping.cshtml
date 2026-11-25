@@ -1,0 +1,36 @@
+@model Orient.Admin.Controllers.SalarySlipMappingViewModel
+@{ ViewData["Title"] = L["Salary Slip Mapping"]; }
+<div class="page-header">
+    <div><h1><i class="bi bi-person-vcard me-2 text-teal"></i>@L["Salary Slip Mapping"]</h1>
+        <div class="subtitle">@L["Card number (matches the slip file names) and date of birth used for the employee's verification in the app. The date of joining is maintained in Employee Management. Values are never written to the audit log; dates of birth are never listed."]</div></div>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Salary Slips"]</a>
+</div>
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label">@L["Search"]</label><input name="search" value="@Model.Search" class="form-control form-control-sm" placeholder="@L["Code, name or card number"]" /></div>
+    <div class="col-md-3"><label class="form-label">@L["Department"]</label><select name="departmentId" class="form-select form-select-sm">@Html.Options(Model.Departments, Model.DepartmentId)</select></div>
+    <div class="col-md-3"><div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="unmappedOnly" value="true" id="um" checked="@Model.UnmappedOnly" /><label class="form-check-label small" for="um">@L["Only employees with missing data"]</label></div></div>
+    <div class="col-md-1"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-search"></i></button></div>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-orient align-middle">
+    <thead><tr><th>@L["Employee"]</th><th>@L["Department"]</th><th>@L["Card number"]</th><th>@L["Date of birth"]</th><th>@L["Date of joining"]</th><th style="width:46%">@L["Change"]</th></tr></thead>
+    <tbody>
+    @if (Model.Rows.Items.Count == 0) { <tr><td colspan="6" class="text-center text-body-secondary py-3">@L["No employees match the filters."]</td></tr> }
+    @foreach (var e in Model.Rows.Items)
+    {
+        <tr class="@(e.IsActive ? "" : "text-body-secondary")"><td>@e.FullName <span class="mono small">@e.EmployeeCode</span></td><td class="small">@e.DepartmentName</td>
+            <td class="mono">@(e.CardNumber ?? "—")</td>
+            <td>@(e.HasDateOfBirth ? HtmlHelpers.Badge(L["recorded"], "text-bg-success") : HtmlHelpers.Badge(L["missing"], "text-bg-warning"))</td>
+            <td>@(e.HasDateOfJoining ? HtmlHelpers.Badge(L["recorded"], "text-bg-success") : HtmlHelpers.Badge(L["missing"], "text-bg-warning"))</td>
+            <td><form method="post" asp-action="SetMapping" class="row g-1 align-items-center">
+                <input type="hidden" name="employeeId" value="@e.EmployeeID" /><input type="hidden" name="returnSearch" value="@Model.Search" />
+                <div class="col-4"><div class="input-group input-group-sm"><div class="input-group-text"><input class="form-check-input mt-0" type="checkbox" name="changeCard" value="true" title="@L["Change card number"]" /></div>
+                    <input name="cardNumber" maxlength="30" class="form-control form-control-sm mono" placeholder="@L["Card no. (empty = clear)"]" autocomplete="off" /></div></div>
+                <div class="col-4"><div class="input-group input-group-sm"><div class="input-group-text"><input class="form-check-input mt-0" type="checkbox" name="changeDob" value="true" title="@L["Change date of birth"]" /></div>
+                    <input type="date" name="dateOfBirth" class="form-control form-control-sm" autocomplete="off" /></div></div>
+                <div class="col-3"><input name="reason" required minlength="3" maxlength="300" class="form-control form-control-sm" placeholder="@L["Reason"]" /></div>
+                <div class="col-1"><button class="btn btn-sm btn-outline-primary"><i class="bi bi-save"></i></button></div>
+            </form></td></tr>
+    }
+    </tbody></table></div>
+    <div class="card-footer small text-body-secondary">@L["Tick the box in front of a field to change it (an empty value with the box ticked clears it)."]</div></div>
+<partial name="_Pager" model="PagerModel.Of(Model.Rows)" />

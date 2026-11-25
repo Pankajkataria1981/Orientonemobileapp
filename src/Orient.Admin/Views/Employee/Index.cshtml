@@ -1,0 +1,47 @@
+@model Orient.Admin.Controllers.EmployeeIndexViewModel
+@{
+    ViewData["Title"] = L["Employee Management"];
+    var f = Model.Filter;
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-people me-2 text-teal"></i>@L["Employee Management"]</h1><div class="subtitle">@L["Data scope"]: @Me.DataScope</div></div>
+    <div class="d-flex gap-2">
+        @if (Me.Has(Permissions.EmployeeManage)) { <a asp-action="Create" class="btn btn-sm btn-teal"><i class="bi bi-person-plus"></i> @L["New employee"]</a> }
+        @if (Me.Has(Permissions.EmployeeManage)) { <a asp-controller="PasswordReset" asp-action="Index" class="btn btn-sm btn-outline-primary"><i class="bi bi-key"></i> @L["Password reset requests"]</a> }
+    </div>
+</div>
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label">@L["Search"]</label><input name="search" value="@f.Search" class="form-control form-control-sm" placeholder="@L["Code, name, mobile, e-mail"]" /></div>
+    <div class="col-md-3"><label class="form-label">@L["Department"]</label><select name="departmentId" class="form-select form-select-sm">@Html.Options(Model.Departments, f.DepartmentId)</select></div>
+    <div class="col-md-2"><label class="form-label">@L["Status"]</label>
+        <select name="active" class="form-select form-select-sm">
+            <option value="" selected="@(f.Active is null)">@L["All"]</option>
+            <option value="true" selected="@(f.Active == true)">@L["Active"]</option>
+            <option value="false" selected="@(f.Active == false)">@L["Inactive"]</option>
+        </select></div>
+    <div class="col-md-2"><div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="portalOnly" value="true" id="po" @(f.PortalOnly ? "checked" : "") /><label class="form-check-label small" for="po">@L["Portal users only"]</label></div></div>
+    <div class="col-md-1"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-search"></i></button></div>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-hover table-orient">
+    <thead><tr><th><partial name="_SortHeader" model='new SortHeaderModel("code", "Code")' /></th><th><partial name="_SortHeader" model='new SortHeaderModel("name", "Name")' /></th>
+        <th><partial name="_SortHeader" model='new SortHeaderModel("dept", "Department")' /></th><th>@L["Manager"]</th><th>@L["Roles"]</th><th>@L["Access"]</th><th>@L["Devices"]</th>
+        <th><partial name="_SortHeader" model='new SortHeaderModel("login", "Last login")' /></th><th>@L["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @if (Model.Rows.Items.Count == 0) { <tr><td colspan="10" class="text-center text-body-secondary py-4">@L["No employees match the filters."]</td></tr> }
+    @foreach (var e in Model.Rows.Items)
+    {
+        <tr>
+            <td class="mono">@e.EmployeeCode</td>
+            <td>@e.FullName<div class="small text-body-secondary">@e.Designation @(e.IsFieldEmployee ? "· field" : "")</div></td>
+            <td>@e.DepartmentName</td><td class="small">@e.ManagerName</td><td class="small">@e.Roles</td>
+            <td class="small">@if (e.IsPortalUser == true) { <span class="badge text-bg-primary">portal</span> } @if (e.IsMobileUser == true) { <span class="badge text-bg-info">mobile</span> }
+                @if (e.MustChangePassword == true) { <span class="badge text-bg-warning">@L["must change pwd"]</span> }
+                @if (e.LockoutEndUtc > DateTime.UtcNow) { <span class="badge text-bg-danger">@L["locked"]</span> }</td>
+            <td class="small">@e.ApprovedDevices @if (e.PendingDevices > 0) { <span class="badge text-bg-warning">+@e.PendingDevices @L["pending"]</span> }</td>
+            <td class="small">@Time.Format(e.LastLoginUtc)</td>
+            <td>@(e.IsActive ? HtmlHelpers.Badge(L["Active"], "text-bg-success") : HtmlHelpers.Badge(L["Inactive"], "text-bg-secondary"))</td>
+            <td><a asp-action="Edit" asp-route-id="@e.EmployeeID" class="btn btn-sm btn-outline-primary">@L["Open"]</a></td>
+        </tr>
+    }
+    </tbody></table></div>
+    <div class="card-footer"><partial name="_Pager" model="PagerModel.Of(Model.Rows)" /></div></div>

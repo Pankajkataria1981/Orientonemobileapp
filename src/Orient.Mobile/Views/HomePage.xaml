@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:Orient.Mobile.Views"
+                     xmlns:loc="clr-namespace:Orient.Mobile.Services"
+                     x:Class="Orient.Mobile.Views.HomePage"
+                     Title="{loc:Tr App_Name}">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem IconImageSource="ic_bell_white.png" Text="{loc:Tr Home_Notifications}" Command="{Binding NotificationsCommand}" />
+        <ToolbarItem IconImageSource="ic_settings_white.png" Text="{loc:Tr Home_Settings}" Command="{Binding SettingsCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <ContentPage.Resources>
+        <Style x:Key="TileLabel" TargetType="Label">
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+            <Setter Property="VerticalTextAlignment" Value="Start" />
+            <Setter Property="LineBreakMode" Value="WordWrap" />
+            <!-- Fixed two-line height: Android otherwise measures one line and cuts "My Attendance" to "My". -->
+            <Setter Property="HeightRequest" Value="38" />
+            <Setter Property="LineHeight" Value="1.0" />
+        </Style>
+        <Style x:Key="TileIcon" TargetType="Image">
+            <Setter Property="HeightRequest" Value="28" />
+            <Setter Property="WidthRequest" Value="28" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="StatusKey" TargetType="Label" BasedOn="{StaticResource Muted}">
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style x:Key="StatusValue" TargetType="Label">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="HorizontalTextAlignment" Value="End" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <!-- Hero header: brand band with greeting + at-a-glance stats -->
+            <Border StrokeThickness="0" StrokeShape="RoundRectangle 20" Padding="18,16,16,18">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="{StaticResource HeroTop}" Offset="0.0" />
+                        <GradientStop Color="{StaticResource HeroMid}" Offset="0.6" />
+                        <GradientStop Color="{StaticResource HeroDeep}" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="#141419" Offset="0,6" Radius="16" Opacity="0.28" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="14">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                        <Border StrokeShape="RoundRectangle 13" StrokeThickness="0" BackgroundColor="White" Padding="4" HeightRequest="52" WidthRequest="52" VerticalOptions="Center">
+                            <Image Source="{Binding Branding.Logo}" Aspect="AspectFit" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                            <Label Text="{Binding WelcomeText}" TextColor="White" FontSize="19" FontFamily="OpenSansSemibold" />
+                            <Label Text="{Binding EmployeeCodeText}" TextColor="#C9C9D1" FontSize="12.5" />
+                            <Label Text="{Binding Branding.CompanyName}" TextColor="#C9C9D1" FontSize="12.5" />
+                        </VerticalStackLayout>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="9">
+                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 13" BackgroundColor="#1AFFFFFF" Padding="12,9">
+                            <VerticalStackLayout Spacing="1">
+                                <Label Text="{loc:Tr Home_DutyStatus}" TextColor="#9AAABB" FontSize="11" />
+                                <Label Text="{Binding DutyText}" TextColor="White" FontSize="14" FontFamily="OpenSansSemibold" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 13" BackgroundColor="#1AFFFFFF" Padding="12,9">
+                            <VerticalStackLayout Spacing="1">
+                                <Label Text="{loc:Tr Home_PendingUploads}" TextColor="#9AAABB" FontSize="11" />
+                                <Label Text="{Binding PendingText}" TextColor="White" FontSize="14" FontFamily="OpenSansSemibold" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Location-off alert: tracking (and location-based actions) cannot work while location is off -->
+            <Border Style="{StaticResource DangerBanner}" IsVisible="{Binding State.GpsEnabled, Converter={StaticResource Not}}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{loc:Tr Home_LocationOffTitle}" FontFamily="OpenSansSemibold" />
+                    <Label Text="{loc:Tr Home_LocationOffBody}" FontSize="14" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- First-run guidance (shown once, then dismissed) -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding ShowFirstRunTips}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource AccentSoftLight}, Dark={StaticResource AccentSoftDark}}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{loc:Tr Home_TipsTitle}" FontFamily="OpenSansSemibold" FontSize="16" />
+                    <Label Text="{loc:Tr Home_Tip1}" FontSize="14" />
+                    <Label Text="{loc:Tr Home_Tip2}" FontSize="14" />
+                    <Label Text="{loc:Tr Home_Tip3}" FontSize="14" />
+                    <Label Text="{loc:Tr Home_Tip4}" FontSize="14" />
+                    <Button Text="{loc:Tr Home_TipsGotIt}" Style="{StaticResource AccentButton}" Command="{Binding DismissTipsCommand}"
+                            HorizontalOptions="End" Padding="22,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Banners -->
+            <Border Style="{StaticResource DangerBanner}" IsVisible="{Binding State.MandatoryUpdatePending}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{loc:Tr Home_UpdateRequired}" FontFamily="OpenSansSemibold" />
+                    <Button Text="{loc:Tr Home_UpdateNow}" Style="{StaticResource DangerButton}" Command="{Binding UpdateNowCommand}" />
+                    <Label Text="{Binding InfoMessage}" IsVisible="{Binding InfoMessage, Converter={StaticResource HasText}}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource WarningBanner}" IsVisible="{Binding OnlineSessionExpired}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{loc:Tr Home_SessionExpired}" />
+                    <Button Text="{loc:Tr Home_SignInAgain}" Style="{StaticResource OutlineButton}" Command="{Binding SignInAgainCommand}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource WarningBanner}" IsVisible="{Binding ReceiptReminderText, Converter={StaticResource HasText}}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding ReceiptReminderText}" />
+                    <Button Text="{loc:Tr Home_OpenFuelHistory}" Style="{StaticResource OutlineButton}" Command="{Binding OpenFuelHistoryCommand}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource WarningBanner}" IsVisible="{Binding State.StorageWarning}">
+                <Label Text="{loc:Tr Home_StorageWarning}" />
+            </Border>
+
+            <!-- Status chips: colour tells the story at a glance (green = good, red = needs attention) -->
+            <Border Style="{StaticResource Card}" Padding="12">
+                <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Center" Margin="-3,-3">
+                    <Border Style="{StaticResource StatusChip}" Margin="3">
+                        <HorizontalStackLayout Spacing="6">
+                            <Label Text="{loc:Tr Home_TrackingStatus}" Style="{StaticResource StatusKey}" VerticalOptions="Center" />
+                            <Label Text="{Binding TrackingText}" FontSize="13" FontFamily="OpenSansSemibold"
+                                   TextColor="{Binding TrackingOk, Converter={StaticResource OkColor}}" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource StatusChip}" Margin="3">
+                        <HorizontalStackLayout Spacing="6">
+                            <Label Text="{loc:Tr Home_GpsStatus}" Style="{StaticResource StatusKey}" VerticalOptions="Center" />
+                            <Label Text="{Binding GpsText}" FontSize="13" FontFamily="OpenSansSemibold"
+                                   TextColor="{Binding State.GpsEnabled, Converter={StaticResource OkColor}}" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource StatusChip}" Margin="3">
+                        <HorizontalStackLayout Spacing="6">
+                            <Label Text="{loc:Tr Home_InternetStatus}" Style="{StaticResource StatusKey}" VerticalOptions="Center" />
+                            <Label Text="{Binding InternetText}" FontSize="13" FontFamily="OpenSansSemibold"
+                                   TextColor="{Binding State.IsOnline, Converter={StaticResource OkColor}}" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource StatusChip}" Margin="3">
+                        <HorizontalStackLayout Spacing="6">
+                            <Label Text="{loc:Tr Home_LastSync}" Style="{StaticResource StatusKey}" VerticalOptions="Center" />
+                            <Label Text="{Binding LastSyncText}" FontSize="13" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                </FlexLayout>
+            </Border>
+
+            <!-- Access / emergency banners -->
+            <Border Style="{StaticResource DangerBanner}" IsVisible="{Binding EmergencyText, Converter={StaticResource HasText}}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding EmergencyText}" FontFamily="OpenSansSemibold" />
+                    <Button Text="{loc:Tr Home_OpenEmergency}" Style="{StaticResource DangerButton}" Command="{Binding OpenEmergencyCommand}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource WarningBanner}" IsVisible="{Binding AccessBannerText, Converter={StaticResource HasText}}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding AccessBannerText}" />
+                    <Button Text="{loc:Tr Access_RefreshNow}" Style="{StaticResource OutlineButton}" Command="{Binding RefreshAccessCommand}"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Dynamic menu (permission snapshot from access/me; Pending Uploads and Settings always present) -->
+            <Label Text="{loc:Tr Home_Services}" Style="{StaticResource Section}" Margin="2,4,0,0" />
+            <!-- Exact thirds: the padding (not margin) of each cell makes the gaps, so rows are even and centred. -->
+            <FlexLayout x:Name="TileHost" BindableLayout.ItemsSource="{Binding Tiles}" Wrap="Wrap" Direction="Row" JustifyContent="Start"
+                        AlignItems="Stretch" Margin="-5,0">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <ContentView FlexLayout.Basis="33.333%" Padding="5">
+                            <Border Style="{StaticResource Tile}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={x:Reference TileHost}, Path=BindingContext.OpenTileCommand}" CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid>
+                                    <VerticalStackLayout Spacing="8" VerticalOptions="Center">
+                                        <Border StrokeShape="RoundRectangle 26" StrokeThickness="0" HeightRequest="52" WidthRequest="52" HorizontalOptions="Center"
+                                                BackgroundColor="{Binding IconBg}">
+                                            <Image Source="{Binding Icon}" Style="{StaticResource TileIcon}" />
+                                        </Border>
+                                        <Label Text="{Binding Title}" Style="{StaticResource TileLabel}" />
+                                    </VerticalStackLayout>
+                                    <Border BackgroundColor="{StaticResource Accent}" StrokeShape="RoundRectangle 10" StrokeThickness="0"
+                                            HorizontalOptions="End" VerticalOptions="Start" Padding="7,1" MinimumWidthRequest="22" IsVisible="{Binding HasBadge}">
+                                        <Label Text="{Binding Badge}" TextColor="White" FontSize="11" FontFamily="OpenSansSemibold" HorizontalTextAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </ContentView>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+
+            <Button Text="{loc:Tr Home_SyncNow}" ImageSource="ic_sync.png" Style="{StaticResource OutlineButton}" Command="{Binding SyncNowCommand}"
+                    IsEnabled="{Binding State.IsSyncing, Converter={StaticResource Not}}" />
+            <ActivityIndicator IsRunning="{Binding State.IsSyncing}" IsVisible="{Binding State.IsSyncing}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</views:ViewModelPage>

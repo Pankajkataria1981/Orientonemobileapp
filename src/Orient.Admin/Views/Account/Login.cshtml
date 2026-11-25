@@ -1,0 +1,27 @@
+@model Orient.Admin.Controllers.LoginModel
+@{
+    ViewData["Title"] = L["Sign in"];
+    Layout = "_AuthLayout";
+}
+<form method="post" asp-action="Login" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+    <input type="hidden" asp-for="ReturnUrl" />
+    <div class="mb-3">
+        <label asp-for="EmployeeCode" class="form-label">@L["Employee code"]</label>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+            <input asp-for="EmployeeCode" class="form-control" autocomplete="username" autofocus />
+        </div>
+        <span asp-validation-for="EmployeeCode" class="text-danger small"></span>
+    </div>
+    <div class="mb-4">
+        <label asp-for="Password" class="form-label">@L["Password"]</label>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input asp-for="Password" class="form-control" autocomplete="current-password" />
+        </div>
+        <span asp-validation-for="Password" class="text-danger small"></span>
+    </div>
+    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right me-1"></i>@L["Sign in"]</button>
+    <p class="small text-body-secondary mt-3 mb-0">@L["Authorised personnel only. All sign-ins and actions are audited."]</p>
+</form>

@@ -1,0 +1,24 @@
+@model IReadOnlyList<Orient.Admin.Data.VerificationResultRow>
+<div class="card h-100">
+    <div class="card-header">@L["Automated rule results"]</div>
+    @if (Model.Count == 0)
+    {
+        <div class="card-body small text-body-secondary">@L["No rule results yet (verification may still be queued)."]</div>
+    }
+    else
+    {
+        <ul class="list-group list-group-flush small">
+            @foreach (var r in Model)
+            {
+                <li class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <span>@(r.Passed ? Html.Raw("<i class=\"bi bi-check-circle text-success\"></i>") : Html.Raw("<i class=\"bi bi-flag-fill text-warning\"></i>")) <span class="mono">@r.RuleCode</span></span>
+                        <span>@(r.ScoreContribution > 0 ? "+" + r.ScoreContribution : "0") · @r.Source</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(r.Details)) { <div class="text-body-secondary">@r.Details</div> }
+                </li>
+            }
+        </ul>
+    }
+    <div class="card-footer small text-body-secondary">@L["Rule flags indicate something to check. They are not proof of wrongdoing; the reviewer decides."]</div>
+</div>

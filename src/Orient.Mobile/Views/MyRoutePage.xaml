@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Recorded points as a list (no map is drawn: nothing is interpolated across GPS gaps). -->
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:Orient.Mobile.Views"
+                     xmlns:loc="clr-namespace:Orient.Mobile.Services"
+                     x:Class="Orient.Mobile.Views.MyRoutePage"
+                     Title="{loc:Tr Hist_Route}">
+    <Grid RowDefinitions="Auto,Auto,*" Padding="16,8" RowSpacing="8">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+            <Button Text="‹" Command="{Binding PrevDayCommand}" Style="{StaticResource OutlineButton}" WidthRequest="56" />
+            <Label Grid.Column="1" Text="{Binding DayText}" HorizontalTextAlignment="Center" VerticalOptions="Center" FontFamily="OpenSansSemibold" />
+            <Button Grid.Column="2" Text="›" Command="{Binding NextDayCommand}" Style="{StaticResource OutlineButton}" WidthRequest="56" IsEnabled="{Binding CanGoNext}" />
+        </Grid>
+        <VerticalStackLayout Grid.Row="1" Spacing="2">
+            <Label Text="{Binding SummaryText}" FontFamily="OpenSansSemibold" />
+            <Label Text="{loc:Tr Hist_RouteNote}" Style="{StaticResource Muted}" />
+        </VerticalStackLayout>
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Points}" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <Label Text="{loc:Tr Hist_RouteEmpty}" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" Margin="0,40" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <VerticalStackLayout>
+                        <BoxView HeightRequest="3" Color="{StaticResource Danger}" IsVisible="{Binding GapBefore}" Margin="0,4" />
+                        <Grid ColumnDefinitions="72,*,Auto" Padding="0,6" ColumnSpacing="8">
+                            <Label Text="{Binding Time}" FontFamily="OpenSansSemibold" />
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="{Binding Title}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsDiagnostic}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource Warning}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <Label Text="{Binding Detail}" Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2" HorizontalOptions="End">
+                                <Label Text="{Binding Battery}" FontSize="12" HorizontalTextAlignment="End" />
+                                <Label Text="{Binding Upload}" FontSize="11" Style="{StaticResource Muted}" HorizontalTextAlignment="End" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</views:ViewModelPage>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:Orient.Mobile.Views"
+                     xmlns:loc="clr-namespace:Orient.Mobile.Services"
+                     xmlns:controls="clr-namespace:Orient.Mobile.Controls"
+                     x:Class="Orient.Mobile.Views.MyLeavePage"
+                     x:Name="Root"
+                     Title="{loc:Tr Leave_MineTitle}">
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16,8" RowSpacing="8">
+        <Border Style="{StaticResource Card}">
+            <VerticalStackLayout Spacing="2">
+                <Label Text="{loc:Tr Leave_Balance}" FontFamily="OpenSansSemibold" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Balances}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Label Text="{Binding .}" FontSize="14" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Label Text="{Binding BalanceInfo}" Style="{StaticResource Muted}" IsVisible="{Binding BalanceInfo, Converter={StaticResource HasText}}" />
+                <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding ErrorMessage, Converter={StaticResource HasText}}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <controls:EmptyStateView Icon="ic_leave_mine.png" Message="{loc:Tr Leave_Empty}" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                            <VerticalStackLayout Spacing="3">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Title}" FontFamily="OpenSansSemibold" FontSize="15" />
+                                    <Border Grid.Column="1" StrokeShape="RoundRectangle 10" StrokeThickness="0" BackgroundColor="{StaticResource StatusReceived}">
+                                        <Label Text="{Binding StatusText}" Style="{StaticResource Badge}" />
+                                    </Border>
+                                </Grid>
+                                <Label Text="{Binding When}" />
+                                <Label Text="{Binding Detail}" Style="{StaticResource Muted}" />
+                                <Label Text="{loc:Tr Leave_LocalNote}" Style="{StaticResource Muted}" IsVisible="{Binding IsLocalOnly}" />
+                                <Label Text="{Binding ApprovedByText}" FontSize="13" IsVisible="{Binding ApprovedByText, Converter={StaticResource HasText}}" />
+                                <Label Text="{Binding DecisionRemarks}" FontSize="13" TextColor="{StaticResource Warning}" IsVisible="{Binding DecisionRemarks, Converter={StaticResource HasText}}" />
+                                <Label Text="{Binding AttachmentWarning}" FontSize="13" TextColor="{StaticResource Warning}" IsVisible="{Binding AttachmentWarning, Converter={StaticResource HasText}}" />
+                                <Label Text="{Binding ErrorText}" FontSize="13" TextColor="{StaticResource Danger}" IsVisible="{Binding ErrorText, Converter={StaticResource HasText}}" />
+                                <Label Text="{Binding PendingActionText}" FontSize="13" Style="{StaticResource Muted}" IsVisible="{Binding PendingActionText, Converter={StaticResource HasText}}" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                    <Button Text="{loc:Tr Leave_Withdraw}" Style="{StaticResource OutlineButton}" IsVisible="{Binding CanWithdraw}"
+                                            Command="{Binding Source={x:Reference Root}, Path=BindingContext.WithdrawCommand}" CommandParameter="{Binding .}" />
+                                    <Button Grid.Column="1" Text="{loc:Tr Leave_Respond}" Style="{StaticResource OutlineButton}" IsVisible="{Binding CanRespond}"
+                                            Command="{Binding Source={x:Reference Root}, Path=BindingContext.RespondCommand}" CommandParameter="{Binding .}" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <Button Grid.Row="2" Text="{loc:Tr Leave_ApplyTitle}" Style="{StaticResource AccentButton}" Command="{Binding ApplyCommand}" IsVisible="{Binding CanApply}" />
+    </Grid>
+</views:ViewModelPage>

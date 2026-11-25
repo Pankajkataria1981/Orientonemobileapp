@@ -1,0 +1,18 @@
+@model PagedList<Orient.Admin.Data.SettingHistoryRow>
+@{
+    ViewData["Title"] = L["Settings history"];
+    var key = ViewData["Key"] as string;
+}
+<div class="page-header"><h1><i class="bi bi-clock-history me-2 text-teal"></i>@L["Settings history"] @key</h1><a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Back"]</a></div>
+<form method="get" class="filter-bar d-flex gap-2"><input name="key" value="@key" class="form-control form-control-sm w-auto" placeholder="@L["Setting key"]" /><button class="btn btn-sm btn-primary"><i class="bi bi-search"></i></button></form>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-orient">
+    <thead><tr><th>@L["When"]</th><th>@L["Version"]</th><th>@L["Setting"]</th><th>@L["Scope"]</th><th>@L["Old"]</th><th>@L["New"]</th><th>@L["By"]</th><th>@L["Reason"]</th></tr></thead>
+    <tbody>
+    @if (Model.Items.Count == 0) { <tr><td colspan="8" class="text-center text-body-secondary py-3">@L["No changes recorded."]</td></tr> }
+    @foreach (var h in Model.Items)
+    {
+        <tr><td class="small">@Time.Format(h.ChangedUtc, "dd-MMM-yyyy HH:mm:ss")</td><td>@h.SettingsVersion</td><td class="mono"><a asp-route-key="@h.SettingKey">@h.SettingKey</a></td>
+            <td class="small">@h.ScopeType @h.ScopeName</td><td class="mono">@h.OldValue</td><td class="mono">@(h.NewValue ?? "(override removed)")</td><td>@h.ChangedBy</td><td class="small">@h.Reason</td></tr>
+    }
+    </tbody></table></div>
+    <div class="card-footer"><partial name="_Pager" model="PagerModel.Of(Model)" /></div></div>

@@ -1,0 +1,53 @@
+@model Orient.Admin.Controllers.SalarySlipAuditViewModel
+@{
+    var title = Model.Kind == "verification" ? L["Verification audit"] : L["Access audit"];
+    ViewData["Title"] = title;
+    var results = Model.Kind == "verification" ? new[] { "Success", "Failure", "Locked" } : new[] { "Success", "Failure", "Denied" };
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-shield-check me-2 text-teal"></i>@title</h1>
+        <div class="subtitle">@(Model.Kind == "verification" ? L["Employee verification attempts (card number / DOB / DOJ). Submitted values are never stored; the failure reason is internal only."] : L["Salary slip list / view / download requests, including denied requests for other employees' slips and admin views."])</div></div>
+    <div class="d-flex gap-2">
+        <a asp-route-kind="access" class="btn btn-sm @(Model.Kind == "access" ? "btn-primary" : "btn-outline-primary")">@L["Access audit"]</a>
+        <a asp-route-kind="verification" class="btn btn-sm @(Model.Kind == "verification" ? "btn-primary" : "btn-outline-primary")">@L["Verification audit"]</a>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Salary Slips"]</a></div>
+</div>
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <input type="hidden" name="kind" value="@Model.Kind" />
+    <div class="col-md-2"><label class="form-label">@L["From"]</label><input type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-md-2"><label class="form-label">@L["To"]</label><input type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-md-4"><label class="form-label">@L["Employee"]</label><select name="employeeId" class="form-select form-select-sm">@Html.Options(Model.Employees, Model.EmployeeId)</select></div>
+    <div class="col-md-2"><label class="form-label">@L["Result"]</label><select name="result" class="form-select form-select-sm"><option value="">@L["All"]</option>
+        @foreach (var r in results) { <option value="@r" selected="@(Model.Result == r)">@L[r]</option> }</select></div>
+    <div class="col-md-1"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-search"></i></button></div>
+</form>
+@if (Model.Verification is { } v)
+{
+    <div class="card"><div class="table-responsive"><table class="table table-sm table-orient">
+        <thead><tr><th>@L["When"]</th><th>@L["Employee"]</th><th>@L["Result"]</th><th>@L["Failure reason (internal)"]</th><th>@L["Device"]</th><th>@L["IP address"]</th></tr></thead>
+        <tbody>
+        @if (v.Items.Count == 0) { <tr><td colspan="6" class="text-center text-body-secondary py-3">@L["No entries."]</td></tr> }
+        @foreach (var r in v.Items)
+        {
+            <tr><td class="small">@Time.Format(r.AttemptUtc, "dd-MMM-yyyy HH:mm:ss")</td><td>@r.FullName <span class="mono small">@r.EmployeeCode</span></td>
+                <td>@HtmlHelpers.Badge(r.Result, r.Result == "Success" ? "text-bg-success" : "text-bg-danger")</td><td class="small">@r.FailureReason</td>
+                <td class="mono small">@r.DeviceID</td><td class="mono small">@r.IpAddress</td></tr>
+        }
+        </tbody></table></div></div>
+    <partial name="_Pager" model="PagerModel.Of(v)" />
+}
+@if (Model.Access is { } a)
+{
+    <div class="card"><div class="table-responsive"><table class="table table-sm table-orient">
+        <thead><tr><th>@L["When"]</th><th>@L["Requested by"]</th><th>@L["Action"]</th><th>@L["Result"]</th><th>@L["Slip"]</th><th>@L["Requested id"]</th><th>@L["Device"]</th><th>@L["IP address"]</th></tr></thead>
+        <tbody>
+        @if (a.Items.Count == 0) { <tr><td colspan="8" class="text-center text-body-secondary py-3">@L["No entries."]</td></tr> }
+        @foreach (var r in a.Items)
+        {
+            <tr><td class="small">@Time.Format(r.AtUtc, "dd-MMM-yyyy HH:mm:ss")</td><td>@r.FullName <span class="mono small">@r.EmployeeCode</span></td><td>@r.Action</td>
+                <td>@HtmlHelpers.Badge(r.Result, r.Result == "Success" ? "text-bg-success" : "text-bg-danger")</td><td>@r.SalarySlipID</td><td>@r.RequestedSlipID</td>
+                <td class="mono small">@(r.DeviceID?.ToString() ?? L["portal"].Value)</td><td class="mono small">@r.IpAddress</td></tr>
+        }
+        </tbody></table></div></div>
+    <partial name="_Pager" model="PagerModel.Of(a)" />
+}

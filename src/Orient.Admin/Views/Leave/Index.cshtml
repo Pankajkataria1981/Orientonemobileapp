@@ -1,0 +1,44 @@
+@model Orient.Admin.Controllers.LeaveIndexViewModel
+@{
+    ViewData["Title"] = L["Leave Requests"];
+    var f = Model.Filter;
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-calendar2-check me-2 text-teal"></i>@L["Leave Requests"]</h1>
+        <div class="subtitle">@L["Data scope"]: @Me.DataScope @if (Model.PendingForMe > 0) { <span class="badge text-bg-warning ms-2">@Model.PendingForMe @L["waiting for your decision"]</span> }</div></div>
+    @if (Me.Has(Permissions.LeaveAdmin))
+    {
+        <div class="d-flex gap-2"><a asp-controller="LeaveMasters" asp-action="Index" class="btn btn-sm btn-outline-primary"><i class="bi bi-journal-text"></i> @L["Leave Masters"]</a>
+            <a asp-controller="LeaveMasters" asp-action="Balances" class="btn btn-sm btn-outline-primary"><i class="bi bi-123"></i> @L["Leave Balances"]</a></div>
+    }
+</div>
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <div class="col-md-2"><label class="form-label">@L["Status"]</label>
+        <select name="status" class="form-select form-select-sm">
+            <option value="">@L["All statuses"]</option>
+            @foreach (var s in new byte[] { 2, 6, 3, 4, 5 }) { <option value="@s" selected="@(f.Status == s)">@L[Labels.LeaveStatus(s)]</option> }
+        </select></div>
+    <div class="col-md-2"><label class="form-label">@L["From"]</label><input type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-md-2"><label class="form-label">@L["To"]</label><input type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-md-2"><label class="form-label">@L["Department"]</label><select name="departmentId" class="form-select form-select-sm">@Html.Options(Model.Departments, f.DepartmentId)</select></div>
+    <div class="col-md-2"><label class="form-label">@L["Employee"]</label><select name="employeeId" class="form-select form-select-sm">@Html.Options(Model.Employees, f.EmployeeId)</select></div>
+    <div class="col-md-1"><label class="form-label">@L["Search"]</label><input name="search" value="@f.Search" class="form-control form-control-sm" /></div>
+    <div class="col-md-1"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-search"></i></button></div>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-hover table-orient">
+    <thead><tr><th>@L["Employee"]</th><th>@L["Department"]</th><th>@L["Kind"]</th><th>@L["Leave type"]</th><th>@L["Purpose"]</th><th>@L["From"]</th><th>@L["To"]</th><th class="text-end">@L["Days"]</th><th>@L["Status"]</th><th>@L["Level"]</th><th>@L["Received"]</th><th></th></tr></thead>
+    <tbody>
+    @if (Model.Rows.Items.Count == 0) { <tr><td colspan="12" class="text-center text-body-secondary py-4">@L["No leave requests match the filters."]</td></tr> }
+    @foreach (var r in Model.Rows.Items)
+    {
+        <tr><td>@r.FullName <span class="mono small text-body-secondary">@r.EmployeeCode</span></td><td class="small">@r.DepartmentName</td>
+            <td class="small">@L[Labels.LeaveKind(r.LeaveKind)]</td><td>@r.LeaveTypeName</td><td>@r.PurposeName @if (r.Attachments > 0) { <i class="bi bi-paperclip" title="@r.Attachments"></i> }</td>
+            <td class="text-nowrap">@r.FromDateLocal.ToString("dd-MMM-yyyy") @(r.FromTimeLocal is { } ft ? ft.ToString(@"hh\:mm") : "")</td>
+            <td class="text-nowrap">@r.ToDateLocal.ToString("dd-MMM-yyyy") @(r.ToTimeLocal is { } tt ? tt.ToString(@"hh\:mm") : "")</td>
+            <td class="text-end">@AccessDisplay.Days(r.DayCount)</td>
+            <td>@HtmlHelpers.Badge(L[Labels.LeaveStatus(r.Status)], Labels.LeaveStatusCss(r.Status))</td><td class="small">@r.CurrentLevel / @r.RequiredLevels</td>
+            <td class="small text-nowrap">@Time.Format(r.ServerReceivedUtc)</td>
+            <td><a asp-action="Details" asp-route-id="@r.LeaveRequestID" class="btn btn-sm btn-outline-primary">@L["Open"]</a></td></tr>
+    }
+    </tbody></table></div></div>
+<partial name="_Pager" model="PagerModel.Of(Model.Rows)" />

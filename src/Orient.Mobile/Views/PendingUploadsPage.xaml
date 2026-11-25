@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:controls="clr-namespace:Orient.Mobile.Controls"
+                     xmlns:views="clr-namespace:Orient.Mobile.Views"
+                     xmlns:loc="clr-namespace:Orient.Mobile.Services"
+                     x:Class="Orient.Mobile.Views.PendingUploadsPage"
+                     x:Name="Root"
+                     Title="{loc:Tr Pending_Title}">
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16,8" RowSpacing="8">
+        <VerticalStackLayout Spacing="6">
+            <Border Style="{StaticResource WarningBanner}" IsVisible="{Binding State.IsOnline, Converter={StaticResource Not}}">
+                <Label Text="{loc:Tr Pending_OfflineNote}" />
+            </Border>
+            <Label Text="{Binding GpsText}" />
+            <Label Text="{Binding EvidenceText}" />
+            <Label Text="{Binding EventsText}" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding RejectedEvents}" IsVisible="{Binding HasRejectedEvents}" Spacing="6">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource DangerBanner}">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding Title}" FontFamily="OpenSansSemibold" FontSize="14" />
+                                <Label Text="{Binding When}" Style="{StaticResource Muted}" />
+                                <Label Text="{Binding Reason}" FontSize="13" />
+                                <Button Text="{loc:Tr Pending_RetryNow}" Style="{StaticResource LinkButton}" HorizontalOptions="Start"
+                                        Command="{Binding Source={x:Reference Root}, Path=BindingContext.RetryEventCommand}" CommandParameter="{Binding .}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+            <Grid ColumnDefinitions="*,Auto">
+                <Label controls:TapToggle.For="{x:Reference Tt1}" Text="{loc:Tr Pending_ShowAll}" VerticalOptions="Center" />
+                <Switch x:Name="Tt1" Grid.Column="1" IsToggled="{Binding ShowAll}" />
+            </Grid>
+            <Label Text="{Binding InfoMessage}" FontFamily="OpenSansSemibold" IsVisible="{Binding InfoMessage, Converter={StaticResource HasText}}" />
+        </VerticalStackLayout>
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding SyncNowCommand}">
+            <CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <controls:EmptyStateView Icon="ic_upload.png" Message="{loc:Tr Pending_Empty}" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                            <VerticalStackLayout Spacing="3">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Title}" FontFamily="OpenSansSemibold" FontSize="15" />
+                                    <Border Grid.Column="1" StrokeShape="RoundRectangle 10" StrokeThickness="0"
+                                            BackgroundColor="{Binding Status, Converter={StaticResource SyncStatusColor}}">
+                                        <Label Text="{Binding Status, Converter={StaticResource SyncStatusText}}" Style="{StaticResource Badge}" />
+                                    </Border>
+                                </Grid>
+                                <Label Text="{Binding Created}" Style="{StaticResource Muted}" />
+                                <Label Text="{Binding Attempts}" Style="{StaticResource Muted}" />
+                                <Label Text="{Binding NextAttempt}" Style="{StaticResource Muted}" IsVisible="{Binding NextAttempt, Converter={StaticResource HasText}}" />
+                                <Label Text="{loc:Tr Pending_NeedsAction}" TextColor="{StaticResource Danger}" FontFamily="OpenSansSemibold" IsVisible="{Binding NeedsAction}" />
+                                <Label Text="{Binding LastError}" TextColor="{StaticResource Danger}" FontSize="13" IsVisible="{Binding LastError, Converter={StaticResource HasText}}" />
+                                <Label Text="{Binding Remarks}" FontSize="13" IsVisible="{Binding Remarks, Converter={StaticResource HasText}}" />
+                                <Button Text="{loc:Tr Pending_RetryNow}" Style="{StaticResource OutlineButton}" IsVisible="{Binding CanRetry}"
+                                        Command="{Binding Source={x:Reference Root}, Path=BindingContext.RetryCommand}" CommandParameter="{Binding .}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <VerticalStackLayout Grid.Row="2" Spacing="6" Padding="0,0,0,8">
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Button Text="{loc:Tr Pending_SyncNow}" ImageSource="ic_sync.png" Style="{StaticResource AccentButton}" Command="{Binding SyncNowCommand}"
+                    IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
+        </VerticalStackLayout>
+    </Grid>
+</views:ViewModelPage>

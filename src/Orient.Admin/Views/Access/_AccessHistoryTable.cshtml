@@ -1,0 +1,25 @@
+@model IReadOnlyList<Orient.Contracts.AccessAuditEntryDto>
+@functions {
+    private static (string Old, string New) Split(string? details)
+    {
+        if (string.IsNullOrEmpty(details)) return ("", "");
+        var i = details.IndexOf(" new: ", StringComparison.Ordinal);
+        if (i < 0) return (details, "");
+        var o = details[..i];
+        return (o.StartsWith("old: ", StringComparison.Ordinal) ? o[5..] : o, details[(i + 6)..]);
+    }
+}
+<div class="card"><div class="table-responsive"><table class="table table-sm table-orient align-top">
+    <thead><tr><th>@L["When"]</th><th>@L["Changed by"]</th><th>@L["Target"]</th><th>@L["Action"]</th><th>@L["Reason"]</th><th>@L["IP address"]</th><th>@L["Browser"]</th><th>@L["Old / new values"]</th></tr></thead>
+    <tbody>
+    @if (Model.Count == 0) { <tr><td colspan="8" class="text-center text-body-secondary py-3">@L["No access changes in this period."]</td></tr> }
+    @foreach (var h in Model)
+    {
+        var (o, n) = Split(h.Details);
+        <tr><td class="small text-nowrap">@Time.Format(h.AtUtc)</td><td class="small">@h.ActorName</td>
+            <td class="small">@(h.TargetName ?? "")</td>
+            <td class="small mono">@h.Action</td><td class="small">@h.Reason</td><td class="small mono">@h.IpAddress</td>
+            <td class="small text-truncate" style="max-width:180px" title="@h.UserAgent">@h.UserAgent</td>
+            <td class="small"><details><summary>@L["Show"]</summary><div class="mono text-break"><strong>@L["Old"]:</strong> @o</div><div class="mono text-break"><strong>@L["New"]:</strong> @n</div></details></td></tr>
+    }
+    </tbody></table></div></div>

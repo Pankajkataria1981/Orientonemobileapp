@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:conv="clr-namespace:Orient.Mobile.Converters"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="Orient.Mobile.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <conv:SyncStatusTextConverter x:Key="SyncStatusText" />
+            <conv:SyncStatusColorConverter x:Key="SyncStatusColor" />
+            <conv:EnumTextConverter x:Key="EnumText" />
+            <conv:UtcToLocalConverter x:Key="UtcToLocal" />
+            <conv:BytesToImageConverter x:Key="BytesToImage" />
+            <conv:AllowedTextConverter x:Key="AllowedText" />
+            <toolkit:IntToBoolConverter x:Key="NonZero" />
+            <toolkit:InvertedBoolConverter x:Key="Not" />
+            <toolkit:IsNotNullConverter x:Key="NotNull" />
+            <toolkit:IsNullConverter x:Key="IsNull" />
+            <toolkit:IsStringNotNullOrEmptyConverter x:Key="HasText" />
+            <conv:BoolToColorConverter x:Key="OkColor" TrueColor="{StaticResource Success}" FalseColor="{StaticResource Danger}" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

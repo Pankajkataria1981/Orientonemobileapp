@@ -1,0 +1,91 @@
+@model Orient.Admin.Controllers.VisitDetailsViewModel
+@{
+    var v = Model.Item;
+    ViewData["Title"] = L["Visit"] + " · " + v.PartyName;
+    var reviewModel = new ReviewPanelModel(Url.Action("Review", new { id = v.VisitID })!, v.VisitID, v.VerificationStatus, Me.Has(Permissions.VisitApprove), Model.Approvals);
+    var planLat = v.PlannedLatitude ?? v.PartyLatitude;
+    var planLon = v.PlannedLongitude ?? v.PartyLongitude;
+}
+@section Styles { <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" /> }
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-geo-alt me-2 text-teal"></i>@v.PartyName</h1>
+        <div class="subtitle">@v.FullName (@v.EmployeeCode) · @v.DepartmentName · @v.VisitDateLocal.ToString("dd-MMM-yyyy") · @(v.AssignmentID is null ? L["Unplanned visit"].Value : L["Planned visit"].Value)</div>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+        @HtmlHelpers.Badge(Labels.VisitStatus(v.Status), Labels.VisitStatusCss(v.Status))
+        @HtmlHelpers.Badge(Labels.Verification(v.VerificationStatus), Labels.VerificationCss(v.VerificationStatus))
+        @HtmlHelpers.Badge(L["Risk"] + ": " + Labels.Risk(v.RiskLevel) + " (" + v.RiskScore + ")", Labels.RiskCss(v.RiskLevel))
+        <a asp-action="History" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> @L["Back"]</a>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card mb-3"><div class="card-body">
+            <dl class="row small mb-0">
+                <dt class="col-sm-4">@L["Type / purpose"]</dt><dd class="col-sm-8">@v.VisitTypeName · @v.PurposeName @(v.Purpose is null ? "" : "— " + v.Purpose)</dd>
+                <dt class="col-sm-4">@L["Contact"]</dt><dd class="col-sm-8">@(v.ContactPerson ?? "—") @v.ContactPhone</dd>
+                <dt class="col-sm-4">@L["Planned location"]</dt><dd class="col-sm-8">@(v.PlannedLocationText ?? "—")</dd>
+                <dt class="col-sm-4">@L["Check-in"]</dt><dd class="col-sm-8">@Time.Format(v.DeviceCheckInUtc, "dd-MMM HH:mm:ss")
+                    @if (v.CheckInLatitude is not null) { <span class="mono">· @Inv.D(v.CheckInLatitude, "0.00000"), @Inv.D(v.CheckInLongitude, "0.00000") ± @v.CheckInAccuracyMeters?.ToString("N0") m</span> }
+                    @if (v.CheckInCapturedOffline == true) { <span class="badge text-bg-secondary">@L["captured offline"]</span> }
+                    @if (v.CheckInIsMockLocation == true) { <span class="badge text-bg-danger">@L["mock fix"]</span> }
+                    @if (v.CheckInResolvedAddress is not null) { <div class="text-body-secondary">@v.CheckInResolvedAddress</div> }</dd>
+                <dt class="col-sm-4">@L["Distance from plan"]</dt><dd class="col-sm-8">@(v.CheckInDistanceFromPlannedMeters is null ? "—" : v.CheckInDistanceFromPlannedMeters.Value.ToString("N0") + " m")</dd>
+                <dt class="col-sm-4">@L["Check-out"]</dt><dd class="col-sm-8">@Time.Format(v.DeviceCheckOutUtc, "dd-MMM HH:mm:ss")
+                    @if (v.CheckOutLatitude is not null) { <span class="mono">· @Inv.D(v.CheckOutLatitude, "0.00000"), @Inv.D(v.CheckOutLongitude, "0.00000") ± @v.CheckOutAccuracyMeters?.ToString("N0") m</span> }</dd>
+                <dt class="col-sm-4">@L["Duration"]</dt><dd class="col-sm-8">@(v.DurationMinutes is null ? "—" : v.DurationMinutes + " min")</dd>
+                <dt class="col-sm-4">@L["Outcome"]</dt><dd class="col-sm-8">@Labels.Outcome(v.Outcome)</dd>
+                <dt class="col-sm-4">@L["Work completed"]</dt><dd class="col-sm-8">@(v.WorkCompleted ?? "—")</dd>
+                <dt class="col-sm-4">@L["Follow-up"]</dt><dd class="col-sm-8">@(v.FollowUpRequired ? L["Required"].Value + " · " + Time.Format(v.FollowUpDateUtc, "dd-MMM-yyyy") + " · " + v.NextAction : L["Not required"].Value)</dd>
+                <dt class="col-sm-4">@L["Remarks"]</dt><dd class="col-sm-8">@v.Remarks @v.CheckOutRemarks</dd>
+                <dt class="col-sm-4">@L["Flags"]</dt><dd class="col-sm-8">@(v.Flags ?? "—")
+                    @if (v.MockLocationAppDetected == true) { <span class="badge text-bg-warning">@L["mock app"]</span> }
+                    @if (v.RootIndicators == true) { <span class="badge text-bg-warning">@L["root indicators"]</span> }
+                    @if (v.IsEmulator == true) { <span class="badge text-bg-danger">@L["emulator"]</span> }</dd>
+            </dl>
+        </div></div>
+        <div id="visitMap" class="map-md" @Html.MapAttributes(Model.Map)></div>
+        <div class="card mt-3">
+            <div class="card-header">@L["Activities & checklist"]</div>
+            <ul class="list-group list-group-flush small">
+                @if (Model.Activities.Count == 0) { <li class="list-group-item text-body-secondary">@L["None"]</li> }
+                @foreach (var a in Model.Activities)
+                {
+                    <li class="list-group-item"><span class="mono">@Time.Format(a.DeviceCapturedUtc, "HH:mm")</span> · @a.Notes @a.WorkDetails @a.ContactDetails
+                        @if (a.Checklist is not null) { <div class="text-body-secondary">@a.Checklist</div> }</li>
+                }
+            </ul>
+        </div>
+        <div class="card mt-3">
+            <div class="card-header">@L["Follow-ups"]</div>
+            <ul class="list-group list-group-flush small">
+                @if (Model.FollowUps.Count == 0) { <li class="list-group-item text-body-secondary">@L["None"]</li> }
+                @foreach (var fu in Model.FollowUps)
+                {
+                    <li class="list-group-item">@Time.Format(fu.FollowUpDateUtc, "dd-MMM-yyyy") · @fu.AssignedTo · @fu.NextAction · @(fu.Status switch { 1 => "Open", 2 => "Done", 3 => "Cancelled", _ => "" })</li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="mb-3"><partial name="_EvidenceGallery" model="Model.Evidence" /></div>
+        <div class="mb-3"><partial name="_ReviewPanel" model="reviewModel" /></div>
+        <div class="mb-3"><partial name="_RuleResults" model="Model.Rules" /></div>
+    </div>
+</div>
+<partial name="_EvidenceModal" />
+@Html.JsonData("point-map-data", new
+{
+    points = new[]
+    {
+        v.CheckInLatitude is null ? null : new { lat = v.CheckInLatitude, lon = v.CheckInLongitude, acc = v.CheckInAccuracyMeters, label = "Check-in " + Time.Format(v.DeviceCheckInUtc, "HH:mm"), color = "#0d6efd", icon = "bi-geo-alt-fill" },
+        v.CheckOutLatitude is null ? null : new { lat = v.CheckOutLatitude, lon = v.CheckOutLongitude, acc = v.CheckOutAccuracyMeters, label = "Check-out " + Time.Format(v.DeviceCheckOutUtc, "HH:mm"), color = "#0aa2c0", icon = "bi-geo-alt" }
+    }.Where(x => x is not null),
+    fence = planLat is null ? null : new { lat = planLat, lon = planLon, radius = v.PartyRadiusMeters ?? 100, label = "Planned / party location" }
+})
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/map-common.js" asp-append-version="true"></script>
+    <script src="~/js/point-map.js" asp-append-version="true"></script>
+}

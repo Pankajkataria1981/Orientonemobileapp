@@ -1,0 +1,43 @@
+@model PagedList<Orient.Admin.Data.ResetRequestRow>
+@{
+    ViewData["Title"] = L["Password reset requests"];
+    var status = ViewData["Status"] as byte?;
+}
+<div class="page-header"><div><h1><i class="bi bi-key me-2 text-teal"></i>@L["Password reset requests"]</h1>
+    <div class="subtitle">@L["Verify the person (e.g. by phone call to the registered mobile) before issuing a temporary password."]</div></div></div>
+<form method="get" class="filter-bar d-flex gap-2 align-items-end">
+    <div><label class="form-label">@L["Status"]</label><select name="status" class="form-select form-select-sm" data-autosubmit>
+        @Html.Options(new[] { new SelectItem("1", "Pending"), new SelectItem("2", "Completed"), new SelectItem("3", "Rejected"), new SelectItem("4", "Expired") }, status)</select></div>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-orient">
+    <thead><tr><th>@L["Requested"]</th><th>@L["Code entered"]</th><th>@L["Employee"]</th><th>@L["Mobile (entered / registered)"]</th><th>@L["Status"]</th><th>@L["Handled"]</th><th>@L["Action"]</th></tr></thead>
+    <tbody>
+    @if (Model.Items.Count == 0) { <tr><td colspan="7" class="text-center text-body-secondary py-4">@L["No requests."]</td></tr> }
+    @foreach (var r in Model.Items)
+    {
+        var mismatch = r.RegisteredMobile is not null && r.EmployeeMobile is not null && !r.EmployeeMobile.Replace(" ", "").EndsWith(r.RegisteredMobile.Replace(" ", "").TrimStart('0'));
+        <tr>
+            <td>@Time.Format(r.RequestedUtc)</td><td class="mono">@r.EmployeeCodeEntered</td><td>@(r.FullName ?? L["unknown code"].Value)</td>
+            <td class="small">@r.RegisteredMobile / @r.EmployeeMobile @if (mismatch) { <span class="badge text-bg-warning">@L["mismatch"]</span> }</td>
+            <td>@(r.Status switch { 1 => "Pending", 2 => "Completed", 3 => "Rejected", 4 => "Expired", _ => r.Status.ToString() })</td>
+            <td class="small">@r.HandledBy @Time.Format(r.HandledUtc) @r.Remarks</td>
+            <td>
+                @if (r.Status == 1)
+                {
+                    <div class="d-flex flex-column gap-1">
+                        @if (r.EmployeeID is not null)
+                        {
+                            <form method="post" asp-action="Complete" asp-route-id="@r.PasswordResetRequestID" class="d-flex gap-1" data-confirm="@L["Issue a temporary password for this employee?"]">
+                                <input name="reason" required minlength="3" class="form-control form-control-sm" placeholder="@L["How was identity verified?"]" />
+                                <button class="btn btn-sm btn-warning text-nowrap">@L["Issue password"]</button></form>
+                        }
+                        <form method="post" asp-action="Reject" asp-route-id="@r.PasswordResetRequestID" class="d-flex gap-1">
+                            <input name="remarks" required minlength="3" class="form-control form-control-sm" placeholder="@L["Rejection remarks"]" />
+                            <button class="btn btn-sm btn-outline-danger">@L["Reject"]</button></form>
+                    </div>
+                }
+            </td>
+        </tr>
+    }
+    </tbody></table></div>
+    <div class="card-footer"><partial name="_Pager" model="PagerModel.Of(Model)" /></div></div>

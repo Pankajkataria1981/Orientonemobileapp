@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:controls="clr-namespace:Orient.Mobile.Controls"
+                     xmlns:views="clr-namespace:Orient.Mobile.Views"
+                     xmlns:loc="clr-namespace:Orient.Mobile.Services"
+                     x:Class="Orient.Mobile.Views.NewVisitPage"
+                     Title="{loc:Tr Visit_New}">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="8">
+            <Border Style="{StaticResource WarningBanner}" IsVisible="{Binding HasMasters, Converter={StaticResource Not}}">
+                <Label Text="{loc:Tr Visit_NoMasters}" />
+            </Border>
+            <Border Style="{StaticResource Card}" IsVisible="{Binding Instructions, Converter={StaticResource HasText}}">
+                <VerticalStackLayout>
+                    <Label Text="{loc:Tr Visit_Instructions}" Style="{StaticResource FieldLabel}" Margin="0" />
+                    <Label Text="{Binding Instructions}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+             <VerticalStackLayout Spacing="8">
+            <Label Text="{loc:Tr Visit_Type}" Style="{StaticResource FieldLabel}" />
+            <Picker ItemsSource="{Binding VisitTypes}" SelectedItem="{Binding SelectedType}" />
+            <Label Text="{loc:Tr Visit_Purpose}" Style="{StaticResource FieldLabel}" />
+            <Picker ItemsSource="{Binding Purposes}" SelectedItem="{Binding SelectedPurpose}" />
+            <Label Text="{loc:Tr Visit_Party}" Style="{StaticResource FieldLabel}" />
+            <Entry Text="{Binding PartyName}" MaxLength="200" />
+            <Label Text="{loc:Tr Visit_Contact}" Style="{StaticResource FieldLabel}" />
+            <Entry Text="{Binding ContactPerson}" MaxLength="100" />
+            <Label Text="{loc:Tr Visit_Phone}" Style="{StaticResource FieldLabel}" />
+            <Entry Text="{Binding ContactPhone}" Keyboard="Telephone" MaxLength="20" />
+            <Label Text="{loc:Tr Visit_PurposeText}" Style="{StaticResource FieldLabel}" />
+            <Editor Text="{Binding PurposeText}" MaxLength="500" />
+            <Label Text="{loc:Tr Visit_PlannedLocation}" Style="{StaticResource FieldLabel}" />
+            <Entry Text="{Binding PlannedLocationText}" MaxLength="300" />
+            <HorizontalStackLayout Spacing="4">
+                <CheckBox x:Name="Tt1" IsChecked="{Binding UseCurrentLocation}" />
+                <Label controls:TapToggle.For="{x:Reference Tt1}" Text="{loc:Tr Visit_UseCurrentLocation}" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <ContentView IsVisible="{Binding UseCurrentLocation}">
+                <views:LocationPanelView BindingContext="{Binding Location}" />
+            </ContentView>
+            <Label Text="{loc:Tr Visit_Remarks}" Style="{StaticResource FieldLabel}" />
+            <Editor Text="{Binding Remarks}" MaxLength="500" />
+             </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding ErrorMessage, Converter={StaticResource HasText}}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Button Text="{loc:Tr Visit_Create}" Style="{StaticResource AccentButton}" Command="{Binding CreateCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</views:ViewModelPage>

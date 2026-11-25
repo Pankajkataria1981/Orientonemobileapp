@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Orient.Admin</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Orient.Infrastructure\Orient.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <PackageReference Include="PDFsharp-MigraDoc" Version="6.2.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Local development credential file: never published, never committed (see .gitignore). -->
+    <None Remove=".dev-admin-credentials.txt" />
+    <Content Remove=".dev-admin-credentials.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shared/ProxyTrust.cs" Link="Hosting/ProxyTrust.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:controls="clr-namespace:Orient.Mobile.Controls"
+                     xmlns:views="clr-namespace:Orient.Mobile.Views"
+                     xmlns:loc="clr-namespace:Orient.Mobile.Services"
+                     x:Class="Orient.Mobile.Views.InboxPage"
+                     x:Name="Root"
+                     Title="{loc:Tr Inbox_Title}">
+    <Grid RowDefinitions="Auto,*" Padding="16,8" RowSpacing="8">
+        <VerticalStackLayout Spacing="6">
+            <Border Style="{StaticResource DangerBanner}" IsVisible="{Binding EmergencyText, Converter={StaticResource HasText}}">
+                <Label Text="{Binding EmergencyText}" FontFamily="OpenSansSemibold" />
+            </Border>
+            <SearchBar Text="{Binding Search}" Placeholder="{loc:Tr Inbox_Search}" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <Picker ItemsSource="{Binding PriorityFilters}" SelectedItem="{Binding SelectedPriority}" />
+                <Picker Grid.Column="1" ItemsSource="{Binding CategoryFilters}" SelectedItem="{Binding SelectedCategory}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto">
+                <Label controls:TapToggle.For="{x:Reference Tt1}" Text="{loc:Tr Inbox_UnreadOnly}" VerticalOptions="Center" />
+                <Switch x:Name="Tt1" Grid.Column="1" IsToggled="{Binding UnreadOnly}" />
+            </Grid>
+            <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding ErrorMessage, Converter={StaticResource HasText}}" />
+        </VerticalStackLayout>
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <controls:EmptyStateView Icon="ic_inbox.png" Message="{loc:Tr Inbox_Empty}" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsEmergency}" Value="True">
+                                    <Setter Property="Stroke" Value="{StaticResource Danger}" />
+                                    <Setter Property="StrokeThickness" Value="2" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsImportant}" Value="True">
+                                    <Setter Property="Stroke" Value="{StaticResource Warning}" />
+                                    <Setter Property="StrokeThickness" Value="2" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={x:Reference Root}, Path=BindingContext.OpenCommand}" CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="4">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Title}" FontSize="16">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsUnread}" Value="True">
+                                                <Setter Property="FontFamily" Value="OpenSansSemibold" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Label Grid.Column="1" Text="{Binding PriorityText}" Style="{StaticResource Muted}" />
+                                </Grid>
+                                <Label Text="{Binding Body}" MaxLines="3" LineBreakMode="TailTruncation" IsVisible="{Binding Expanded, Converter={StaticResource Not}}" />
+                                <Label Text="{Binding Body}" IsVisible="{Binding Expanded}" />
+                                <Label Text="{Binding Meta}" Style="{StaticResource Muted}" />
+                                <Label Text="{Binding StateText}" FontSize="13" />
+                                <Label Text="{loc:Tr Inbox_Expired}" Style="{StaticResource Muted}" IsVisible="{Binding Expired}" />
+                                <Button Text="{loc:Tr Inbox_Attachment}" Style="{StaticResource OutlineButton}" IsVisible="{Binding HasAttachment}"
+                                        Command="{Binding Source={x:Reference Root}, Path=BindingContext.AttachmentCommand}" CommandParameter="{Binding .}" />
+                                <Button Text="{loc:Tr Inbox_Acknowledge}" Style="{StaticResource DangerButton}" IsVisible="{Binding NeedsAck}"
+                                        Command="{Binding Source={x:Reference Root}, Path=BindingContext.AcknowledgeCommand}" CommandParameter="{Binding .}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</views:ViewModelPage>

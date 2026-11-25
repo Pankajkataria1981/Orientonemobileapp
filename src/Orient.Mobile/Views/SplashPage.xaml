@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:Orient.Mobile.Views"
+                     xmlns:controls="clr-namespace:Orient.Mobile.Controls"
+                     xmlns:loc="clr-namespace:Orient.Mobile.Services"
+                     x:Class="Orient.Mobile.Views.SplashPage"
+                     Shell.NavBarIsVisible="False"
+                     BackgroundColor="#141417">
+    <!-- Same colour as the Android launch splash (MauiSplashScreen), so the hand-over is seamless. -->
+    <Grid RowDefinitions="*,Auto,Auto,Auto,*,Auto" Padding="32,0,32,36">
+        <controls:BrandLogoView Grid.Row="1" IsSpinning="True" TurnSeconds="2.4"
+                                WidthRequest="230" HeightRequest="140" HorizontalOptions="Center" />
+        <Label Grid.Row="2" Text="{loc:Tr App_Name}" FontSize="34" FontFamily="OpenSansSemibold" TextColor="White"
+               HorizontalTextAlignment="Center" Margin="0,22,0,0" CharacterSpacing="0.5" />
+        <Label Grid.Row="3" Text="{loc:Tr App_Tagline}" FontSize="16" TextColor="#E8372E"
+               HorizontalTextAlignment="Center" Margin="0,4,0,0" />
+        <VerticalStackLayout Grid.Row="5" Spacing="6">
+            <Label Text="{loc:Tr Splash_Starting}" FontSize="13" TextColor="#9A9AA6" HorizontalTextAlignment="Center" />
+            <Label Text="Orient Fashions" FontSize="12" TextColor="#6E6E78" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+    </Grid>
+</views:ViewModelPage>

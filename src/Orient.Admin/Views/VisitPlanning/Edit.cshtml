@@ -1,0 +1,47 @@
+@model Orient.Admin.Controllers.AssignmentEditViewModel
+@{
+    var f = Model.Form;
+    ViewData["Title"] = f.AssignmentId is null ? L["New visit assignment"] : L["Edit visit assignment"];
+}
+@section Styles { <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" /> }
+<div class="page-header">
+    <h1><i class="bi bi-calendar-plus me-2 text-teal"></i>@ViewData["Title"]</h1>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> @L["Back"]</a>
+</div>
+<form method="post" asp-action="Save" class="row g-3">
+    <div asp-validation-summary="All" class="col-12 text-danger small"></div>
+    <input type="hidden" name="AssignmentId" value="@f.AssignmentId" />
+    <div class="col-lg-6">
+        <div class="card"><div class="card-body row g-2">
+            <div class="col-12"><label class="form-label">@L["Employee"] *</label><select name="AssignedEmployeeId" class="form-select" required>@Html.Options(Model.Employees, f.AssignedEmployeeId, L["— Select —"])</select></div>
+            <div class="col-md-6"><label class="form-label">@L["Visit type"] *</label><select name="VisitTypeId" class="form-select" required>@Html.Options(Model.Types, f.VisitTypeId, L["— Select —"])</select></div>
+            <div class="col-md-6"><label class="form-label">@L["Purpose"]</label><select name="VisitPurposeId" class="form-select">@Html.Options(Model.Purposes, f.VisitPurposeId, "—")</select></div>
+            <div class="col-md-6"><label class="form-label">@L["Party (master)"]</label><select name="PartyId" class="form-select">@Html.Options(Model.Parties, f.PartyId, "—")</select></div>
+            <div class="col-md-6"><label class="form-label">@L["Party name"]</label><input name="PartyName" value="@f.PartyName" maxlength="200" class="form-control" placeholder="@L["Required if no party is selected"]" /></div>
+            <div class="col-md-6"><label class="form-label">@L["Contact person"]</label><input name="ContactPerson" value="@f.ContactPerson" maxlength="150" class="form-control" /></div>
+            <div class="col-md-6"><label class="form-label">@L["Contact phone"]</label><input name="ContactPhone" value="@f.ContactPhone" maxlength="20" class="form-control" /></div>
+            <div class="col-md-4"><label class="form-label">@L["Planned date"] *</label><input type="date" name="PlannedDate" value="@f.PlannedDate?.ToString("yyyy-MM-dd")" required class="form-control" /></div>
+            <div class="col-md-4"><label class="form-label">@L["Time"]</label><input type="time" name="PlannedTime" value="@f.PlannedTime" class="form-control" /></div>
+            <div class="col-md-4"><label class="form-label">@L["Priority"]</label><select name="Priority" class="form-select">@Html.Options(Enumerable.Range(1, 4).Select(i => new SelectItem(i.ToString(), Labels.Priority((byte)i))), f.Priority, null)</select></div>
+            <div class="col-12"><label class="form-label">@L["Purpose / agenda"]</label><input name="Purpose" value="@f.Purpose" maxlength="500" class="form-control" /></div>
+            <div class="col-12"><label class="form-label">@L["Instructions"]</label><textarea name="Instructions" maxlength="1000" rows="2" class="form-control">@f.Instructions</textarea></div>
+            <div class="col-12"><label class="form-label">@L["Expected outcome"]</label><input name="ExpectedOutcome" value="@f.ExpectedOutcome" maxlength="500" class="form-control" /></div>
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card"><div class="card-body row g-2">
+            <div class="col-12"><label class="form-label">@L["Location text"]</label><input name="LocationText" value="@f.LocationText" maxlength="500" class="form-control" /></div>
+            <div class="col-6"><label class="form-label">@L["Latitude"]</label><input name="Latitude" id="pickLat" value="@Inv.D(f.Latitude)" class="form-control" inputmode="decimal" /></div>
+            <div class="col-6"><label class="form-label">@L["Longitude"]</label><input name="Longitude" id="pickLon" value="@Inv.D(f.Longitude)" class="form-control" inputmode="decimal" /></div>
+            <div class="col-12"><div id="pickMap" class="map-sm" data-point-map @Html.MapAttributes(Model.Map)></div>
+                <div class="small text-body-secondary">@L["Click on the map to set the planned coordinates (optional; the party master coordinates are used when empty)."]</div></div>
+        </div></div>
+        <div class="mt-3 d-flex gap-2"><button class="btn btn-primary"><i class="bi bi-save"></i> @L["Save"]</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">@L["Cancel"]</a></div>
+    </div>
+</form>
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/map-common.js" asp-append-version="true"></script>
+    <script src="~/js/location-picker.js" asp-append-version="true"></script>
+}

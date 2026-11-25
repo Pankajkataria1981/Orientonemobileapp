@@ -1,0 +1,35 @@
+@model Orient.Admin.Controllers.BroadcastIndexViewModel
+@{ ViewData["Title"] = L["Broadcasts"]; }
+<div class="page-header">
+    <div><h1><i class="bi bi-megaphone me-2 text-teal"></i>@L["Broadcasts"]</h1>
+        <div class="subtitle">@L["Delivered = fetched by the app. Acceptance by the push provider is shown separately and is neither delivery nor read."] @(Model.IsAdmin ? L["You see all broadcasts (broadcast.admin)."] : L["You see your own broadcasts."])</div></div>
+    <div class="d-flex gap-2">
+        @if (Model.CanCreate)
+        {
+            <a asp-action="Groups" class="btn btn-sm btn-outline-primary"><i class="bi bi-people-fill"></i> @L["Recipient groups"]</a>
+            <a asp-action="Create" class="btn btn-sm btn-teal"><i class="bi bi-send"></i> @L["New broadcast"]</a>
+        }
+    </div>
+</div>
+@if (!Model.CanReport)
+{
+    <div class="alert alert-info">@L["Delivery reports need the permission broadcast.reports."]</div>
+}
+else
+{
+    <div class="card"><div class="table-responsive"><table class="table table-sm table-hover table-orient">
+        <thead><tr><th>@L["Title"]</th><th>@L["Category"]</th><th>@L["Priority"]</th><th>@L["Status"]</th><th>@L["Sender"]</th><th>@L["Sent / scheduled"]</th>
+            <th class="text-end">@L["Recipients"]</th><th class="text-end">@L["Delivered"]</th><th class="text-end">@L["Read"]</th><th class="text-end">@L["Acknowledged"]</th><th class="text-end">@L["Failed"]</th><th class="text-end">@L["Pending"]</th><th></th></tr></thead>
+        <tbody>
+        @if (Model.Items.Count == 0) { <tr><td colspan="13" class="text-center text-body-secondary py-4">@L["No broadcasts yet."]</td></tr> }
+        @foreach (var b in Model.Items)
+        {
+            <tr><td>@b.Title @if (b.RequireAck) { <span class="badge text-bg-light border">@L["ack"]</span> }</td><td class="small">@b.CategoryName</td>
+                <td>@HtmlHelpers.Badge(L[Labels.Priority(b.Priority)], Labels.PriorityCss(b.Priority))</td><td>@HtmlHelpers.Badge(L[Labels.BroadcastStatus(b.Status)], Labels.BroadcastStatusCss(b.Status))</td>
+                <td class="small">@b.SenderName</td><td class="small text-nowrap">@Time.Format(b.SentUtc ?? b.ScheduledUtc)</td>
+                <td class="text-end">@b.Counts.Recipients</td><td class="text-end">@b.Counts.Delivered</td><td class="text-end">@b.Counts.Read</td><td class="text-end">@b.Counts.Acknowledged</td>
+                <td class="text-end @(b.Counts.Failed > 0 ? "text-danger" : "")">@b.Counts.Failed</td><td class="text-end">@b.Counts.Pending</td>
+                <td><a asp-action="Report" asp-route-id="@b.BroadcastId" class="btn btn-sm btn-outline-primary">@L["Report"]</a></td></tr>
+        }
+        </tbody></table></div></div>
+}

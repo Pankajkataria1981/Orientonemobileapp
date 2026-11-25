@@ -1,0 +1,738 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App_Name" xml:space="preserve"><value>OrientOne</value></data>
+  <data name="App_Tagline" xml:space="preserve"><value>One App. Every Workday.</value></data>
+  <data name="Common_OK" xml:space="preserve"><value>OK</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common_Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Common_No" xml:space="preserve"><value>No</value></data>
+  <data name="Common_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Common_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Common_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Common_Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Common_Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Common_Loading" xml:space="preserve"><value>Please wait…</value></data>
+  <data name="Common_Optional" xml:space="preserve"><value>(optional)</value></data>
+  <data name="Common_Required" xml:space="preserve"><value>This field is required.</value></data>
+  <data name="Common_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Common_None" xml:space="preserve"><value>None</value></data>
+  <data name="Common_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Common_LanguageToggle" xml:space="preserve"><value>हिंदी</value></data>
+  <data name="Common_Never" xml:space="preserve"><value>Never</value></data>
+  <data name="Common_Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Common_Skip" xml:space="preserve"><value>Skip</value></data>
+  <data name="Common_Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Splash_Starting" xml:space="preserve"><value>Starting securely…</value></data>
+  <data name="Setup_Title" xml:space="preserve"><value>Server setup</value></data>
+  <data name="Setup_Intro" xml:space="preserve"><value>For the IT administrator: enter the company server address. This screen is available only before the first login and is protected by the setup PIN.</value></data>
+  <data name="Setup_ServerUrl" xml:space="preserve"><value>Server address (HTTPS)</value></data>
+  <data name="Setup_CertPin" xml:space="preserve"><value>Certificate SHA-256 pin (optional, for an in-house certificate)</value></data>
+  <data name="Setup_CurrentPin" xml:space="preserve"><value>Current setup PIN</value></data>
+  <data name="Setup_NewPin" xml:space="preserve"><value>New setup PIN (6–12 digits)</value></data>
+  <data name="Setup_ConfirmPin" xml:space="preserve"><value>Confirm setup PIN</value></data>
+  <data name="Setup_KeepPin" xml:space="preserve"><value>Leave empty to keep the current setup PIN.</value></data>
+  <data name="Setup_Test" xml:space="preserve"><value>Test connection</value></data>
+  <data name="Setup_TestOk" xml:space="preserve"><value>Server reachable: {0}</value></data>
+  <data name="Setup_Saved" xml:space="preserve"><value>Server settings saved.</value></data>
+  <data name="Setup_InvalidUrl" xml:space="preserve"><value>Enter a valid HTTPS address.</value></data>
+  <data name="Setup_PinInvalid" xml:space="preserve"><value>Setup PIN must be 6–12 digits and both entries must match.</value></data>
+  <data name="Setup_PinWrong" xml:space="preserve"><value>Incorrect setup PIN.</value></data>
+  <data name="Setup_EnterPin" xml:space="preserve"><value>Enter the setup PIN to change server settings.</value></data>
+  <data name="Login_Title" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Login_EmployeeCode" xml:space="preserve"><value>Employee code</value></data>
+  <data name="Login_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Login_Button" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Login_ShowPassword" xml:space="preserve"><value>Show password</value></data>
+  <data name="Login_Forgot" xml:space="preserve"><value>Forgot password?</value></data>
+  <data name="Login_ForgotPrompt" xml:space="preserve"><value>Enter your registered mobile number (optional). Your administrator will reset your password.</value></data>
+  <data name="Login_ForgotSent" xml:space="preserve"><value>Request sent to your administrator.</value></data>
+  <data name="Login_ServerSettings" xml:space="preserve"><value>Server settings</value></data>
+  <data name="Login_DevicePending" xml:space="preserve"><value>This phone is waiting for administrator approval. You can continue; data will upload after approval.</value></data>
+  <data name="Login_OtherUserPending" xml:space="preserve"><value>Employee {0} still has data waiting to upload on this phone. That employee must sign in and sync first.</value></data>
+  <data name="Login_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Unlock_Title" xml:space="preserve"><value>Welcome back</value></data>
+  <data name="Unlock_Subtitle" xml:space="preserve"><value>Unlock to continue</value></data>
+  <data name="Unlock_UseBiometric" xml:space="preserve"><value>Use fingerprint / face</value></data>
+  <data name="Unlock_Pin" xml:space="preserve"><value>PIN</value></data>
+  <data name="Unlock_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Unlock_Button" xml:space="preserve"><value>Unlock</value></data>
+  <data name="Unlock_UsePassword" xml:space="preserve"><value>Use password instead</value></data>
+  <data name="Unlock_UsePin" xml:space="preserve"><value>Use PIN instead</value></data>
+  <data name="Unlock_OtherUser" xml:space="preserve"><value>Sign in as a different employee</value></data>
+  <data name="Unlock_ClockChanged" xml:space="preserve"><value>The phone's date or time was changed. Connect to the internet and sign in online.</value></data>
+  <data name="Unlock_WindowExpired" xml:space="preserve"><value>Offline sign-in has expired. Connect to the internet and sign in.</value></data>
+  <data name="Unlock_TooManyAttempts" xml:space="preserve"><value>Too many wrong attempts. Connect to the internet and sign in with your password.</value></data>
+  <data name="Unlock_WrongPin" xml:space="preserve"><value>Incorrect PIN.</value></data>
+  <data name="Unlock_BiometricTitle" xml:space="preserve"><value>Unlock OrientOne</value></data>
+  <data name="Unlock_BiometricFailed" xml:space="preserve"><value>Biometric unlock failed. Use your PIN or password.</value></data>
+  <data name="Unlock_OfflineUntil" xml:space="preserve"><value>Offline access valid until {0}</value></data>
+  <data name="ChangePwd_Title" xml:space="preserve"><value>Change password</value></data>
+  <data name="ChangePwd_Intro" xml:space="preserve"><value>For security you must set a new password before continuing.</value></data>
+  <data name="ChangePwd_Current" xml:space="preserve"><value>Current password</value></data>
+  <data name="ChangePwd_New" xml:space="preserve"><value>New password</value></data>
+  <data name="ChangePwd_Confirm" xml:space="preserve"><value>Confirm new password</value></data>
+  <data name="ChangePwd_Button" xml:space="preserve"><value>Change password</value></data>
+  <data name="ChangePwd_Mismatch" xml:space="preserve"><value>The new passwords do not match.</value></data>
+  <data name="ChangePwd_TooShort" xml:space="preserve"><value>Password must have at least {0} characters.</value></data>
+  <data name="ChangePwd_Done" xml:space="preserve"><value>Password changed.</value></data>
+  <data name="Disclosure_Title" xml:space="preserve"><value>How this app uses your location</value></data>
+  <data name="Disclosure_Body1" xml:space="preserve"><value>OrientOne collects your location to record attendance, visits and fuel entries, and to record your route ONLY while you are on duty.</value></data>
+  <data name="Disclosure_Body2" xml:space="preserve"><value>For your safety, the app records your location in the background — even when the app is closed or the screen is off — about every 15 minutes through the day, and more often (about every 5 minutes) while you are on duty. A notification is always shown while tracking is active.</value></data>
+  <data name="Disclosure_Body3" xml:space="preserve"><value>Location is sent only to your company's own server, where it is used to keep field staff safe and to verify attendance, visits and fuel entries. Your administrator controls how often it is recorded and can turn it off.</value></data>
+  <data name="Home_LocationOffTitle" xml:space="preserve"><value>Location is turned off</value></data>
+  <data name="Home_LocationOffBody" xml:space="preserve"><value>Turn on your phone's location (GPS) so the app can keep you safe and record attendance, visits and fuel.</value></data>
+  <data name="Location_RequiredToContinue" xml:space="preserve"><value>Please turn on your phone's location (GPS) to continue — this action needs your location.</value></data>
+  <data name="Disclosure_Body4" xml:space="preserve"><value>The camera is used only for photos taken inside the app. Notifications show the tracking status.</value></data>
+  <data name="Disclosure_BackgroundHint" xml:space="preserve"><value>On the next screen choose "Allow all the time" so that duty tracking continues with the screen off.</value></data>
+  <data name="Disclosure_Accept" xml:space="preserve"><value>I understand, continue</value></data>
+  <data name="Disclosure_Decline" xml:space="preserve"><value>Not now</value></data>
+  <data name="Disclosure_Battery" xml:space="preserve"><value>Allow unrestricted battery use</value></data>
+  <data name="Disclosure_BatteryHint" xml:space="preserve"><value>Some phones stop background apps to save battery. Allowing unrestricted battery use makes duty tracking more reliable.</value></data>
+  <data name="Disclosure_Status" xml:space="preserve"><value>Permission status</value></data>
+  <data name="Disclosure_DeclinedNote" xml:space="preserve"><value>Without location permission you cannot mark attendance or start duty.</value></data>
+  <data name="Perm_Location" xml:space="preserve"><value>Location (while using)</value></data>
+  <data name="Perm_Background" xml:space="preserve"><value>Location (all the time)</value></data>
+  <data name="Perm_Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Perm_Camera" xml:space="preserve"><value>Camera</value></data>
+  <data name="Perm_Battery" xml:space="preserve"><value>Battery unrestricted</value></data>
+  <data name="Perm_LocationServices" xml:space="preserve"><value>Location services</value></data>
+  <data name="Perm_Granted" xml:space="preserve"><value>Allowed</value></data>
+  <data name="Perm_Denied" xml:space="preserve"><value>Not allowed</value></data>
+  <data name="Perm_OpenSettings" xml:space="preserve"><value>Open app settings</value></data>
+  <data name="Perm_LocationDenied" xml:space="preserve"><value>Location permission is required.</value></data>
+  <data name="Perm_CameraDenied" xml:space="preserve"><value>Camera permission is required to take photos in the app.</value></data>
+  <data name="Perm_LocationOff" xml:space="preserve"><value>Location services are off. Turn on location.</value></data>
+  <data name="UnlockSetup_Title" xml:space="preserve"><value>Quick unlock</value></data>
+  <data name="UnlockSetup_Intro" xml:space="preserve"><value>Set a PIN and/or use your phone's fingerprint or face to open the app, also when there is no internet. Your password is never stored on the phone.</value></data>
+  <data name="UnlockSetup_EnableBiometric" xml:space="preserve"><value>Use fingerprint / face unlock</value></data>
+  <data name="UnlockSetup_BiometricUnavailable" xml:space="preserve"><value>Fingerprint/face unlock is not set up on this phone.</value></data>
+  <data name="UnlockSetup_Pin" xml:space="preserve"><value>PIN (4–8 digits)</value></data>
+  <data name="UnlockSetup_PinConfirm" xml:space="preserve"><value>Confirm PIN</value></data>
+  <data name="UnlockSetup_PinInvalid" xml:space="preserve"><value>PIN must be 4–8 digits and both entries must match.</value></data>
+  <data name="UnlockSetup_Save" xml:space="preserve"><value>Save and continue</value></data>
+  <data name="Home_Welcome" xml:space="preserve"><value>Welcome, {0}</value></data>
+  <data name="Home_GreetMorning" xml:space="preserve"><value>Good morning, {0}</value></data>
+  <data name="Home_GreetAfternoon" xml:space="preserve"><value>Good afternoon, {0}</value></data>
+  <data name="Home_GreetEvening" xml:space="preserve"><value>Good evening, {0}</value></data>
+  <data name="Home_TipsTitle" xml:space="preserve"><value>Getting started</value></data>
+  <data name="Home_Tip1" xml:space="preserve"><value>•  Tap a tile below to begin — for example, Fuel Entry.</value></data>
+  <data name="Home_Tip2" xml:space="preserve"><value>•  Take clear photos. The app reads the numbers — just check them.</value></data>
+  <data name="Home_Tip3" xml:space="preserve"><value>•  Your location is recorded only while you are on Duty.</value></data>
+  <data name="Home_Tip4" xml:space="preserve"><value>•  No internet? Keep working — it syncs when you're back online.</value></data>
+  <data name="Home_TipsGotIt" xml:space="preserve"><value>Got it</value></data>
+  <data name="Home_EmployeeCode" xml:space="preserve"><value>Employee code: {0}</value></data>
+  <data name="Home_DutyStatus" xml:space="preserve"><value>Duty</value></data>
+  <data name="Home_TrackingStatus" xml:space="preserve"><value>Tracking</value></data>
+  <data name="Home_GpsStatus" xml:space="preserve"><value>GPS</value></data>
+  <data name="Home_InternetStatus" xml:space="preserve"><value>Internet</value></data>
+  <data name="Home_LastSync" xml:space="preserve"><value>Last sync</value></data>
+  <data name="Home_PendingUploads" xml:space="preserve"><value>Pending uploads</value></data>
+  <data name="Home_OnDuty" xml:space="preserve"><value>On duty since {0}</value></data>
+  <data name="Home_OffDuty" xml:space="preserve"><value>Off duty</value></data>
+  <data name="Home_TrackingActive" xml:space="preserve"><value>Active — last fix {0}</value></data>
+  <data name="Home_TrackingWaiting" xml:space="preserve"><value>Active — waiting for GPS</value></data>
+  <data name="Home_TrackingStopped" xml:space="preserve"><value>Not running</value></data>
+  <data name="Home_GpsOn" xml:space="preserve"><value>On</value></data>
+  <data name="Home_GpsOff" xml:space="preserve"><value>Off</value></data>
+  <data name="Home_Online" xml:space="preserve"><value>Online</value></data>
+  <data name="Home_Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="Home_MarkAttendance" xml:space="preserve"><value>Mark Attendance</value></data>
+  <data name="Home_StartDuty" xml:space="preserve"><value>Start Duty</value></data>
+  <data name="Home_EndDuty" xml:space="preserve"><value>End Duty</value></data>
+  <data name="Home_NewVisit" xml:space="preserve"><value>New Visit</value></data>
+  <data name="Home_MyVisits" xml:space="preserve"><value>My Visits</value></data>
+  <data name="Home_NewFuel" xml:space="preserve"><value>New Fuel Entry</value></data>
+  <data name="Home_FuelHistory" xml:space="preserve"><value>Fuel History</value></data>
+  <data name="Home_MyAttendance" xml:space="preserve"><value>My Attendance</value></data>
+  <data name="Home_MyRoute" xml:space="preserve"><value>My Route</value></data>
+  <data name="Home_Pending" xml:space="preserve"><value>Pending Uploads</value></data>
+  <data name="Home_Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Home_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Home_SyncNow" xml:space="preserve"><value>Sync now</value></data>
+  <data name="Home_Syncing" xml:space="preserve"><value>Synchronising…</value></data>
+  <data name="Home_StorageWarning" xml:space="preserve"><value>Phone storage for pending data is almost full. Connect to the internet to upload. Nothing will be deleted.</value></data>
+  <data name="Home_UpdateRequired" xml:space="preserve"><value>A required app update is available. Until you update, only Pending Uploads can be used.</value></data>
+  <data name="Home_UpdateNow" xml:space="preserve"><value>Update now</value></data>
+  <data name="Home_SessionExpired" xml:space="preserve"><value>Your online session has expired. Sign in again so that data can upload.</value></data>
+  <data name="Home_SignInAgain" xml:space="preserve"><value>Sign in again</value></data>
+  <data name="Att_Title" xml:space="preserve"><value>Mark Attendance</value></data>
+  <data name="Att_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Att_TypeIn" xml:space="preserve"><value>Check in</value></data>
+  <data name="Att_TypeOut" xml:space="preserve"><value>Check out</value></data>
+  <data name="Att_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Att_ReportingLocation" xml:space="preserve"><value>Reporting location</value></data>
+  <data name="Att_NearestAuto" xml:space="preserve"><value>Nearest location selected automatically</value></data>
+  <data name="Att_Distance" xml:space="preserve"><value>{0:0} m from {1}</value></data>
+  <data name="Att_InsideGeofence" xml:space="preserve"><value>Inside the allowed area</value></data>
+  <data name="Att_OutsideGeofence" xml:space="preserve"><value>Outside the allowed area — will be flagged for review</value></data>
+  <data name="Att_Selfie" xml:space="preserve"><value>Selfie</value></data>
+  <data name="Att_TakeSelfie" xml:space="preserve"><value>Take selfie</value></data>
+  <data name="Att_Retake" xml:space="preserve"><value>Retake selfie</value></data>
+  <data name="Att_Remarks" xml:space="preserve"><value>Remarks</value></data>
+  <data name="Att_Save" xml:space="preserve"><value>Save attendance</value></data>
+  <data name="Att_Saved" xml:space="preserve"><value>Attendance saved on device — pending office synchronisation.</value></data>
+  <data name="Att_NoCategories" xml:space="preserve"><value>No attendance categories are allowed for you. Contact your administrator.</value></data>
+  <data name="Att_SelfieRequired" xml:space="preserve"><value>A selfie is required.</value></data>
+  <data name="Att_SelfieOk" xml:space="preserve"><value>Selfie captured</value></data>
+  <data name="AttCat_Office" xml:space="preserve"><value>Office</value></data>
+  <data name="AttCat_ReportingPlace" xml:space="preserve"><value>Reporting place</value></data>
+  <data name="AttCat_FieldDuty" xml:space="preserve"><value>Field duty</value></data>
+  <data name="AttCat_WorkFromAnywhere" xml:space="preserve"><value>Work from anywhere</value></data>
+  <data name="AttCat_Site" xml:space="preserve"><value>Site</value></data>
+  <data name="AttType_CheckIn" xml:space="preserve"><value>Check in</value></data>
+  <data name="AttType_CheckOut" xml:space="preserve"><value>Check out</value></data>
+  <data name="Gps_Title" xml:space="preserve"><value>Location</value></data>
+  <data name="Gps_Acquiring" xml:space="preserve"><value>Getting your location…</value></data>
+  <data name="Gps_Accuracy" xml:space="preserve"><value>±{0:0} m</value></data>
+  <data name="Gps_Unavailable" xml:space="preserve"><value>Location not available. The entry will be saved without location and marked "GPS unavailable".</value></data>
+  <data name="Gps_Poor" xml:space="preserve"><value>Low accuracy — if possible move to an open area and refresh.</value></data>
+  <data name="Gps_Mock" xml:space="preserve"><value>Mock location detected — this entry will be flagged.</value></data>
+  <data name="Gps_Refresh" xml:space="preserve"><value>Refresh location</value></data>
+  <data name="Duty_Title" xml:space="preserve"><value>Duty</value></data>
+  <data name="Duty_Start" xml:space="preserve"><value>Start Duty</value></data>
+  <data name="Duty_End" xml:space="preserve"><value>End Duty</value></data>
+  <data name="Duty_ConfirmStart" xml:space="preserve"><value>Start duty now? Your location will be recorded every {0} until you end duty.</value></data>
+  <data name="Duty_ConfirmEnd" xml:space="preserve"><value>End duty now? Location tracking will stop.</value></data>
+  <data name="Duty_Started" xml:space="preserve"><value>Duty started. Saved on device — pending office synchronisation.</value></data>
+  <data name="Duty_Ended" xml:space="preserve"><value>Duty ended. Saved on device — pending office synchronisation.</value></data>
+  <data name="Duty_AlreadyActive" xml:space="preserve"><value>A duty session is already active.</value></data>
+  <data name="Duty_NotActive" xml:space="preserve"><value>No active duty session.</value></data>
+  <data name="Duty_OutsideWindow" xml:space="preserve"><value>Duty can be started only between {0} and {1}.</value></data>
+  <data name="Duty_TrackingDisabled" xml:space="preserve"><value>Tracking is disabled by your administrator.</value></data>
+  <data name="Duty_TrackingStartFailed" xml:space="preserve"><value>Duty saved, but Android did not allow tracking to start. Check permissions.</value></data>
+  <data name="Duty_Window" xml:space="preserve"><value>Duty time {0} – {1}</value></data>
+  <data name="Duty_Interval" xml:space="preserve"><value>Location every {0}</value></data>
+  <data name="Duty_Since" xml:space="preserve"><value>Started at {0}</value></data>
+  <data name="Duty_TrackingIndicator" xml:space="preserve"><value>Tracking active</value></data>
+  <data name="Duty_TrackingNotRunning" xml:space="preserve"><value>Tracking service is not running</value></data>
+  <data name="Duty_BackgroundMissing" xml:space="preserve"><value>"Allow all the time" location is not granted. Tracking may stop when the screen is off.</value></data>
+  <data name="Duty_Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Duty_Seconds" xml:space="preserve"><value>{0} sec</value></data>
+  <data name="Duty_LastFix" xml:space="preserve"><value>Last location: {0}</value></data>
+  <data name="Duty_Limitations" xml:space="preserve"><value>Android may pause tracking in power-saving modes. Keep the phone charged and do not force-stop the app.</value></data>
+  <data name="Visit_Title" xml:space="preserve"><value>Visits</value></data>
+  <data name="Visit_TabMine" xml:space="preserve"><value>My visits</value></data>
+  <data name="Visit_TabAssigned" xml:space="preserve"><value>Assigned to me</value></data>
+  <data name="Visit_New" xml:space="preserve"><value>New Visit</value></data>
+  <data name="Visit_Type" xml:space="preserve"><value>Visit type</value></data>
+  <data name="Visit_Purpose" xml:space="preserve"><value>Purpose</value></data>
+  <data name="Visit_PurposeText" xml:space="preserve"><value>Purpose details</value></data>
+  <data name="Visit_Party" xml:space="preserve"><value>Party / customer name</value></data>
+  <data name="Visit_Contact" xml:space="preserve"><value>Contact person</value></data>
+  <data name="Visit_Phone" xml:space="preserve"><value>Contact phone</value></data>
+  <data name="Visit_PlannedLocation" xml:space="preserve"><value>Planned location</value></data>
+  <data name="Visit_Remarks" xml:space="preserve"><value>Remarks</value></data>
+  <data name="Visit_Create" xml:space="preserve"><value>Create visit</value></data>
+  <data name="Visit_Created" xml:space="preserve"><value>Visit saved on device — pending office synchronisation.</value></data>
+  <data name="Visit_NoMasters" xml:space="preserve"><value>Visit types are not downloaded yet. Connect to the internet once.</value></data>
+  <data name="Visit_StartAssigned" xml:space="preserve"><value>Start this visit</value></data>
+  <data name="Visit_Planned" xml:space="preserve"><value>Planned {0}</value></data>
+  <data name="Visit_Priority" xml:space="preserve"><value>Priority: {0}</value></data>
+  <data name="Visit_Instructions" xml:space="preserve"><value>Instructions</value></data>
+  <data name="Visit_CheckIn" xml:space="preserve"><value>Check in</value></data>
+  <data name="Visit_CheckOut" xml:space="preserve"><value>Check out</value></data>
+  <data name="Visit_Activity" xml:space="preserve"><value>Add activity</value></data>
+  <data name="Visit_Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="Visit_WorkDetails" xml:space="preserve"><value>Work details</value></data>
+  <data name="Visit_ContactDetails" xml:space="preserve"><value>Contact details</value></data>
+  <data name="Visit_Checklist" xml:space="preserve"><value>Checklist</value></data>
+  <data name="Visit_ChecklistAdd" xml:space="preserve"><value>Add checklist item</value></data>
+  <data name="Visit_ChecklistPrompt" xml:space="preserve"><value>Checklist item</value></data>
+  <data name="Visit_Photos" xml:space="preserve"><value>Photos</value></data>
+  <data name="Visit_AddPhoto" xml:space="preserve"><value>Add photo</value></data>
+  <data name="Visit_Dictate" xml:space="preserve"><value>Dictate notes</value></data>
+  <data name="Visit_Listening" xml:space="preserve"><value>Listening… tap again to stop</value></data>
+  <data name="Visit_SpeechUnavailable" xml:space="preserve"><value>Speech recognition is not available on this phone.</value></data>
+  <data name="Visit_SaveActivity" xml:space="preserve"><value>Save activity</value></data>
+  <data name="Visit_Outcome" xml:space="preserve"><value>Outcome</value></data>
+  <data name="Visit_WorkCompleted" xml:space="preserve"><value>Work completed</value></data>
+  <data name="Visit_FollowUp" xml:space="preserve"><value>Follow-up required</value></data>
+  <data name="Visit_FollowUpDate" xml:space="preserve"><value>Follow-up date</value></data>
+  <data name="Visit_NextAction" xml:space="preserve"><value>Next action</value></data>
+  <data name="Visit_CheckOutPhoto" xml:space="preserve"><value>Photo (optional)</value></data>
+  <data name="Visit_CheckedIn" xml:space="preserve"><value>Checked in. Saved on device — pending office synchronisation.</value></data>
+  <data name="Visit_CheckedOut" xml:space="preserve"><value>Checked out. Saved on device — pending office synchronisation.</value></data>
+  <data name="Visit_ActivitySaved" xml:space="preserve"><value>Activity saved on device — pending office synchronisation.</value></data>
+  <data name="Visit_Empty" xml:space="preserve"><value>No visits yet.</value></data>
+  <data name="Visit_AssignedEmpty" xml:space="preserve"><value>No assigned visits.</value></data>
+  <data name="Visit_ActivityCount" xml:space="preserve"><value>{0} activities</value></data>
+  <data name="Visit_Detail" xml:space="preserve"><value>Visit details</value></data>
+  <data name="Visit_NotEditable" xml:space="preserve"><value>This visit was recorded elsewhere or is already completed.</value></data>
+  <data name="Visit_SelfieRequired" xml:space="preserve"><value>A check-in selfie is required.</value></data>
+  <data name="Visit_CheckInAt" xml:space="preserve"><value>Checked in at {0}</value></data>
+  <data name="Visit_CheckOutAt" xml:space="preserve"><value>Checked out at {0}</value></data>
+  <data name="Visit_SelectType" xml:space="preserve"><value>Select a visit type.</value></data>
+  <data name="Visit_EnterParty" xml:space="preserve"><value>Enter the party / customer name.</value></data>
+  <data name="Visit_UseCurrentLocation" xml:space="preserve"><value>Use my current location as planned location</value></data>
+  <data name="VisitStatus_Pending" xml:space="preserve"><value>Not started</value></data>
+  <data name="VisitStatus_InProgress" xml:space="preserve"><value>In progress</value></data>
+  <data name="VisitStatus_Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="VisitStatus_Rescheduled" xml:space="preserve"><value>Rescheduled</value></data>
+  <data name="VisitStatus_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="VisitStatus_Missed" xml:space="preserve"><value>Missed</value></data>
+  <data name="Outcome_Successful" xml:space="preserve"><value>Successful</value></data>
+  <data name="Outcome_PartiallyCompleted" xml:space="preserve"><value>Partially completed</value></data>
+  <data name="Outcome_NotCompleted" xml:space="preserve"><value>Not completed</value></data>
+  <data name="Outcome_PartyNotAvailable" xml:space="preserve"><value>Party not available</value></data>
+  <data name="Outcome_Rescheduled" xml:space="preserve"><value>Rescheduled</value></data>
+  <data name="Outcome_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Priority_Low" xml:space="preserve"><value>Low</value></data>
+  <data name="Priority_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Priority_High" xml:space="preserve"><value>High</value></data>
+  <data name="Priority_Urgent" xml:space="preserve"><value>Urgent</value></data>
+  <data name="Fuel_Title" xml:space="preserve"><value>New Fuel Entry</value></data>
+  <data name="Fuel_Step" xml:space="preserve"><value>Step {0} of 6</value></data>
+  <data name="Fuel_Step1" xml:space="preserve"><value>Vehicle number plate</value></data>
+  <data name="Fuel_Step2" xml:space="preserve"><value>Odometer</value></data>
+  <data name="Fuel_Step3" xml:space="preserve"><value>Fuel type and pump display</value></data>
+  <data name="Fuel_Step4" xml:space="preserve"><value>Receipt</value></data>
+  <data name="Fuel_Step5" xml:space="preserve"><value>Selfie</value></data>
+  <data name="Fuel_Step6" xml:space="preserve"><value>Confirm</value></data>
+  <data name="Fuel_CapturePlate" xml:space="preserve"><value>Photograph number plate</value></data>
+  <data name="Fuel_CaptureOdometer" xml:space="preserve"><value>Photograph odometer</value></data>
+  <data name="Fuel_CapturePump" xml:space="preserve"><value>Photograph pump display</value></data>
+  <data name="Fuel_CaptureReceipt" xml:space="preserve"><value>Photograph receipt</value></data>
+  <data name="Fuel_Recapture" xml:space="preserve"><value>Take photo again</value></data>
+  <data name="Fuel_VehicleNumber" xml:space="preserve"><value>Vehicle number</value></data>
+  <data name="Fuel_VehicleKnown" xml:space="preserve"><value>Vehicle found: {0}</value></data>
+  <data name="Fuel_VehicleUnknown" xml:space="preserve"><value>This vehicle is not in your assigned list. It will be flagged for review.</value></data>
+  <data name="Fuel_PlateInvalid" xml:space="preserve"><value>Number plate format looks wrong (e.g. MH12AB1234).</value></data>
+  <data name="Fuel_OdometerKm" xml:space="preserve"><value>Odometer reading (km)</value></data>
+  <data name="Fuel_LastOdometer" xml:space="preserve"><value>Last recorded: {0} km</value></data>
+  <data name="Fuel_OdometerRollback" xml:space="preserve"><value>Reading is LOWER than the last recorded odometer ({0} km). Please check.</value></data>
+  <data name="Fuel_OdometerJump" xml:space="preserve"><value>{0} km since the last entry — unusually high. Please check.</value></data>
+  <data name="Fuel_FuelType" xml:space="preserve"><value>Fuel type</value></data>
+  <data name="Fuel_Rate" xml:space="preserve"><value>Rate (₹ per unit)</value></data>
+  <data name="Fuel_Quantity" xml:space="preserve"><value>Quantity (litre / kg)</value></data>
+  <data name="Fuel_Amount" xml:space="preserve"><value>Amount (₹)</value></data>
+  <data name="Fuel_Consistent" xml:space="preserve"><value>Rate × quantity matches the amount.</value></data>
+  <data name="Fuel_Inconsistent" xml:space="preserve"><value>Rate × quantity differs from the amount by ₹{0}. Please check.</value></data>
+  <data name="Fuel_BillNumber" xml:space="preserve"><value>Bill number</value></data>
+  <data name="Fuel_BillDate" xml:space="preserve"><value>Bill date</value></data>
+  <data name="Fuel_Station" xml:space="preserve"><value>Fuel station</value></data>
+  <data name="Fuel_DeferReceipt" xml:space="preserve"><value>Receipt not available now (upload within {0} hours)</value></data>
+  <data name="Fuel_SelfieAuto" xml:space="preserve"><value>Look at the camera. The photo is taken automatically.</value></data>
+  <data name="Fuel_TakeSelfie" xml:space="preserve"><value>Open camera for selfie</value></data>
+  <data name="Fuel_Summary" xml:space="preserve"><value>Summary</value></data>
+  <data name="Fuel_Submit" xml:space="preserve"><value>Submit fuel entry</value></data>
+  <data name="Fuel_Saved" xml:space="preserve"><value>Fuel entry saved on device — pending office synchronisation.</value></data>
+  <data name="Fuel_OcrRead" xml:space="preserve"><value>Read from photo: "{0}"</value></data>
+  <data name="Fuel_OcrNothing" xml:space="preserve"><value>Could not read the value. Please type it.</value></data>
+  <data name="Fuel_OcrLowConfidence" xml:space="preserve"><value>Please double-check this reading against the photo.</value></data>
+  <data name="Fuel_ConsistencyConfirm" xml:space="preserve"><value>Rate × quantity = ₹{0}, but the amount entered is ₹{1}. Please re-check the pump reading. Save anyway?</value></data>
+  <data name="Fuel_ReceiptHandwrittenLabel" xml:space="preserve"><value>Hand-written receipt</value></data>
+  <data name="Fuel_ReceiptHandwrittenHint" xml:space="preserve"><value>Hand-written receipt — please type the bill number and amount. The photo is kept as proof.</value></data>
+  <data name="Fuel_OcrUnavailable" xml:space="preserve"><value>Automatic reading is not available on this phone. Please type the value; the office will verify it from the photo.</value></data>
+  <data name="Fuel_CorrectionReason" xml:space="preserve"><value>Reason for changing the value read from the photo</value></data>
+  <data name="Fuel_ReasonRequired" xml:space="preserve"><value>Please give a reason for each corrected value.</value></data>
+  <data name="Fuel_PhotoRequired" xml:space="preserve"><value>Please take the photo first.</value></data>
+  <data name="Fuel_ValueRequired" xml:space="preserve"><value>Please enter the value.</value></data>
+  <data name="Fuel_Reading" xml:space="preserve"><value>Reading photo…</value></data>
+  <data name="Fuel_History" xml:space="preserve"><value>Fuel History</value></data>
+  <data name="Fuel_Empty" xml:space="preserve"><value>No fuel entries yet.</value></data>
+  <data name="Fuel_ReceiptPending" xml:space="preserve"><value>Receipt pending</value></data>
+  <data name="Fuel_CancelConfirm" xml:space="preserve"><value>Discard this fuel entry?</value></data>
+  <data name="Fuel_SelfieManualNote" xml:space="preserve"><value>Selfie taken manually after automatic capture failed.</value></data>
+  <data name="Fuel_SelfieDone" xml:space="preserve"><value>Selfie captured</value></data>
+  <data name="Fuel_Corrected" xml:space="preserve"><value>corrected</value></data>
+  <data name="FuelType_Petrol" xml:space="preserve"><value>Petrol</value></data>
+  <data name="FuelType_Diesel" xml:space="preserve"><value>Diesel</value></data>
+  <data name="FuelType_CNG" xml:space="preserve"><value>CNG</value></data>
+  <data name="Camera_Capture" xml:space="preserve"><value>Capture</value></data>
+  <data name="Camera_Retake" xml:space="preserve"><value>Retake</value></data>
+  <data name="Camera_Use" xml:space="preserve"><value>Use photo</value></data>
+  <data name="Camera_Checking" xml:space="preserve"><value>Checking photo…</value></data>
+  <data name="Camera_Blurry" xml:space="preserve"><value>Photo is blurry. Hold the phone steady and retake.</value></data>
+  <data name="Camera_TooDark" xml:space="preserve"><value>Photo is too dark. Find more light and retake.</value></data>
+  <data name="Camera_TooBright" xml:space="preserve"><value>Photo is over-exposed. Avoid direct light and retake.</value></data>
+  <data name="Camera_NoFace" xml:space="preserve"><value>No face detected. Face the camera and retake.</value></data>
+  <data name="Camera_MultipleFaces" xml:space="preserve"><value>More than one face detected. Only you should be in the selfie.</value></data>
+  <data name="Camera_LivenessPrompt" xml:space="preserve"><value>Now turn your head slightly or bring the phone closer.</value></data>
+  <data name="Camera_LivenessFailed" xml:space="preserve"><value>Movement not detected. Please try again.</value></data>
+  <data name="Camera_LivenessTurn" xml:space="preserve"><value>Slowly turn your head to one side</value></data>
+  <data name="Camera_LivenessBlink" xml:space="preserve"><value>Please blink your eyes</value></data>
+  <data name="Camera_LivenessAny" xml:space="preserve"><value>Blink, or slowly turn your head</value></data>
+  <data name="Camera_HoldStill" xml:space="preserve"><value>Hold still… {0:0.0} s</value></data>
+  <data name="Camera_LookAtCamera" xml:space="preserve"><value>Look at the camera</value></data>
+  <data name="Camera_ManualFallback" xml:space="preserve"><value>Automatic capture did not work. Tap Capture (this will be recorded).</value></data>
+  <data name="Camera_Unavailable" xml:space="preserve"><value>Camera not available.</value></data>
+  <data name="Camera_Error" xml:space="preserve"><value>Camera error: {0}</value></data>
+  <data name="Hist_Attendance" xml:space="preserve"><value>My Attendance</value></data>
+  <data name="Hist_AttendanceEmpty" xml:space="preserve"><value>No attendance records yet.</value></data>
+  <data name="Hist_Route" xml:space="preserve"><value>My Route</value></data>
+  <data name="Hist_RouteEmpty" xml:space="preserve"><value>No locations recorded on this day.</value></data>
+  <data name="Hist_RouteNote" xml:space="preserve"><value>Points recorded on this phone. Gaps mean no GPS fix was available — no points are invented.</value></data>
+  <data name="Hist_Points" xml:space="preserve"><value>{0} points • {1:0.0} km (GPS estimate)</value></data>
+  <data name="Hist_PrevDay" xml:space="preserve"><value>Previous day</value></data>
+  <data name="Hist_NextDay" xml:space="preserve"><value>Next day</value></data>
+  <data name="Hist_Uploaded" xml:space="preserve"><value>Uploaded</value></data>
+  <data name="Hist_NotUploaded" xml:space="preserve"><value>Not uploaded yet</value></data>
+  <data name="Track_Location" xml:space="preserve"><value>Location</value></data>
+  <data name="Track_GpsUnavailable" xml:space="preserve"><value>GPS unavailable</value></data>
+  <data name="Track_PermissionDenied" xml:space="preserve"><value>Permission denied</value></data>
+  <data name="Track_ServiceStarted" xml:space="preserve"><value>Tracking started</value></data>
+  <data name="Track_ServiceStopped" xml:space="preserve"><value>Tracking stopped</value></data>
+  <data name="Track_MockLocationDetected" xml:space="preserve"><value>Mock location detected</value></data>
+  <data name="Track_LocationServicesOff" xml:space="preserve"><value>Location turned off</value></data>
+  <data name="Track_LowBattery" xml:space="preserve"><value>Low battery</value></data>
+  <data name="Pending_Title" xml:space="preserve"><value>Pending Uploads</value></data>
+  <data name="Pending_SyncNow" xml:space="preserve"><value>Sync now</value></data>
+  <data name="Pending_RetryNow" xml:space="preserve"><value>Retry now</value></data>
+  <data name="Pending_Empty" xml:space="preserve"><value>Everything is uploaded.</value></data>
+  <data name="Pending_Gps" xml:space="preserve"><value>GPS points waiting: {0}</value></data>
+  <data name="Pending_Evidence" xml:space="preserve"><value>Photos waiting: {0}</value></data>
+  <data name="Pending_Attempts" xml:space="preserve"><value>Attempts: {0}</value></data>
+  <data name="Pending_NextAttempt" xml:space="preserve"><value>Next automatic try: {0}</value></data>
+  <data name="Pending_LastError" xml:space="preserve"><value>Last error: {0}</value></data>
+  <data name="Pending_Created" xml:space="preserve"><value>Saved {0}</value></data>
+  <data name="Pending_ShowAll" xml:space="preserve"><value>Show uploaded items too</value></data>
+  <data name="Pending_OfflineNote" xml:space="preserve"><value>No internet. Data is safe on this phone and will upload automatically.</value></data>
+  <data name="Pending_SyncDone" xml:space="preserve"><value>Sync finished.</value></data>
+  <data name="Pending_SyncFailed" xml:space="preserve"><value>Sync failed: {0}</value></data>
+  <data name="Pending_SyncSkipped" xml:space="preserve"><value>Sync not possible now ({0}).</value></data>
+  <data name="Pending_NeedsAction" xml:space="preserve"><value>Needs attention — the server did not accept this entry.</value></data>
+  <data name="Pending_Remarks" xml:space="preserve"><value>Reviewer: {0}</value></data>
+  <data name="Status_SavedOnDevice" xml:space="preserve"><value>Saved on device</value></data>
+  <data name="Status_PendingUpload" xml:space="preserve"><value>Pending upload</value></data>
+  <data name="Status_Uploading" xml:space="preserve"><value>Uploading…</value></data>
+  <data name="Status_ReceivedByServer" xml:space="preserve"><value>Received by server</value></data>
+  <data name="Status_UnderVerification" xml:space="preserve"><value>Under verification</value></data>
+  <data name="Status_Verified" xml:space="preserve"><value>Verified</value></data>
+  <data name="Status_Flagged" xml:space="preserve"><value>Flagged for review</value></data>
+  <data name="Status_Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="Status_UploadError" xml:space="preserve"><value>Upload error — will retry</value></data>
+  <data name="Risk_None" xml:space="preserve"><value>No risk</value></data>
+  <data name="Risk_Low" xml:space="preserve"><value>Low risk</value></data>
+  <data name="Risk_Medium" xml:space="preserve"><value>Medium risk</value></data>
+  <data name="Risk_High" xml:space="preserve"><value>High risk</value></data>
+  <data name="Risk_RequiresManualReview" xml:space="preserve"><value>Manual review</value></data>
+  <data name="Notif_Title" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Notif_Empty" xml:space="preserve"><value>No notifications.</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Settings &amp; About</value></data>
+  <data name="Settings_Company" xml:space="preserve"><value>Company</value></data>
+  <data name="Settings_AppVersion" xml:space="preserve"><value>App version</value></data>
+  <data name="Settings_DeviceId" xml:space="preserve"><value>Device ID</value></data>
+  <data name="Settings_Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Settings_CheckUpdate" xml:space="preserve"><value>Check for update</value></data>
+  <data name="Settings_UpToDate" xml:space="preserve"><value>You have the latest version.</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings_Voice" xml:space="preserve"><value>Voice guidance</value></data>
+  <data name="Settings_QuickUnlock" xml:space="preserve"><value>Quick unlock (PIN / biometric)</value></data>
+  <data name="Settings_Permissions" xml:space="preserve"><value>Permissions</value></data>
+  <data name="Settings_Logout" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Settings_LogoutConfirm" xml:space="preserve"><value>Sign out? Data waiting to upload stays on the phone and uploads after the next sign-in.</value></data>
+  <data name="Settings_LogoutOnDuty" xml:space="preserve"><value>You are on duty. Signing out will end duty. Continue?</value></data>
+  <data name="Settings_SettingsVersion" xml:space="preserve"><value>Settings version</value></data>
+  <data name="Settings_Support" xml:space="preserve"><value>Support</value></data>
+  <data name="Settings_OfflineUntil" xml:space="preserve"><value>Offline access until</value></data>
+  <data name="Settings_Employee" xml:space="preserve"><value>Employee</value></data>
+  <data name="Update_Title" xml:space="preserve"><value>App update</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>Version {0} is available.</value></data>
+  <data name="Update_Mandatory" xml:space="preserve"><value>This update is required.</value></data>
+  <data name="Update_Download" xml:space="preserve"><value>Download and install</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Later</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Downloading… {0:P0}</value></data>
+  <data name="Update_SignerMismatch" xml:space="preserve"><value>The downloaded update is not signed by Orient Fashions and was deleted. Contact your administrator.</value></data>
+  <data name="Update_HashMismatch" xml:space="preserve"><value>The downloaded file failed the integrity check and was deleted.</value></data>
+  <data name="Update_AllowInstall" xml:space="preserve"><value>Allow this app to install updates, then tap Update again.</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>Update failed: {0}</value></data>
+  <data name="Tracking_NotificationTitle" xml:space="preserve"><value>OrientOne — duty tracking active</value></data>
+  <data name="Tracking_NotificationLastFix" xml:space="preserve"><value>Last location at {0}</value></data>
+  <data name="Tracking_NotificationWaiting" xml:space="preserve"><value>Waiting for GPS…</value></data>
+  <data name="Tracking_ChannelName" xml:space="preserve"><value>Duty tracking</value></data>
+  <data name="Tracking_ChannelDescription" xml:space="preserve"><value>Shown while your duty location is being recorded.</value></data>
+  <data name="Err_Network" xml:space="preserve"><value>No connection to the server. Try again when online.</value></data>
+  <data name="Err_NetworkFirstLogin" xml:space="preserve"><value>Cannot reach the OrientOne server ({0}). {1} The first sign-in on a phone must reach the server. Details: {2}</value></data>
+  <data name="Err_Certificate" xml:space="preserve"><value>The server's security certificate could not be verified. Contact IT.</value></data>
+  <data name="Err_InvalidCredentials" xml:space="preserve"><value>Employee code or password is incorrect. After repeated failures the account is locked for a while.</value></data>
+  <data name="Err_AccountLocked" xml:space="preserve"><value>Account is locked. Try later or contact your administrator.</value></data>
+  <data name="Err_AccountInactive" xml:space="preserve"><value>Account is inactive. Contact your administrator.</value></data>
+  <data name="Err_DeviceRevoked" xml:space="preserve"><value>This phone has been blocked by the administrator. Sign in again or contact your administrator.</value></data>
+  <data name="Err_DeviceLimit" xml:space="preserve"><value>Maximum number of phones reached for your account.</value></data>
+  <data name="Err_RateLimited" xml:space="preserve"><value>Too many attempts. Please wait a moment.</value></data>
+  <data name="Err_PasswordPolicy" xml:space="preserve"><value>The new password does not meet the password policy.</value></data>
+  <data name="Err_Generic" xml:space="preserve"><value>Something went wrong. Please try again.</value></data>
+  <data name="Err_MockLocationBlocked" xml:space="preserve"><value>A mock (fake) location app is active. Turn it off in Developer options to continue. This attempt has been recorded.</value></data>
+  <data name="Err_RootedBlocked" xml:space="preserve"><value>This phone appears to be rooted. Your company does not allow such phones.</value></data>
+  <data name="Err_SaveFailed" xml:space="preserve"><value>Could not save on the phone: {0}</value></data>
+  <data name="Err_SignedOut" xml:space="preserve"><value>You have been signed out ({0}).</value></data>
+  <data name="Sync_EvidenceMissingLocally" xml:space="preserve"><value>A photo for this entry is missing on the phone.</value></data>
+  <data name="Voice_Attendance" xml:space="preserve"><value>Take a selfie and save your attendance.</value></data>
+  <data name="Voice_FuelPlate" xml:space="preserve"><value>Take a photo of the vehicle number plate.</value></data>
+  <data name="Voice_FuelOdometer" xml:space="preserve"><value>Take a photo of the odometer.</value></data>
+  <data name="Voice_FuelPump" xml:space="preserve"><value>Select the fuel type and take a photo of the pump display.</value></data>
+  <data name="Voice_FuelReceipt" xml:space="preserve"><value>Take a photo of the receipt.</value></data>
+  <data name="Voice_FuelSelfie" xml:space="preserve"><value>Look at the camera. The photo will be taken automatically.</value></data>
+  <data name="Voice_FuelConfirm" xml:space="preserve"><value>Check the details and submit.</value></data>
+  <data name="Voice_Saved" xml:space="preserve"><value>Saved on the phone. It will be sent to the office automatically.</value></data>
+  <data name="Fuel_AttachReceipt" xml:space="preserve"><value>Attach receipt</value></data>
+  <data name="Fuel_ReceiptDue" xml:space="preserve"><value>Receipt due by {0}</value></data>
+  <data name="Fuel_ReceiptOverdue" xml:space="preserve"><value>Receipt overdue since {0} — attach it now</value></data>
+  <data name="Fuel_ReceiptAttachedOn" xml:space="preserve"><value>Receipt attached on {0}</value></data>
+  <data name="Fuel_ReceiptAttachedSaved" xml:space="preserve"><value>Receipt saved on device — pending office synchronisation.</value></data>
+  <data name="Fuel_ReceiptReminder" xml:space="preserve"><value>{0} deferred fuel receipt(s) still to attach — next due by {1}.</value></data>
+  <data name="Fuel_BillDatePrompt" xml:space="preserve"><value>Bill date (dd-mm-yyyy)</value></data>
+  <data name="Fuel_ManualCorrectionDisabled" xml:space="preserve"><value>Changing values read from the photo is not allowed.</value></data>
+  <data name="Duty_SelfieRequired" xml:space="preserve"><value>A duty start selfie is required.</value></data>
+  <data name="Duty_SelfieTitle" xml:space="preserve"><value>Duty start selfie</value></data>
+  <data name="Home_OpenFuelHistory" xml:space="preserve"><value>Open Fuel History</value></data>
+  <data name="Access_Denied" xml:space="preserve"><value>You do not have permission to open this screen.</value></data>
+  <data name="Access_Expired" xml:space="preserve"><value>Offline access to this screen has expired. Connect to the internet so your permissions can be refreshed.</value></data>
+  <data name="Access_NotLoaded" xml:space="preserve"><value>Your permissions have not been downloaded yet. Connect to the internet and try again.</value></data>
+  <data name="Access_ExpiredBanner" xml:space="preserve"><value>Offline access has expired. Only Pending Uploads, Settings and Messages are available until you connect to the internet.</value></data>
+  <data name="Access_NotLoadedBanner" xml:space="preserve"><value>Your menu could not be loaded yet. Connect to the internet and tap Refresh.</value></data>
+  <data name="Access_RefreshNow" xml:space="preserve"><value>Refresh permissions</value></data>
+  <data name="Home_EmergencyMessage" xml:space="preserve"><value>Emergency message: {0}</value></data>
+  <data name="Home_OpenEmergency" xml:space="preserve"><value>Open message</value></data>
+  <data name="Channel_Normal" xml:space="preserve"><value>Messages</value></data>
+  <data name="Channel_Normal_Description" xml:space="preserve"><value>Normal company messages</value></data>
+  <data name="Channel_Important" xml:space="preserve"><value>Important messages and alerts</value></data>
+  <data name="Channel_Important_Description" xml:space="preserve"><value>Important notices and location alerts during duty</value></data>
+  <data name="Channel_Emergency" xml:space="preserve"><value>Emergency messages</value></data>
+  <data name="Channel_Emergency_Description" xml:space="preserve"><value>Emergency alerts from the company (your phone's silent / do-not-disturb settings still apply)</value></data>
+  <data name="GpsLost_Title" xml:space="preserve"><value>Location not available</value></data>
+  <data name="GpsLost_Permission" xml:space="preserve"><value>Location permission for OrientOne is off. Duty tracking cannot record your location. Open Settings → Apps → OrientOne → Permissions → Location → Allow all the time.</value></data>
+  <data name="GpsLost_ServicesOff" xml:space="preserve"><value>Location (GPS) is switched off on your phone. Turn it on to continue duty tracking.</value></data>
+  <data name="GpsLost_NoFix" xml:space="preserve"><value>Your location could not be determined for some time. Tracking continues; if possible move to an open area.</value></data>
+  <data name="GpsRestored_Title" xml:space="preserve"><value>Location available again</value></data>
+  <data name="GpsRestored_Body" xml:space="preserve"><value>Duty tracking is receiving your location again.</value></data>
+  <data name="Perm_StorageDenied" xml:space="preserve"><value>Storage permission is needed to save the file to Downloads.</value></data>
+  <data name="Pending_Events" xml:space="preserve"><value>Security/activity records: {0} waiting, {1} not accepted</value></data>
+  <data name="Leave_ApplyTitle" xml:space="preserve"><value>Apply Leave</value></data>
+  <data name="Leave_MineTitle" xml:space="preserve"><value>My Leave</value></data>
+  <data name="Leave_ApprovalsTitle" xml:space="preserve"><value>Leave Approvals</value></data>
+  <data name="Leave_NoMasters" xml:space="preserve"><value>Leave information has not been downloaded yet. Connect to the internet once and open this screen again.</value></data>
+  <data name="Leave_MastersFrom" xml:space="preserve"><value>Leave rules and holidays as of {0}</value></data>
+  <data name="Leave_ListFrom" xml:space="preserve"><value>List as of {0}</value></data>
+  <data name="Leave_Employee" xml:space="preserve"><value>Employee</value></data>
+  <data name="Leave_Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Leave_Department" xml:space="preserve"><value>Department</value></data>
+  <data name="Leave_Designation" xml:space="preserve"><value>Designation</value></data>
+  <data name="Leave_Manager" xml:space="preserve"><value>Reporting manager</value></data>
+  <data name="Leave_Kind" xml:space="preserve"><value>Leave</value></data>
+  <data name="LeaveKind_FullDay" xml:space="preserve"><value>Full day</value></data>
+  <data name="LeaveKind_Short" xml:space="preserve"><value>Short leave (hours)</value></data>
+  <data name="Leave_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Leave_FromTime" xml:space="preserve"><value>From time</value></data>
+  <data name="Leave_ToTime" xml:space="preserve"><value>To time</value></data>
+  <data name="Leave_DayCount" xml:space="preserve"><value>Number of days</value></data>
+  <data name="Leave_FromDate" xml:space="preserve"><value>From date</value></data>
+  <data name="Leave_FromLocked" xml:space="preserve"><value>The start date is fixed to today by company policy.</value></data>
+  <data name="Leave_ToComputed" xml:space="preserve"><value>To date: {0} ({1} calendar day(s), {2} working day(s))</value></data>
+  <data name="Leave_Duration" xml:space="preserve"><value>Duration: {0} h {1} min</value></data>
+  <data name="Leave_Days" xml:space="preserve"><value>{0} day(s)</value></data>
+  <data name="Leave_Purpose" xml:space="preserve"><value>Purpose</value></data>
+  <data name="Leave_MarriageFor" xml:space="preserve"><value>Marriage of</value></data>
+  <data name="MarriageFor_Self" xml:space="preserve"><value>Self</value></data>
+  <data name="MarriageFor_Brother" xml:space="preserve"><value>Brother</value></data>
+  <data name="MarriageFor_Sister" xml:space="preserve"><value>Sister</value></data>
+  <data name="Leave_Type" xml:space="preserve"><value>Leave category</value></data>
+  <data name="Leave_Remarks" xml:space="preserve"><value>Remarks / reason</value></data>
+  <data name="Leave_Attachment" xml:space="preserve"><value>Attachment (optional)</value></data>
+  <data name="Leave_AttachmentRestricted" xml:space="preserve"><value>Medical documents are visible only to HR and you.</value></data>
+  <data name="Leave_AttachmentCamera" xml:space="preserve"><value>Take photo</value></data>
+  <data name="Leave_AttachmentPick" xml:space="preserve"><value>Choose file (PDF/JPEG)</value></data>
+  <data name="Leave_AttachmentRemove" xml:space="preserve"><value>Remove attachment</value></data>
+  <data name="Leave_AttachmentType" xml:space="preserve"><value>Only PDF or JPEG files can be attached.</value></data>
+  <data name="Leave_AttachmentTooLarge" xml:space="preserve"><value>The file is larger than 5 MB.</value></data>
+  <data name="Leave_AttachmentRequired" xml:space="preserve"><value>A supporting document is required for this many days. Attach a photo or file.</value></data>
+  <data name="Leave_AttachmentRequiredWarning" xml:space="preserve"><value>The office needs a supporting document for this leave.</value></data>
+  <data name="Leave_Submit" xml:space="preserve"><value>Submit leave request</value></data>
+  <data name="Leave_SubmitNote" xml:space="preserve"><value>The request is saved on your phone first and sent to the office automatically. It is not approved until your approver decides.</value></data>
+  <data name="Leave_Saved" xml:space="preserve"><value>Leave request saved on device — pending upload. You can see its status in My Leave.</value></data>
+  <data name="Leave_Invalid" xml:space="preserve"><value>Please correct the leave details.</value></data>
+  <data name="Leave_PurposeRequired" xml:space="preserve"><value>Choose the purpose of the leave.</value></data>
+  <data name="Leave_TypeRequired" xml:space="preserve"><value>Choose the leave category.</value></data>
+  <data name="Leave_MarriageForRequired" xml:space="preserve"><value>Choose whose marriage it is.</value></data>
+  <data name="Leave_RemarksRequired" xml:space="preserve"><value>Remarks are required.</value></data>
+  <data name="Leave_OutboxApply" xml:space="preserve"><value>Leave request from {0}</value></data>
+  <data name="Leave_OutboxAttachment" xml:space="preserve"><value>Leave attachment</value></data>
+  <data name="Leave_OutboxWithdraw" xml:space="preserve"><value>Leave withdrawal</value></data>
+  <data name="Leave_OutboxRespond" xml:space="preserve"><value>Leave clarification reply</value></data>
+  <data name="Leave_OutboxDecision" xml:space="preserve"><value>Leave decision: {0} — {1}</value></data>
+  <data name="Leave_ServerStatus" xml:space="preserve"><value>Server status: {0}</value></data>
+  <data name="Leave_Balance" xml:space="preserve"><value>Leave balance</value></data>
+  <data name="Leave_BalanceAvailable" xml:space="preserve"><value>{0} day(s) available</value></data>
+  <data name="Leave_BalanceNotMaintained" xml:space="preserve"><value>Not maintained</value></data>
+  <data name="Leave_BalanceUnknown" xml:space="preserve"><value>Balance not downloaded yet.</value></data>
+  <data name="Leave_Empty" xml:space="preserve"><value>No leave requests yet.</value></data>
+  <data name="Leave_LocalNote" xml:space="preserve"><value>Not yet received by the office.</value></data>
+  <data name="Leave_ApprovedBy" xml:space="preserve"><value>Approved by {0}</value></data>
+  <data name="Leave_RejectionReason" xml:space="preserve"><value>Reason: {0}</value></data>
+  <data name="Leave_ClarificationAsked" xml:space="preserve"><value>Clarification requested: {0}</value></data>
+  <data name="Leave_Withdraw" xml:space="preserve"><value>Withdraw</value></data>
+  <data name="Leave_WithdrawConfirm" xml:space="preserve"><value>Withdraw this leave request?</value></data>
+  <data name="Leave_WithdrawReason" xml:space="preserve"><value>Reason for withdrawal (optional)</value></data>
+  <data name="Leave_Respond" xml:space="preserve"><value>Reply to clarification</value></data>
+  <data name="Leave_RespondPrompt" xml:space="preserve"><value>Your reply</value></data>
+  <data name="Leave_ActionSaved" xml:space="preserve"><value>Saved on device — pending upload.</value></data>
+  <data name="Leave_ActionPending" xml:space="preserve"><value>Your last action is waiting to reach the office.</value></data>
+  <data name="LeaveState_SavedOnDevice" xml:space="preserve"><value>Saved on device</value></data>
+  <data name="LeaveState_PendingUpload" xml:space="preserve"><value>Pending upload</value></data>
+  <data name="LeaveState_UploadError" xml:space="preserve"><value>Not accepted — see Pending Uploads</value></data>
+  <data name="LeaveState_ServerConfirmed" xml:space="preserve"><value>Received by office</value></data>
+  <data name="LeaveStatus_PendingApproval" xml:space="preserve"><value>Pending approval</value></data>
+  <data name="LeaveStatus_Approved" xml:space="preserve"><value>Approved</value></data>
+  <data name="LeaveStatus_Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="LeaveStatus_Cancelled" xml:space="preserve"><value>Withdrawn</value></data>
+  <data name="LeaveStatus_ClarificationRequired" xml:space="preserve"><value>Clarification required</value></data>
+  <data name="Leave_ApprovalsNote" xml:space="preserve"><value>Decisions taken without internet are stored on this phone and are NOT final until the server confirms them.</value></data>
+  <data name="Leave_ApprovalsEmpty" xml:space="preserve"><value>No leave requests are waiting for you.</value></data>
+  <data name="Leave_Level" xml:space="preserve"><value>Approval level {0} of {1}</value></data>
+  <data name="LeaveDecision_Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="LeaveDecision_Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="LeaveDecision_Clarify" xml:space="preserve"><value>Ask clarification</value></data>
+  <data name="LeaveDecision_HrOverrideApprove" xml:space="preserve"><value>HR approval</value></data>
+  <data name="LeaveDecision_HrOverrideReject" xml:space="preserve"><value>HR rejection</value></data>
+  <data name="Leave_ApproveConfirm" xml:space="preserve"><value>Approve the leave of {0}?</value></data>
+  <data name="Leave_ApproveRemarks" xml:space="preserve"><value>Remarks (optional)</value></data>
+  <data name="Leave_RejectReason" xml:space="preserve"><value>Reason for rejection (required)</value></data>
+  <data name="Leave_ClarifyRemarks" xml:space="preserve"><value>What needs to be clarified? (required)</value></data>
+  <data name="Leave_IntentPending" xml:space="preserve"><value>{0} — Pending, not final until the server confirms.</value></data>
+  <data name="Leave_IntentConfirmed" xml:space="preserve"><value>{0} — confirmed by the server.</value></data>
+  <data name="Leave_IntentFailed" xml:space="preserve"><value>{0} was not accepted: {1}</value></data>
+  <data name="Leave_DecisionQueuedOnline" xml:space="preserve"><value>Decision saved. It is final only after the server confirms it (usually within a minute).</value></data>
+  <data name="Leave_DecisionQueuedOffline" xml:space="preserve"><value>No internet: decision saved on this phone. Pending — not final until the server confirms.</value></data>
+  <data name="LeaveErr_DayCountInvalid" xml:space="preserve"><value>Number of days must be at least 1.</value></data>
+  <data name="LeaveErr_TooManyDays" xml:space="preserve"><value>At most {0} day(s) can be applied in one request.</value></data>
+  <data name="LeaveErr_ToDateUnresolvable" xml:space="preserve"><value>The To date could not be calculated (no working days in range).</value></data>
+  <data name="LeaveErr_FromNotWorkingDay" xml:space="preserve"><value>The From date is a holiday or weekly off. Choose a working day.</value></data>
+  <data name="LeaveErr_FromDateLocked" xml:space="preserve"><value>The From date must be today.</value></data>
+  <data name="LeaveErr_BackdatedNotAllowed" xml:space="preserve"><value>Leave cannot be applied for past dates.</value></data>
+  <data name="LeaveErr_BackdatedTooFar" xml:space="preserve"><value>Leave can be applied at most {0} day(s) back.</value></data>
+  <data name="LeaveErr_AdvanceNoticeRequired" xml:space="preserve"><value>This leave category must be applied at least {0} day(s) in advance.</value></data>
+  <data name="LeaveErr_Overlap" xml:space="preserve"><value>This leave overlaps an existing request ({0}).</value></data>
+  <data name="LeaveErr_ShortTimeMissing" xml:space="preserve"><value>From time and To time are required for short leave.</value></data>
+  <data name="LeaveErr_ShortEndBeforeStart" xml:space="preserve"><value>To time must be later than From time.</value></data>
+  <data name="LeaveErr_ShortOutsideShift" xml:space="preserve"><value>Short leave must be within shift hours ({0}–{1}).</value></data>
+  <data name="LeaveErr_ShortTooLong" xml:space="preserve"><value>Short leave cannot be longer than {0} hour(s).</value></data>
+  <data name="LeaveErr_ShortMonthlyLimit" xml:space="preserve"><value>Only {0} short leave(s) are allowed per month.</value></data>
+  <data name="LeaveErr_ShortNonWorkingDay" xml:space="preserve"><value>Short leave can only be applied on a working day.</value></data>
+  <data name="LeaveErr_ShortBackdatedNotAllowed" xml:space="preserve"><value>Short leave cannot be applied for a time that has already passed.</value></data>
+  <data name="LeaveErr_ShortAdvanceNoticeRequired" xml:space="preserve"><value>Short leave must be applied at least {0} minute(s) in advance.</value></data>
+  <data name="LeaveErr_ShortMultiDay" xml:space="preserve"><value>Short leave must start and end on the same day.</value></data>
+  <data name="Salary_Title" xml:space="preserve"><value>Salary Slips</value></data>
+  <data name="Salary_Empty" xml:space="preserve"><value>No salary slips yet. New slips will appear here.</value></data>
+  <data name="Salary_UnlockTitle" xml:space="preserve"><value>Confirm it is you</value></data>
+  <data name="Salary_UnlockSubtitle" xml:space="preserve"><value>Unlock to view salary slips</value></data>
+  <data name="Salary_EnterPin" xml:space="preserve"><value>Enter your app PIN</value></data>
+  <data name="Salary_EnterPassword" xml:space="preserve"><value>Enter your password</value></data>
+  <data name="Salary_UnlockFailed" xml:space="preserve"><value>Could not confirm your identity.</value></data>
+  <data name="Salary_VerifyIntro" xml:space="preserve"><value>For your security, enter the details printed in your HR records.</value></data>
+  <data name="Salary_CardNumber" xml:space="preserve"><value>Card number</value></data>
+  <data name="Salary_Dob" xml:space="preserve"><value>Date of birth</value></data>
+  <data name="Salary_Doj" xml:space="preserve"><value>Date of joining</value></data>
+  <data name="Salary_Verify" xml:space="preserve"><value>Verify</value></data>
+  <data name="Salary_CardRequired" xml:space="preserve"><value>Enter your card number.</value></data>
+  <data name="Salary_VerifyFailed" xml:space="preserve"><value>The details do not match our records.</value></data>
+  <data name="Salary_LockedUntil" xml:space="preserve"><value>Too many attempts. Try again after {0}.</value></data>
+  <data name="Salary_PrivacyNote" xml:space="preserve"><value>These details are only checked by the server and are never stored on the phone.</value></data>
+  <data name="Salary_OfflineUnavailable" xml:space="preserve"><value>Salary slips need an internet connection.</value></data>
+  <data name="Salary_Available" xml:space="preserve"><value>Available</value></data>
+  <data name="Salary_NotAvailable" xml:space="preserve"><value>Not available</value></data>
+  <data name="Salary_OnDevice" xml:space="preserve"><value>saved on phone (encrypted)</value></data>
+  <data name="Salary_View" xml:space="preserve"><value>View</value></data>
+  <data name="Salary_Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Salary_Downloaded" xml:space="preserve"><value>Saved to {0}</value></data>
+  <data name="Salary_NoViewer" xml:space="preserve"><value>No app to open this file is installed. Install a PDF viewer.</value></data>
+  <data name="Salary_NotPdf" xml:space="preserve"><value>The server did not return a valid PDF.</value></data>
+  <data name="Salary_FromCache" xml:space="preserve"><value>Showing slips saved on this phone (offline).</value></data>
+  <data name="Salary_GrantUntil" xml:space="preserve"><value>Access valid until {0}</value></data>
+  <data name="Salary_VerifyAgain" xml:space="preserve"><value>Your verification has expired. Go back and verify again.</value></data>
+  <data name="Salary_SlipUnavailable" xml:space="preserve"><value>This salary slip is not available. Contact HR.</value></data>
+  <data name="Inbox_Title" xml:space="preserve"><value>Messages</value></data>
+  <data name="Inbox_Search" xml:space="preserve"><value>Search messages</value></data>
+  <data name="Inbox_AllPriorities" xml:space="preserve"><value>All priorities</value></data>
+  <data name="Inbox_AllCategories" xml:space="preserve"><value>All categories</value></data>
+  <data name="Inbox_UnreadOnly" xml:space="preserve"><value>Unread only</value></data>
+  <data name="Inbox_Empty" xml:space="preserve"><value>No messages.</value></data>
+  <data name="Inbox_Read" xml:space="preserve"><value>Read</value></data>
+  <data name="Inbox_Unread" xml:space="preserve"><value>Unread</value></data>
+  <data name="Inbox_AckRequired" xml:space="preserve"><value>Acknowledgement required</value></data>
+  <data name="Inbox_Acknowledged" xml:space="preserve"><value>Acknowledged</value></data>
+  <data name="Inbox_AcknowledgedAt" xml:space="preserve"><value>Acknowledged {0}</value></data>
+  <data name="Inbox_Acknowledge" xml:space="preserve"><value>Acknowledge</value></data>
+  <data name="Inbox_AckSaved" xml:space="preserve"><value>Acknowledgement saved.</value></data>
+  <data name="Inbox_AckQueued" xml:space="preserve"><value>No internet: acknowledgement saved on device and will be sent automatically.</value></data>
+  <data name="Inbox_Attachment" xml:space="preserve"><value>Open attachment</value></data>
+  <data name="Inbox_AttachmentOffline" xml:space="preserve"><value>Attachments need an internet connection.</value></data>
+  <data name="Inbox_Expired" xml:space="preserve"><value>This message has expired.</value></data>
+  <data name="Inbox_EmergencyPrefix" xml:space="preserve"><value>EMERGENCY:</value></data>
+  <data name="Inbox_OutboxRead" xml:space="preserve"><value>Message read: {0}</value></data>
+  <data name="Inbox_OutboxAck" xml:space="preserve"><value>Message acknowledged: {0}</value></data>
+  <data name="Priority_Important" xml:space="preserve"><value>Important</value></data>
+  <data name="Priority_Emergency" xml:space="preserve"><value>Emergency</value></data>
+  <data name="Broadcast_CreateTitle" xml:space="preserve"><value>New Broadcast</value></data>
+  <data name="Broadcast_TitleField" xml:space="preserve"><value>Title</value></data>
+  <data name="Broadcast_Body" xml:space="preserve"><value>Message</value></data>
+  <data name="Broadcast_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Broadcast_Priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="Broadcast_Targets" xml:space="preserve"><value>Send to</value></data>
+  <data name="Broadcast_TargetSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="Broadcast_RequireAck" xml:space="preserve"><value>Require acknowledgement</value></data>
+  <data name="Broadcast_Schedule" xml:space="preserve"><value>Schedule for later</value></data>
+  <data name="Broadcast_Expiry" xml:space="preserve"><value>Expires on</value></data>
+  <data name="Broadcast_AttachmentNote" xml:space="preserve"><value>Attachments can be added from the web portal.</value></data>
+  <data name="Broadcast_Send" xml:space="preserve"><value>Send</value></data>
+  <data name="Broadcast_OnlineOnly" xml:space="preserve"><value>This screen needs an internet connection.</value></data>
+  <data name="Broadcast_TitleBodyRequired" xml:space="preserve"><value>Title and message are required.</value></data>
+  <data name="Broadcast_Incomplete" xml:space="preserve"><value>Choose category, priority and recipients.</value></data>
+  <data name="Broadcast_TargetRequired" xml:space="preserve"><value>Select at least one recipient group.</value></data>
+  <data name="Broadcast_ScheduleFuture" xml:space="preserve"><value>The scheduled time must be in the future.</value></data>
+  <data name="Broadcast_ExpiryAfterSend" xml:space="preserve"><value>The expiry must be after the sending time.</value></data>
+  <data name="Broadcast_Confirm" xml:space="preserve"><value>Send this message?</value></data>
+  <data name="Broadcast_ConfirmEmergency" xml:space="preserve"><value>Send this as an EMERGENCY message? Recipients get a prominent alert.</value></data>
+  <data name="Broadcast_Sent" xml:space="preserve"><value>Sent to {0} employee(s).</value></data>
+  <data name="Broadcast_Scheduled" xml:space="preserve"><value>Scheduled for {0} employee(s).</value></data>
+  <data name="Broadcast_AlreadyExisted" xml:space="preserve"><value>(This message had already been received by the server.)</value></data>
+  <data name="Broadcast_Queued" xml:space="preserve"><value>No connection: the message is saved on this phone and will be sent automatically. The number of recipients will appear in Pending Uploads.</value></data>
+  <data name="Broadcast_OutboxCreate" xml:space="preserve"><value>Broadcast: {0}</value></data>
+  <data name="Broadcast_Recipients" xml:space="preserve"><value>Recipients: {0}</value></data>
+  <data name="Broadcast_ReportsTitle" xml:space="preserve"><value>Broadcast Reports</value></data>
+  <data name="Broadcast_ReportsNote" xml:space="preserve"><value>Delivered = the app downloaded the message. Read and acknowledged are reported by the employee's app.</value></data>
+  <data name="Broadcast_ReportsEmpty" xml:space="preserve"><value>No broadcasts sent.</value></data>
+  <data name="Broadcast_Counts" xml:space="preserve"><value>Recipients {0} • Delivered {1} • Read {2} • Acknowledged {3} • Failed {4} • Pending {5}</value></data>
+  <data name="BroadcastStatus_Scheduled" xml:space="preserve"><value>Scheduled</value></data>
+  <data name="BroadcastStatus_Sending" xml:space="preserve"><value>Sending</value></data>
+  <data name="BroadcastStatus_Sent" xml:space="preserve"><value>Sent</value></data>
+  <data name="BroadcastStatus_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="BroadcastStatus_Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Delivery_Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Delivery_AcceptedByProvider" xml:space="preserve"><value>Sent to phone service (not yet delivered)</value></data>
+  <data name="Delivery_Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Delivery_DeliveredToApp" xml:space="preserve"><value>Delivered</value></data>
+  <data name="Target_All" xml:space="preserve"><value>Everyone I may message</value></data>
+  <data name="Target_Units" xml:space="preserve"><value>Units</value></data>
+  <data name="Target_Departments" xml:space="preserve"><value>Departments</value></data>
+  <data name="Target_Roles" xml:space="preserve"><value>Roles</value></data>
+  <data name="Target_Employees" xml:space="preserve"><value>Employees</value></data>
+  <data name="Target_Groups" xml:space="preserve"><value>Groups</value></data>
+  <data name="Team_Title" xml:space="preserve"><value>Team Tracking</value></data>
+  <data name="Team_OnDutyOnly" xml:space="preserve"><value>Only employees on duty</value></data>
+  <data name="Team_Empty" xml:space="preserve"><value>No team members to show.</value></data>
+  <data name="Team_LastFix" xml:space="preserve"><value>Last location {0}</value></data>
+  <data name="Team_NoFix" xml:space="preserve"><value>No location yet</value></data>
+  <data name="Team_MockSignal" xml:space="preserve"><value>Mock-location signal (needs review)</value></data>
+  <data name="Live_TrackingActive" xml:space="preserve"><value>Tracking active</value></data>
+  <data name="Live_LocationFresh" xml:space="preserve"><value>Location current</value></data>
+  <data name="Live_LocationStale" xml:space="preserve"><value>Location old</value></data>
+  <data name="Live_Offline" xml:space="preserve"><value>No contact</value></data>
+  <data name="Live_GpsUnavailable" xml:space="preserve"><value>GPS unavailable</value></data>
+  <data name="Live_DutyEnded" xml:space="preserve"><value>Duty ended</value></data>
+  <data name="Err_FirstLoginOffline" xml:space="preserve"><value>The first sign-in on this phone needs a connection to the OrientOne server.</value></data>
+  <data name="Err_Reach_Dns" xml:space="preserve"><value>The phone could not find the server name. Use the office Wi-Fi (or VPN); turn off Private DNS / VPN apps on the phone; IT: check the Wi-Fi DNS.</value></data>
+  <data name="Err_Reach_Blocked" xml:space="preserve"><value>The connection was blocked or refused. Use the office Wi-Fi (or VPN); IT: allow port 5443 from the Wi-Fi network to the server.</value></data>
+  <data name="Err_Reach_Timeout" xml:space="preserve"><value>The server did not answer in time. Use the office Wi-Fi (or VPN) and try again; IT: check the firewall to port 5443.</value></data>
+  <data name="Err_Reach_Server" xml:space="preserve"><value>The server reported an error. Try again in a few minutes or contact IT.</value></data>
+  <data name="Err_Reach_Other" xml:space="preserve"><value>Check that the phone is on the office Wi-Fi (or VPN) and try again.</value></data>
+  <data name="Fuel_OdometerConfirm" xml:space="preserve"><value>Continue with this reading?</value></data>
+  <data name="Home_Services" xml:space="preserve"><value>Services</value></data>
+  <data name="Att_RetakeSelfie" xml:space="preserve"><value>Retake selfie</value></data>
+  <data name="Fuel_DiscardConfirm" xml:space="preserve"><value>Leave this fuel entry? The photos and values you entered will be discarded.</value></data>
+  <data name="Common_Select" xml:space="preserve"><value>Select</value></data>
+</root>

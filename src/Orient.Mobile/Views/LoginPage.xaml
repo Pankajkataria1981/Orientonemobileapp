@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:Orient.Mobile.Views"
+                     xmlns:loc="clr-namespace:Orient.Mobile.Services"
+                     xmlns:controls="clr-namespace:Orient.Mobile.Controls"
+                     x:Class="Orient.Mobile.Views.LoginPage">
+    <ScrollView>
+        <VerticalStackLayout Spacing="0">
+            <!-- Branded header -->
+            <Grid BackgroundColor="#141417" Padding="20,28,20,28" ColumnDefinitions="*,Auto">
+                <VerticalStackLayout Spacing="6">
+                    <!-- The globe spins while sign-in is working. -->
+                    <controls:BrandLogoView IsSpinning="{Binding IsBusy}" WidthRequest="132" HeightRequest="80" HorizontalOptions="Start" />
+                    <Label Text="{loc:Tr App_Name}" FontSize="28" FontFamily="OpenSansSemibold" TextColor="White" Margin="0,8,0,0" />
+                    <Label Text="{loc:Tr App_Tagline}" FontSize="14" TextColor="#E8372E" />
+                    <Label Text="{Binding Branding.CompanyName}" FontSize="13" TextColor="#9A9AA6"
+                           IsVisible="{Binding Branding.CompanyName, Converter={StaticResource HasText}}" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1" Text="{loc:Tr Common_LanguageToggle}" Command="{Binding ToggleLanguageCommand}" VerticalOptions="Start"
+                        BackgroundColor="Transparent" BorderColor="White" BorderWidth="1" MinimumHeightRequest="40" Padding="12,4" FontSize="15" />
+            </Grid>
+
+            <VerticalStackLayout Padding="20,24" Spacing="10">
+                <Label Text="{loc:Tr Login_Title}" Style="{StaticResource Title}" />
+                <Label Text="{loc:Tr Login_EmployeeCode}" Style="{StaticResource FieldLabel}" />
+                <Entry Text="{Binding EmployeeCode}" Keyboard="Text" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" ReturnType="Next" />
+                <Label Text="{loc:Tr Login_Password}" Style="{StaticResource FieldLabel}" />
+                <Entry Text="{Binding Password}" IsPassword="{Binding ShowPassword, Converter={StaticResource Not}}" ReturnType="Go" ReturnCommand="{Binding LoginCommand}" />
+                <HorizontalStackLayout Spacing="4">
+                    <CheckBox x:Name="Tt1" IsChecked="{Binding ShowPassword}" />
+                    <Label controls:TapToggle.For="{x:Reference Tt1}" Text="{loc:Tr Login_ShowPassword}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding ErrorMessage, Converter={StaticResource HasText}}" />
+                <controls:BrandLogoView ShowLetter="False" IsSpinning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                                        WidthRequest="40" HeightRequest="40" HorizontalOptions="Center" />
+                <Button Text="{loc:Tr Login_Button}" Command="{Binding LoginCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
+                <Button Text="{loc:Tr Login_Forgot}" Style="{StaticResource LinkButton}" Command="{Binding ForgotCommand}" />
+                <Button Text="{loc:Tr Login_ServerSettings}" Style="{StaticResource LinkButton}" Command="{Binding ServerSettingsCommand}" IsVisible="{Binding CanChangeServer}" />
+                <Label Text="{Binding VersionText}" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" Margin="0,16,0,0" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</views:ViewModelPage>

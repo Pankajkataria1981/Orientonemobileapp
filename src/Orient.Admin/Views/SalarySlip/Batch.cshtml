@@ -1,0 +1,22 @@
+@model Orient.Admin.Controllers.SalarySlipBatchViewModel
+@{ var b = Model.Batch; ViewData["Title"] = L["Import batch"] + " #" + b.BatchID; }
+<div class="page-header">
+    <div><h1><i class="bi bi-list-check me-2 text-teal"></i>@L["Import batch"] #@b.BatchID</h1>
+        <div class="subtitle">@b.SourceDescription · @b.ByName · @Time.Format(b.StartedUtc) – @Time.Format(b.FinishedUtc)</div></div>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Back"]</a>
+</div>
+<div class="row g-2 mb-3">
+    @foreach (var (label, value, css) in new[] { ("Total", b.Total, "kpi-navy"), ("Imported", b.Imported, ""), ("Replaced", b.Replaced, ""), ("Duplicates", b.Duplicates, "kpi-navy"), ("Unmapped", b.Unmapped, "kpi-warn"), ("Invalid", b.Invalid, "kpi-danger") })
+    {
+        <div class="col-6 col-md-2"><div class="card kpi @css"><div class="card-body py-2"><div class="kpi-value">@value</div><div class="kpi-label">@L[label]</div></div></div></div>
+    }
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-orient">
+    <thead><tr><th>@L["File"]</th><th>@L["Outcome"]</th><th>@L["Employee"]</th><th>@L["Details"]</th></tr></thead>
+    <tbody>
+    @foreach (var i in Model.Items)
+    {
+        <tr><td class="mono small">@i.FileName</td><td>@HtmlHelpers.Badge(i.Outcome, Labels.ImportOutcomeCss(i.Outcome))</td><td class="small">@i.EmployeeName</td><td class="small">@i.Details</td></tr>
+    }
+    </tbody></table></div>
+    <div class="card-footer small text-body-secondary">@L["UnmappedCard: set the card number in Salary Slip Mapping and import the file again. DuplicateFile: an identical file was imported before. Replaced: new version, old file kept."]</div></div>

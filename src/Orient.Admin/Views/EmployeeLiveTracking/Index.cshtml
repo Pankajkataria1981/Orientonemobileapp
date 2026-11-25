@@ -1,0 +1,78 @@
+@model Orient.Admin.Controllers.LiveTrackingViewModel
+@{
+    ViewData["Title"] = L["Live Employee Tracking"];
+}
+@section Styles {
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="~/lib/leaflet.markercluster/MarkerCluster.css" />
+    <link rel="stylesheet" href="~/lib/leaflet.markercluster/MarkerCluster.Default.css" />
+}
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-broadcast-pin me-2 text-teal"></i>@L["Live Employee Tracking"]</h1>
+        <div class="subtitle">@L["Last known positions. A position is never shown as current: every marker states how old its last GPS fix is."]</div>
+    </div>
+    <div class="small">
+        <span id="connState" class="badge text-bg-secondary">@L["Connecting…"]</span>
+        <span class="text-body-secondary ms-2">@L["Last update"]: <span id="lastUpdate">—</span></span>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4 col-xl-3">
+        <div class="card">
+            <div class="card-body p-2">
+                <input id="liveSearch" type="search" class="form-control form-control-sm mb-2" placeholder="@L["Search name or code"]" />
+                <div class="row g-2 mb-2">
+                    <div class="col-6"><select id="liveDept" class="form-select form-select-sm">@Html.Options(Model.Departments, null, L["All departments"])</select></div>
+                    <div class="col-6">
+                        <select id="liveStatus" class="form-select form-select-sm">
+                            <option value="">@L["All statuses"]</option>
+                            <option value="1">@L["Tracking Active"]</option>
+                            <option value="2">@L["Location Fresh"]</option>
+                            <option value="3">@L["Location Stale"]</option>
+                            <option value="4">@L["Offline"]</option>
+                            <option value="5">@L["GPS Unavailable"]</option>
+                            <option value="6">@L["Duty Ended"]</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 small mb-2" id="liveCounts"></div>
+                <div class="form-check form-switch small mb-2">
+                    <input class="form-check-input" type="checkbox" id="liveOnDutyOnly" checked />
+                    <label class="form-check-label" for="liveOnDutyOnly">@L["Show on-duty employees only"]</label>
+                </div>
+            </div>
+            <div class="list-group list-group-flush live-list" id="liveList"></div>
+        </div>
+    </div>
+    <div class="col-lg-8 col-xl-9">
+        <div id="liveMap" class="map-lg" @Html.MapAttributes(Model.Map)></div>
+        <div class="small text-body-secondary mt-2 d-flex flex-wrap gap-3">
+            <span><span class="live-dot status-1"></span>@L["Tracking Active"]</span>
+            <span><span class="live-dot status-2"></span>@L["Location Fresh"]</span>
+            <span><span class="live-dot status-3"></span>@L["Location Stale"]</span>
+            <span><span class="live-dot status-4"></span>@L["Offline"]</span>
+            <span><span class="live-dot status-5"></span>@L["GPS Unavailable"]</span>
+            <span><span class="live-dot status-6"></span>@L["Duty Ended"]</span>
+        </div>
+    </div>
+</div>
+
+@Html.JsonData("live-data", new
+{
+    markers = Model.Markers,
+    dataUrl = Url.Action("Data"),
+    routeUrl = Url.Action("Index", "EmployeeRouteHistory"),
+    hubUrl = Url.Content("~/hubs/tracking"),
+    pollSeconds = Math.Max(15, Model.PushIntervalSeconds * 2),
+    canRoute = Me.Has(Permissions.TrackingViewHistory)
+})
+
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/lib/leaflet.markercluster/leaflet.markercluster.js"></script>
+    <script src="~/lib/signalr/signalr.min.js"></script>
+    <script src="~/js/map-common.js" asp-append-version="true"></script>
+    <script src="~/js/live-tracking.js" asp-append-version="true"></script>
+}

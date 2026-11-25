@@ -1,0 +1,29 @@
+@model Orient.Admin.Controllers.UnitMembersViewModel
+@{ ViewData["Title"] = L["Unit"] + " " + Model.Unit.UnitCode; }
+<div class="page-header"><div><h1><i class="bi bi-grid-3x3-gap me-2 text-teal"></i>@Model.Unit.UnitName <span class="mono small text-body-secondary">@Model.Unit.UnitCode</span></h1>
+    <div class="subtitle">@Model.Unit.DepartmentName · @L["Only employees in your data scope are listed."]</div></div>
+    <div class="d-flex gap-2"><a asp-action="Edit" asp-route-id="@Model.Unit.UnitID" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i> @L["Edit"]</a>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Back"]</a></div></div>
+<div class="row g-3">
+    <div class="col-lg-7"><div class="card"><div class="card-header">@L["Employees"] (@Model.Members.Count)</div><div class="table-responsive"><table class="table table-sm table-orient">
+        <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Department"]</th><th>@L["Status"]</th><th>@L["Remove"]</th></tr></thead>
+        <tbody>
+        @if (Model.Members.Count == 0) { <tr><td colspan="5" class="text-center text-body-secondary py-3">@L["No employees in this unit."]</td></tr> }
+        @foreach (var m in Model.Members)
+        {
+            <tr><td class="mono">@m.EmployeeCode</td><td>@m.FullName</td><td>@m.DepartmentName</td><td>@HtmlHelpers.YesNo(m.IsActive)</td>
+                <td><form method="post" asp-action="Remove" asp-route-id="@Model.Unit.UnitID" class="d-flex gap-1">
+                    <input type="hidden" name="employeeId" value="@m.EmployeeID" />
+                    <input name="reason" required minlength="3" class="form-control form-control-sm" placeholder="@L["Reason"]" />
+                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i></button></form></td></tr>
+        }
+        </tbody></table></div></div></div>
+    <div class="col-lg-5"><div class="card"><div class="card-header">@L["Assign employees"]</div><div class="card-body">
+        @if (!Model.Unit.IsActive) { <div class="alert alert-warning small">@L["The unit is inactive."]</div> }
+        <form method="post" asp-action="Assign" asp-route-id="@Model.Unit.UnitID">
+            <select name="employeeIds" multiple size="12" class="form-select form-select-sm mb-2" required>@Html.Options(Model.Candidates, null, null)</select>
+            <div class="small text-body-secondary mb-2">@L["An employee belongs to at most one unit; assigning moves the employee from any previous unit."]</div>
+            <input name="reason" required minlength="3" maxlength="500" class="form-control form-control-sm mb-2" placeholder="@L["Reason"]" />
+            <button class="btn btn-primary btn-sm"><i class="bi bi-person-plus"></i> @L["Assign"]</button>
+        </form></div></div></div>
+</div>

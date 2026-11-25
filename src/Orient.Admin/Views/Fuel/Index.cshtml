@@ -1,0 +1,58 @@
+@model Orient.Admin.Controllers.FuelIndexViewModel
+@{
+    ViewData["Title"] = L["Fuel Management"];
+    var f = Model.Filter;
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-fuel-pump me-2 text-teal"></i>@L["Fuel Management"]</h1>
+        <div class="subtitle">@L["Risk scores and alerts are indicators for review, not findings of fraud."]</div></div>
+    @if (Me.Has(Permissions.VehicleManage)) { <a asp-controller="Vehicle" asp-action="Index" class="btn btn-sm btn-outline-primary"><i class="bi bi-truck"></i> @L["Vehicles"]</a> }
+</div>
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <div class="col-6 col-md-2"><label class="form-label">@L["From"]</label><input type="date" name="from" value="@f.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["To"]</label><input type="date" name="to" value="@f.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Department"]</label><select name="departmentId" class="form-select form-select-sm">@Html.Options(Model.Departments, f.DepartmentId)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Employee"]</label><select name="employeeId" class="form-select form-select-sm">@Html.Options(Model.Employees, f.EmployeeId)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Vehicle"]</label><select name="vehicleId" class="form-select form-select-sm">@Html.Options(Model.Vehicles, f.VehicleId)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Fuel type"]</label><select name="fuelType" class="form-select form-select-sm">@Html.Options(new[] { new SelectItem("1", "Petrol"), new SelectItem("2", "Diesel"), new SelectItem("3", "CNG") }, f.FuelType)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Verification"]</label><select name="status" class="form-select form-select-sm">@Html.Options(Enumerable.Range(0, 5).Select(i => new SelectItem(i.ToString(), Labels.Verification((byte)i))), f.Status)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Min. risk"]</label><select name="minRisk" class="form-select form-select-sm">@Html.Options(Enumerable.Range(1, 4).Select(i => new SelectItem(i.ToString(), Labels.Risk((byte)i))), f.MinRisk)</select></div>
+    <div class="col-6 col-md-2"><label class="form-label">@L["Bill number"]</label><input name="bill" value="@f.Bill" class="form-control form-control-sm" /></div>
+    <div class="col-6 col-md-2"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-funnel"></i> @L["Apply"]</button></div>
+</form>
+<div class="card">
+    <div class="table-responsive"><table class="table table-sm table-hover table-orient">
+        <thead><tr>
+            <th><partial name="_SortHeader" model='new SortHeaderModel("time", "Time")' /></th>
+            <th><partial name="_SortHeader" model='new SortHeaderModel("employee", "Employee")' /></th>
+            <th><partial name="_SortHeader" model='new SortHeaderModel("vehicle", "Vehicle")' /></th>
+            <th class="text-end">@L["Odometer"]</th><th class="text-end">@L["Qty"]</th><th class="text-end">@L["Rate"]</th>
+            <th class="text-end"><partial name="_SortHeader" model='new SortHeaderModel("amount", "Amount ₹")' /></th>
+            <th class="text-end">@L["km since last"]</th><th class="text-end">@L["km/unit"]</th>
+            <th><partial name="_SortHeader" model='new SortHeaderModel("status", "Verification")' /></th>
+            <th><partial name="_SortHeader" model='new SortHeaderModel("risk", "Risk")' /></th><th></th></tr></thead>
+        <tbody>
+        @if (Model.Rows.Items.Count == 0) { <tr><td colspan="12" class="text-center text-body-secondary py-4">@L["No fuel transactions match the filters."]</td></tr> }
+        @foreach (var r in Model.Rows.Items)
+        {
+            <tr>
+                <td class="text-nowrap">@Time.Format(r.DeviceCaptureTimeUtc)</td>
+                <td>@r.FullName <span class="small text-body-secondary">(@r.EmployeeCode)</span></td>
+                <td class="mono">@r.VehicleNumber @if (!r.Registered) { <span class="badge text-bg-warning">@L["unregistered"]</span> }<div class="small text-body-secondary">@Labels.FuelType(r.FuelType) · @r.FuelStationName</div></td>
+                <td class="text-end">@r.OdometerKm.ToString("N0")</td>
+                <td class="text-end">@r.Quantity.ToString("0.00") @Labels.FuelUnit(r.FuelType)</td>
+                <td class="text-end">@r.Rate.ToString("0.00")</td>
+                <td class="text-end">@r.Amount.ToString("N2")@if (r.AmountDifference is not null && r.AmountDifference != 0) { <div class="small text-warning">Δ @r.AmountDifference.Value.ToString("0.00")</div> }</td>
+                <td class="text-end">@(r.DistanceSinceLastKm?.ToString("N0") ?? "—")</td>
+                <td class="text-end">@(r.EfficiencyKmPerUnit?.ToString("0.0") ?? "—")</td>
+                <td>@HtmlHelpers.Badge(Labels.Verification(r.VerificationStatus), Labels.VerificationCss(r.VerificationStatus))
+                    @if (r.AnyCorrected) { <i class="bi bi-pencil-square text-body-secondary" title="@L["Values corrected"]"></i> }</td>
+                <td>@HtmlHelpers.Badge(Labels.Risk(r.RiskLevel) + " (" + r.RiskScore + ")", Labels.RiskCss(r.RiskLevel))
+                    @if (r.OpenAlerts > 0) { <span class="badge text-bg-danger" title="@L["Open fuel alerts"]">@r.OpenAlerts</span> }</td>
+                <td><a asp-action="Details" asp-route-id="@r.FuelTransactionID" class="btn btn-sm btn-outline-primary">@L["Open"]</a></td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+    <div class="card-footer"><partial name="_Pager" model="PagerModel.Of(Model.Rows)" /></div>
+</div>

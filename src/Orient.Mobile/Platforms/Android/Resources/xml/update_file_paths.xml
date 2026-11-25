@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<paths>
+	<!-- APK download folder handed to the package installer. -->
+	<cache-path name="updates" path="updates/" />
+	<!-- Short-lived copies handed read-only to a viewer app (salary slip PDFs, message attachments); deleted afterwards. -->
+	<cache-path name="shared" path="shared/" />
+</paths>

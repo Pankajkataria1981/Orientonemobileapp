@@ -1,0 +1,644 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Dashboard" xml:space="preserve"><value>डैशबोर्ड</value></data>
+  <data name="Overview" xml:space="preserve"><value>अवलोकन</value></data>
+  <data name="Tracking" xml:space="preserve"><value>ट्रैकिंग</value></data>
+  <data name="Operations" xml:space="preserve"><value>संचालन</value></data>
+  <data name="Monitoring" xml:space="preserve"><value>निगरानी</value></data>
+  <data name="Administration" xml:space="preserve"><value>प्रशासन</value></data>
+  <data name="Live Employee Tracking" xml:space="preserve"><value>लाइव कर्मचारी ट्रैकिंग</value></data>
+  <data name="Employee Route History" xml:space="preserve"><value>कर्मचारी मार्ग इतिहास</value></data>
+  <data name="Employee Daily Activity" xml:space="preserve"><value>कर्मचारी दैनिक गतिविधि</value></data>
+  <data name="Attendance Management" xml:space="preserve"><value>उपस्थिति प्रबंधन</value></data>
+  <data name="Visit Dashboard" xml:space="preserve"><value>भेंट डैशबोर्ड</value></data>
+  <data name="Visit History" xml:space="preserve"><value>भेंट इतिहास</value></data>
+  <data name="Visit Planning" xml:space="preserve"><value>भेंट योजना</value></data>
+  <data name="Fuel Management" xml:space="preserve"><value>ईंधन प्रबंधन</value></data>
+  <data name="Vehicle Management" xml:space="preserve"><value>वाहन प्रबंधन</value></data>
+  <data name="Fraud &amp; Exception Alerts" xml:space="preserve"><value>धोखाधड़ी व अपवाद अलर्ट</value></data>
+  <data name="Pending Synchronisation" xml:space="preserve"><value>लंबित सिंक्रनाइज़ेशन</value></data>
+  <data name="Reports &amp; Analytics" xml:space="preserve"><value>रिपोर्ट व विश्लेषण</value></data>
+  <data name="Employee Management" xml:space="preserve"><value>कर्मचारी प्रबंधन</value></data>
+  <data name="Departments" xml:space="preserve"><value>विभाग</value></data>
+  <data name="Reporting Locations" xml:space="preserve"><value>रिपोर्टिंग स्थान</value></data>
+  <data name="Devices" xml:space="preserve"><value>उपकरण</value></data>
+  <data name="Password reset requests" xml:space="preserve"><value>पासवर्ड रीसेट अनुरोध</value></data>
+  <data name="Visit Masters" xml:space="preserve"><value>भेंट मास्टर</value></data>
+  <data name="User Roles &amp; Permissions" xml:space="preserve"><value>उपयोगकर्ता भूमिकाएँ व अनुमतियाँ</value></data>
+  <data name="Settings" xml:space="preserve"><value>सेटिंग्स</value></data>
+  <data name="Company Profile" xml:space="preserve"><value>कंपनी प्रोफ़ाइल</value></data>
+  <data name="App Releases" xml:space="preserve"><value>ऐप रिलीज़</value></data>
+  <data name="Security Audit" xml:space="preserve"><value>सुरक्षा ऑडिट</value></data>
+  <data name="Sign in" xml:space="preserve"><value>साइन इन</value></data>
+  <data name="Sign out" xml:space="preserve"><value>साइन आउट</value></data>
+  <data name="Employee code" xml:space="preserve"><value>कर्मचारी कोड</value></data>
+  <data name="Password" xml:space="preserve"><value>पासवर्ड</value></data>
+  <data name="Change password" xml:space="preserve"><value>पासवर्ड बदलें</value></data>
+  <data name="Current password" xml:space="preserve"><value>वर्तमान पासवर्ड</value></data>
+  <data name="New password" xml:space="preserve"><value>नया पासवर्ड</value></data>
+  <data name="Confirm new password" xml:space="preserve"><value>नए पासवर्ड की पुष्टि करें</value></data>
+  <data name="Administrator Portal" xml:space="preserve"><value>प्रशासक पोर्टल</value></data>
+  <data name="Authorised personnel only. All sign-ins and actions are audited." xml:space="preserve"><value>केवल अधिकृत कर्मियों के लिए। सभी साइन-इन व कार्य ऑडिट किए जाते हैं।</value></data>
+  <data name="You must change your password before continuing." xml:space="preserve"><value>आगे बढ़ने से पहले आपको अपना पासवर्ड बदलना होगा।</value></data>
+  <data name="Language" xml:space="preserve"><value>भाषा</value></data>
+  <data name="Menu" xml:space="preserve"><value>मेनू</value></data>
+  <data name="Main navigation" xml:space="preserve"><value>मुख्य नेविगेशन</value></data>
+  <data name="Dark / light theme" xml:space="preserve"><value>डार्क / लाइट थीम</value></data>
+  <data name="Data scope" xml:space="preserve"><value>डेटा दायरा</value></data>
+  <data name="Support" xml:space="preserve"><value>सहायता</value></data>
+  <data name="Times shown in" xml:space="preserve"><value>समय क्षेत्र</value></data>
+  <data name="Date" xml:space="preserve"><value>तारीख</value></data>
+  <data name="From" xml:space="preserve"><value>से</value></data>
+  <data name="To" xml:space="preserve"><value>तक</value></data>
+  <data name="Department" xml:space="preserve"><value>विभाग</value></data>
+  <data name="Employee" xml:space="preserve"><value>कर्मचारी</value></data>
+  <data name="Vehicle" xml:space="preserve"><value>वाहन</value></data>
+  <data name="Reporting location" xml:space="preserve"><value>रिपोर्टिंग स्थान</value></data>
+  <data name="Location" xml:space="preserve"><value>स्थान</value></data>
+  <data name="Apply" xml:space="preserve"><value>लागू करें</value></data>
+  <data name="Search" xml:space="preserve"><value>खोजें</value></data>
+  <data name="Status" xml:space="preserve"><value>स्थिति</value></data>
+  <data name="Type" xml:space="preserve"><value>प्रकार</value></data>
+  <data name="Category" xml:space="preserve"><value>श्रेणी</value></data>
+  <data name="Verification" xml:space="preserve"><value>सत्यापन</value></data>
+  <data name="Risk" xml:space="preserve"><value>जोखिम</value></data>
+  <data name="Min. risk" xml:space="preserve"><value>न्यूनतम जोखिम</value></data>
+  <data name="Flags" xml:space="preserve"><value>फ़्लैग</value></data>
+  <data name="Open" xml:space="preserve"><value>खोलें</value></data>
+  <data name="Back" xml:space="preserve"><value>वापस</value></data>
+  <data name="Save" xml:space="preserve"><value>सहेजें</value></data>
+  <data name="Cancel" xml:space="preserve"><value>रद्द करें</value></data>
+  <data name="Edit" xml:space="preserve"><value>संपादित करें</value></data>
+  <data name="Details" xml:space="preserve"><value>विवरण</value></data>
+  <data name="Remarks" xml:space="preserve"><value>टिप्पणी</value></data>
+  <data name="Reason" xml:space="preserve"><value>कारण</value></data>
+  <data name="Active" xml:space="preserve"><value>सक्रिय</value></data>
+  <data name="Inactive" xml:space="preserve"><value>निष्क्रिय</value></data>
+  <data name="All" xml:space="preserve"><value>सभी</value></data>
+  <data name="None" xml:space="preserve"><value>कोई नहीं</value></data>
+  <data name="Total" xml:space="preserve"><value>कुल</value></data>
+  <data name="Page" xml:space="preserve"><value>पृष्ठ</value></data>
+  <data name="Time" xml:space="preserve"><value>समय</value></data>
+  <data name="Name" xml:space="preserve"><value>नाम</value></data>
+  <data name="Code" xml:space="preserve"><value>कोड</value></data>
+  <data name="Hindi name" xml:space="preserve"><value>हिंदी नाम</value></data>
+  <data name="Address" xml:space="preserve"><value>पता</value></data>
+  <data name="Latitude" xml:space="preserve"><value>अक्षांश</value></data>
+  <data name="Longitude" xml:space="preserve"><value>देशांतर</value></data>
+  <data name="Radius (m)" xml:space="preserve"><value>त्रिज्या (मी)</value></data>
+  <data name="Evidence" xml:space="preserve"><value>साक्ष्य</value></data>
+  <data name="Approve" xml:space="preserve"><value>स्वीकृत करें</value></data>
+  <data name="Reject" xml:space="preserve"><value>अस्वीकार करें</value></data>
+  <data name="Verify" xml:space="preserve"><value>सत्यापित करें</value></data>
+  <data name="Keep flagged" xml:space="preserve"><value>फ़्लैग रखें</value></data>
+  <data name="Review decision" xml:space="preserve"><value>समीक्षा निर्णय</value></data>
+  <data name="Current status" xml:space="preserve"><value>वर्तमान स्थिति</value></data>
+  <data name="Approval history" xml:space="preserve"><value>अनुमोदन इतिहास</value></data>
+  <data name="Automated rule results" xml:space="preserve"><value>स्वचालित नियम परिणाम</value></data>
+  <data name="Check-in" xml:space="preserve"><value>चेक-इन</value></data>
+  <data name="Check-out" xml:space="preserve"><value>चेक-आउट</value></data>
+  <data name="Duration" xml:space="preserve"><value>अवधि</value></data>
+  <data name="Outcome" xml:space="preserve"><value>परिणाम</value></data>
+  <data name="Party" xml:space="preserve"><value>पार्टी</value></data>
+  <data name="Purpose" xml:space="preserve"><value>उद्देश्य</value></data>
+  <data name="Visit type" xml:space="preserve"><value>भेंट प्रकार</value></data>
+  <data name="Follow-ups" xml:space="preserve"><value>फ़ॉलो-अप</value></data>
+  <data name="Planned" xml:space="preserve"><value>नियोजित</value></data>
+  <data name="Pending" xml:space="preserve"><value>लंबित</value></data>
+  <data name="Completed" xml:space="preserve"><value>पूर्ण</value></data>
+  <data name="In progress" xml:space="preserve"><value>प्रगति में</value></data>
+  <data name="Missed" xml:space="preserve"><value>छूटा</value></data>
+  <data name="Present" xml:space="preserve"><value>उपस्थित</value></data>
+  <data name="Missing" xml:space="preserve"><value>अनुपस्थित</value></data>
+  <data name="Fresh" xml:space="preserve"><value>ताज़ा</value></data>
+  <data name="Stale" xml:space="preserve"><value>पुराना</value></data>
+  <data name="No fix" xml:space="preserve"><value>कोई फ़िक्स नहीं</value></data>
+  <data name="Open alerts" xml:space="preserve"><value>खुले अलर्ट</value></data>
+  <data name="View all" xml:space="preserve"><value>सभी देखें</value></data>
+  <data name="No open alerts." xml:space="preserve"><value>कोई खुला अलर्ट नहीं।</value></data>
+  <data name="Employees on duty" xml:space="preserve"><value>ड्यूटी पर कर्मचारी</value></data>
+  <data name="Attendance today" xml:space="preserve"><value>आज की उपस्थिति</value></data>
+  <data name="Field employees without check-in" xml:space="preserve"><value>बिना चेक-इन वाले फ़ील्ड कर्मचारी</value></data>
+  <data name="Field active · GPS fresh" xml:space="preserve"><value>फ़ील्ड सक्रिय · GPS ताज़ा</value></data>
+  <data name="GPS stale / no fix" xml:space="preserve"><value>GPS पुराना / फ़िक्स नहीं</value></data>
+  <data name="Visits completed" xml:space="preserve"><value>पूर्ण भेंटें</value></data>
+  <data name="Visits pending / in progress" xml:space="preserve"><value>लंबित / प्रगति में भेंटें</value></data>
+  <data name="Fuel transactions" xml:space="preserve"><value>ईंधन लेनदेन</value></data>
+  <data name="Fuel cost today (₹)" xml:space="preserve"><value>आज ईंधन लागत (₹)</value></data>
+  <data name="Pending verification" xml:space="preserve"><value>लंबित सत्यापन</value></data>
+  <data name="Flagged for review" xml:space="preserve"><value>समीक्षा हेतु फ़्लैग</value></data>
+  <data name="Suspicious entries today" xml:space="preserve"><value>आज संदिग्ध प्रविष्टियाँ</value></data>
+  <data name="Open alerts (high/critical)" xml:space="preserve"><value>खुले अलर्ट (उच्च/गंभीर)</value></data>
+  <data name="Devices with sync problems" xml:space="preserve"><value>सिंक समस्या वाले उपकरण</value></data>
+  <data name="Devices pending approval" xml:space="preserve"><value>स्वीकृति हेतु लंबित उपकरण</value></data>
+  <data name="Evidence missing &gt; 1 h" xml:space="preserve"><value>1 घंटे से अधिक लंबित साक्ष्य</value></data>
+  <data name="Last 7 days" xml:space="preserve"><value>पिछले 7 दिन</value></data>
+  <data name="Visits today" xml:space="preserve"><value>आज की भेंटें</value></data>
+  <data name="GPS freshness (on duty)" xml:space="preserve"><value>GPS ताज़गी (ड्यूटी पर)</value></data>
+  <data name="Attendance (field employees)" xml:space="preserve"><value>उपस्थिति (फ़ील्ड कर्मचारी)</value></data>
+  <data name="Alerts are flags for review, not proof of wrongdoing." xml:space="preserve"><value>अलर्ट समीक्षा के लिए संकेत हैं, गलत काम का प्रमाण नहीं।</value></data>
+  <data name="Tracking Active" xml:space="preserve"><value>ट्रैकिंग सक्रिय</value></data>
+  <data name="Location Fresh" xml:space="preserve"><value>स्थान ताज़ा</value></data>
+  <data name="Location Stale" xml:space="preserve"><value>स्थान पुराना</value></data>
+  <data name="Offline" xml:space="preserve"><value>ऑफ़लाइन</value></data>
+  <data name="GPS Unavailable" xml:space="preserve"><value>GPS उपलब्ध नहीं</value></data>
+  <data name="Duty Ended" xml:space="preserve"><value>ड्यूटी समाप्त</value></data>
+  <data name="Search name or code" xml:space="preserve"><value>नाम या कोड खोजें</value></data>
+  <data name="All departments" xml:space="preserve"><value>सभी विभाग</value></data>
+  <data name="All statuses" xml:space="preserve"><value>सभी स्थितियाँ</value></data>
+  <data name="Show on-duty employees only" xml:space="preserve"><value>केवल ड्यूटी पर कर्मचारी दिखाएँ</value></data>
+  <data name="Last update" xml:space="preserve"><value>अंतिम अपडेट</value></data>
+  <data name="Connecting…" xml:space="preserve"><value>कनेक्ट हो रहा है…</value></data>
+  <data name="Last known positions. A position is never shown as current: every marker states how old its last GPS fix is." xml:space="preserve"><value>अंतिम ज्ञात स्थितियाँ। हर मार्कर बताता है कि अंतिम GPS फ़िक्स कितना पुराना है।</value></data>
+  <data name="GPS-estimated distance (not odometer)" xml:space="preserve"><value>GPS-अनुमानित दूरी (ओडोमीटर नहीं)</value></data>
+  <data name="Missing intervals" xml:space="preserve"><value>लुप्त अंतराल</value></data>
+  <data name="Events" xml:space="preserve"><value>घटनाएँ</value></data>
+  <data name="Show" xml:space="preserve"><value>दिखाएँ</value></data>
+  <data name="Duty session" xml:space="preserve"><value>ड्यूटी सत्र</value></data>
+  <data name="Timeline" xml:space="preserve"><value>समयरेखा</value></data>
+  <data name="No activity recorded for this day." xml:space="preserve"><value>इस दिन कोई गतिविधि दर्ज नहीं।</value></data>
+  <data name="Select an employee and a date." xml:space="preserve"><value>कर्मचारी और तारीख चुनें।</value></data>
+  <data name="New employee" xml:space="preserve"><value>नया कर्मचारी</value></data>
+  <data name="Full name" xml:space="preserve"><value>पूरा नाम</value></data>
+  <data name="Designation" xml:space="preserve"><value>पदनाम</value></data>
+  <data name="Manager" xml:space="preserve"><value>प्रबंधक</value></data>
+  <data name="Mobile" xml:space="preserve"><value>मोबाइल</value></data>
+  <data name="E-mail" xml:space="preserve"><value>ई-मेल</value></data>
+  <data name="Roles" xml:space="preserve"><value>भूमिकाएँ</value></data>
+  <data name="Profile" xml:space="preserve"><value>प्रोफ़ाइल</value></data>
+  <data name="Reset password" xml:space="preserve"><value>पासवर्ड रीसेट करें</value></data>
+  <data name="Deactivate" xml:space="preserve"><value>निष्क्रिय करें</value></data>
+  <data name="Reactivate" xml:space="preserve"><value>पुनः सक्रिय करें</value></data>
+  <data name="Temporary password issued" xml:space="preserve"><value>अस्थायी पासवर्ड जारी</value></data>
+  <data name="Reports" xml:space="preserve"><value>रिपोर्ट</value></data>
+  <data name="Run" xml:space="preserve"><value>चलाएँ</value></data>
+  <data name="All reports" xml:space="preserve"><value>सभी रिपोर्ट</value></data>
+  <data name="Attendance" xml:space="preserve"><value>उपस्थिति</value></data>
+  <data name="Visits" xml:space="preserve"><value>भेंटें</value></data>
+  <data name="Fuel" xml:space="preserve"><value>ईंधन</value></data>
+  <data name="Management" xml:space="preserve"><value>प्रबंधन</value></data>
+  <data name="Settings version" xml:space="preserve"><value>सेटिंग्स संस्करण</value></data>
+  <data name="Change history" xml:space="preserve"><value>परिवर्तन इतिहास</value></data>
+  <data name="Overrides" xml:space="preserve"><value>ओवरराइड</value></data>
+  <data name="Value" xml:space="preserve"><value>मान</value></data>
+  <data name="Setting" xml:space="preserve"><value>सेटिंग</value></data>
+  <data name="Verify hash chain" xml:space="preserve"><value>हैश श्रृंखला सत्यापित करें</value></data>
+  <data name="Audit log" xml:space="preserve"><value>ऑडिट लॉग</value></data>
+  <data name="Login audit" xml:space="preserve"><value>लॉगिन ऑडिट</value></data>
+  <data name="Security events" xml:space="preserve"><value>सुरक्षा घटनाएँ</value></data>
+  <data name="Data access log" xml:space="preserve"><value>डेटा एक्सेस लॉग</value></data>
+  <data name="Go to dashboard" xml:space="preserve"><value>डैशबोर्ड पर जाएँ</value></data>
+  <data name="Access denied" xml:space="preserve"><value>प्रवेश वर्जित</value></data>
+  <data name="Not found" xml:space="preserve"><value>नहीं मिला</value></data>
+  <data name="Something went wrong" xml:space="preserve"><value>कुछ गलत हो गया</value></data>
+  <data name="Business date" xml:space="preserve"><value>व्यावसायिक तिथि</value></data>
+  <data name="Generated" xml:space="preserve"><value>तैयार</value></data>
+  <data name="Source" xml:space="preserve"><value>स्रोत</value></data>
+  <data name="Fuel cost (₹)" xml:space="preserve"><value>ईंधन लागत (₹)</value></data>
+  <data name="Logo" xml:space="preserve"><value>लोगो</value></data>
+  <data name="Company name" xml:space="preserve"><value>कंपनी का नाम</value></data>
+  <data name="Upload logo" xml:space="preserve"><value>लोगो अपलोड करें</value></data>
+  <data name="Upload" xml:space="preserve"><value>अपलोड करें</value></data>
+  <data name="Publish" xml:space="preserve"><value>प्रकाशित करें</value></data>
+  <data name="Withdraw" xml:space="preserve"><value>वापस लें</value></data>
+  <data name="Vehicles" xml:space="preserve"><value>वाहन</value></data>
+  <data name="Add vehicle" xml:space="preserve"><value>वाहन जोड़ें</value></data>
+  <data name="Operational alerts" xml:space="preserve"><value>परिचालन अलर्ट</value></data>
+  <data name="Fuel rule alerts" xml:space="preserve"><value>ईंधन नियम अलर्ट</value></data>
+  <data name="Acknowledge" xml:space="preserve"><value>स्वीकार करें</value></data>
+  <data name="Resolve" xml:space="preserve"><value>हल करें</value></data>
+  <data name="Dismiss (false positive)" xml:space="preserve"><value>खारिज करें (गलत संकेत)</value></data>
+  <data name="Daily attendance report" xml:space="preserve"><value>दैनिक उपस्थिति रिपोर्ट</value></data>
+  <data name="Outside geofence only" xml:space="preserve"><value>केवल जियोफ़ेंस से बाहर</value></data>
+  <data name="New assignment" xml:space="preserve"><value>नया असाइनमेंट</value></data>
+  <data name="Reschedule" xml:space="preserve"><value>पुनर्निर्धारित करें</value></data>
+  <data name="A holiday applies to everyone, or only to one department or one unit. Untick Active to remove it." xml:space="preserve"><value>अवकाश सभी पर, या केवल एक विभाग या एक यूनिट पर लागू होता है। हटाने के लिए &quot;सक्रिय&quot; का चिह्न हटाएँ।</value></data>
+  <data name="Accepted by push provider" xml:space="preserve"><value>पुश प्रदाता द्वारा स्वीकार</value></data>
+  <data name="Accepted by the push provider" xml:space="preserve"><value>पुश प्रदाता द्वारा स्वीकार</value></data>
+  <data name="Access audit" xml:space="preserve"><value>एक्सेस ऑडिट</value></data>
+  <data name="Access change history" xml:space="preserve"><value>एक्सेस परिवर्तन इतिहास</value></data>
+  <data name="Access type" xml:space="preserve"><value>एक्सेस प्रकार</value></data>
+  <data name="Access version" xml:space="preserve"><value>एक्सेस संस्करण</value></data>
+  <data name="Account lockouts" xml:space="preserve"><value>खाता लॉकआउट</value></data>
+  <data name="Acknowledged" xml:space="preserve"><value>पावती दी गई</value></data>
+  <data name="Acknowledgment required" xml:space="preserve"><value>पावती आवश्यक</value></data>
+  <data name="Action" xml:space="preserve"><value>कार्रवाई</value></data>
+  <data name="Actions" xml:space="preserve"><value>कार्रवाइयाँ</value></data>
+  <data name="Active employees" xml:space="preserve"><value>सक्रिय कर्मचारी</value></data>
+  <data name="Active employees with a card number but no available slip for the month (in your data scope)." xml:space="preserve"><value>कार्ड नंबर वाले सक्रिय कर्मचारी जिनकी इस माह की वेतन पर्ची उपलब्ध नहीं है (आपके डेटा दायरे में)।</value></data>
+  <data name="Active users" xml:space="preserve"><value>सक्रिय उपयोगकर्ता</value></data>
+  <data name="Actor" xml:space="preserve"><value>कर्ता</value></data>
+  <data name="Add" xml:space="preserve"><value>जोड़ें</value></data>
+  <data name="Add members" xml:space="preserve"><value>सदस्य जोड़ें</value></data>
+  <data name="Add or change an override" xml:space="preserve"><value>ओवरराइड जोड़ें या बदलें</value></data>
+  <data name="Add unit" xml:space="preserve"><value>यूनिट जोड़ें</value></data>
+  <data name="Adjustment (+ / − days)" xml:space="preserve"><value>समायोजन (+ / − दिन)</value></data>
+  <data name="Adjustments" xml:space="preserve"><value>समायोजन</value></data>
+  <data name="Admin view" xml:space="preserve"><value>एडमिन दृश्य</value></data>
+  <data name="Alert" xml:space="preserve"><value>अलर्ट</value></data>
+  <data name="Alert about yourself: another administrator must act." xml:space="preserve"><value>आपके बारे में अलर्ट: किसी अन्य प्रशासक को कार्रवाई करनी होगी।</value></data>
+  <data name="Alerts" xml:space="preserve"><value>अलर्ट</value></data>
+  <data name="Alerts are indicators for review, not proof. Remarks are required to resolve or dismiss." xml:space="preserve"><value>अलर्ट समीक्षा के संकेत हैं, प्रमाण नहीं। हल करने या खारिज करने के लिए टिप्पणी आवश्यक है।</value></data>
+  <data name="All active employees" xml:space="preserve"><value>सभी सक्रिय कर्मचारी</value></data>
+  <data name="Allow backdated" xml:space="preserve"><value>पिछली तारीख की अनुमति</value></data>
+  <data name="Allow negative balance" xml:space="preserve"><value>ऋणात्मक शेष की अनुमति</value></data>
+  <data name="Allowed targets for you" xml:space="preserve"><value>आपके लिए अनुमत लक्ष्य</value></data>
+  <data name="An employee belongs to at most one unit; assigning moves the employee from any previous unit." xml:space="preserve"><value>एक कर्मचारी अधिकतम एक यूनिट में होता है; असाइन करने पर कर्मचारी पिछली यूनिट से हट जाता है।</value></data>
+  <data name="App" xml:space="preserve"><value>ऐप</value></data>
+  <data name="AppAuditLog is append-only and SHA-256 hash-chained; any modified or deleted row breaks the chain." xml:space="preserve"><value>AppAuditLog केवल-जोड़ने योग्य और SHA-256 हैश-श्रृंखलित है; कोई भी बदली या हटाई गई पंक्ति श्रृंखला तोड़ देती है।</value></data>
+  <data name="Applied on" xml:space="preserve"><value>आवेदन तिथि</value></data>
+  <data name="Applies to" xml:space="preserve"><value>लागू होता है</value></data>
+  <data name="Approval hierarchy" xml:space="preserve"><value>अनुमोदन पदानुक्रम</value></data>
+  <data name="Approved" xml:space="preserve"><value>स्वीकृत</value></data>
+  <data name="Approver" xml:space="preserve"><value>अनुमोदक</value></data>
+  <data name="Ask for clarification" xml:space="preserve"><value>स्पष्टीकरण माँगें</value></data>
+  <data name="Assign" xml:space="preserve"><value>असाइन करें</value></data>
+  <data name="Assign employees" xml:space="preserve"><value>कर्मचारी असाइन करें</value></data>
+  <data name="Assignments" xml:space="preserve"><value>असाइनमेंट</value></data>
+  <data name="Attachment" xml:space="preserve"><value>संलग्नक</value></data>
+  <data name="Attachment (JPEG, PNG or PDF, max. 10 MB)" xml:space="preserve"><value>संलग्नक (JPEG, PNG या PDF, अधिकतम 10 MB)</value></data>
+  <data name="Attachment required after (days)" xml:space="preserve"><value>इतने दिनों के बाद संलग्नक आवश्यक</value></data>
+  <data name="Attachments" xml:space="preserve"><value>संलग्नक</value></data>
+  <data name="Attendance anomalies" xml:space="preserve"><value>उपस्थिति विसंगतियाँ</value></data>
+  <data name="Audit" xml:space="preserve"><value>ऑडिट</value></data>
+  <data name="Available" xml:space="preserve"><value>उपलब्ध</value></data>
+  <data name="Balances exist only where HR has set or imported them; the app shows 'not maintained' otherwise. Available = opening + adjustments − approved leave." xml:space="preserve"><value>शेष केवल वहीं होते हैं जहाँ HR ने उन्हें सेट या आयात किया है; अन्यथा ऐप &quot;संधारित नहीं&quot; दिखाता है। उपलब्ध = प्रारंभिक + समायोजन − स्वीकृत अवकाश।</value></data>
+  <data name="Broadcast" xml:space="preserve"><value>प्रसारण</value></data>
+  <data name="Broadcast report" xml:space="preserve"><value>प्रसारण रिपोर्ट</value></data>
+  <data name="Broadcasts" xml:space="preserve"><value>प्रसारण</value></data>
+  <data name="Browser" xml:space="preserve"><value>ब्राउज़र</value></data>
+  <data name="By" xml:space="preserve"><value>द्वारा</value></data>
+  <data name="CSV import of opening balances" xml:space="preserve"><value>प्रारंभिक शेष का CSV आयात</value></data>
+  <data name="Cancel broadcast" xml:space="preserve"><value>प्रसारण रद्द करें</value></data>
+  <data name="Cancel this scheduled broadcast?" xml:space="preserve"><value>यह निर्धारित प्रसारण रद्द करें?</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>रद्द</value></data>
+  <data name="Card no. (empty = clear)" xml:space="preserve"><value>कार्ड नं. (खाली = हटाएँ)</value></data>
+  <data name="Card number" xml:space="preserve"><value>कार्ड नंबर</value></data>
+  <data name="Card number (matches the slip file names) and date of birth used for the employee's verification in the app. The date of joining is maintained in Employee Management. Values are never written to the audit log; dates of birth are never listed." xml:space="preserve"><value>कार्ड नंबर (पर्ची फ़ाइल नामों से मेल खाता है) और जन्म तिथि ऐप में कर्मचारी के सत्यापन के लिए उपयोग होते हैं। कार्यग्रहण तिथि कर्मचारी प्रबंधन में रखी जाती है। मान कभी ऑडिट लॉग में नहीं लिखे जाते; जन्म तिथियाँ कभी सूची में नहीं दिखाई जातीं।</value></data>
+  <data name="Central audit chain (AppAuditEvent) is VALID" xml:space="preserve"><value>केंद्रीय ऑडिट श्रृंखला (AppAuditEvent) वैध है</value></data>
+  <data name="Central audit chain is BROKEN" xml:space="preserve"><value>केंद्रीय ऑडिट श्रृंखला टूटी हुई है</value></data>
+  <data name="Chain is BROKEN" xml:space="preserve"><value>श्रृंखला टूटी हुई है</value></data>
+  <data name="Chain is VALID" xml:space="preserve"><value>श्रृंखला वैध है</value></data>
+  <data name="Change" xml:space="preserve"><value>बदलें</value></data>
+  <data name="Change card number" xml:space="preserve"><value>कार्ड नंबर बदलें</value></data>
+  <data name="Change date of birth" xml:space="preserve"><value>जन्म तिथि बदलें</value></data>
+  <data name="Changed" xml:space="preserve"><value>बदला गया</value></data>
+  <data name="Changed by" xml:space="preserve"><value>बदलने वाले</value></data>
+  <data name="Changes apply to new requests and are sent to the app with the leave masters. Records are deactivated, never deleted." xml:space="preserve"><value>परिवर्तन नए अनुरोधों पर लागू होते हैं और अवकाश मास्टर के साथ ऐप को भेजे जाते हैं। रिकॉर्ड निष्क्रिय किए जाते हैं, कभी हटाए नहीं जाते।</value></data>
+  <data name="Channel" xml:space="preserve"><value>चैनल</value></data>
+  <data name="Clarification requested" xml:space="preserve"><value>स्पष्टीकरण माँगा गया</value></data>
+  <data name="Clarification required" xml:space="preserve"><value>स्पष्टीकरण आवश्यक</value></data>
+  <data name="Code entered" xml:space="preserve"><value>दर्ज कोड</value></data>
+  <data name="Code, name or card number" xml:space="preserve"><value>कोड, नाम या कार्ड नंबर</value></data>
+  <data name="Connectivity" xml:space="preserve"><value>कनेक्टिविटी</value></data>
+  <data name="Connectivity gaps" xml:space="preserve"><value>कनेक्टिविटी अंतराल</value></data>
+  <data name="Connectivity losses are shown as 'Connectivity interrupted — reason not confirmed'. Device and GPS indicators are not proof of manipulation. Device time is the phone's clock; server time is when the server received the event." xml:space="preserve"><value>कनेक्टिविटी हानि &quot;कनेक्टिविटी बाधित — कारण की पुष्टि नहीं&quot; के रूप में दिखाई जाती है। डिवाइस और GPS संकेतक हेरफेर का प्रमाण नहीं हैं। डिवाइस समय फ़ोन की घड़ी है; सर्वर समय वह है जब सर्वर को घटना मिली।</value></data>
+  <data name="Content" xml:space="preserve"><value>सामग्री</value></data>
+  <data name="Create" xml:space="preserve"><value>बनाएँ</value></data>
+  <data name="Critical" xml:space="preserve"><value>गंभीर</value></data>
+  <data name="Ctrl / Shift + click to select several." xml:space="preserve"><value>कई चुनने के लिए Ctrl / Shift + क्लिक करें।</value></data>
+  <data name="Damaged" xml:space="preserve"><value>क्षतिग्रस्त</value></data>
+  <data name="Data scope: all = organisation, dept = own department, team = the whole reporting hierarchy below the user, self = own records." xml:space="preserve"><value>डेटा दायरा: all = संगठन, dept = अपना विभाग, team = उपयोगकर्ता के नीचे का पूरा रिपोर्टिंग पदानुक्रम, self = अपने रिकॉर्ड।</value></data>
+  <data name="Date of birth" xml:space="preserve"><value>जन्म तिथि</value></data>
+  <data name="Date of joining" xml:space="preserve"><value>कार्यग्रहण तिथि</value></data>
+  <data name="Days" xml:space="preserve"><value>दिन</value></data>
+  <data name="Deactivate this group?" xml:space="preserve"><value>यह समूह निष्क्रिय करें?</value></data>
+  <data name="Decided" xml:space="preserve"><value>निर्णय तिथि</value></data>
+  <data name="Decision" xml:space="preserve"><value>निर्णय</value></data>
+  <data name="Default type" xml:space="preserve"><value>डिफ़ॉल्ट प्रकार</value></data>
+  <data name="Delivered" xml:space="preserve"><value>पहुँचा</value></data>
+  <data name="Delivered (fetched by app)" xml:space="preserve"><value>पहुँचा (ऐप ने प्राप्त किया)</value></data>
+  <data name="Delivered = fetched by the app. Acceptance by the push provider is shown separately and is neither delivery nor read." xml:space="preserve"><value>पहुँचा = ऐप ने प्राप्त किया। पुश प्रदाता द्वारा स्वीकृति अलग दिखाई जाती है और वह न पहुँचना है न पढ़ना।</value></data>
+  <data name="Delivered = the app fetched the message. Read / acknowledged times are the phone's clock." xml:space="preserve"><value>पहुँचा = ऐप ने संदेश प्राप्त किया। पढ़ने / पावती का समय फ़ोन की घड़ी के अनुसार है।</value></data>
+  <data name="Delivery" xml:space="preserve"><value>वितरण</value></data>
+  <data name="Delivery reports need the permission broadcast.reports." xml:space="preserve"><value>वितरण रिपोर्ट के लिए broadcast.reports अनुमति आवश्यक है।</value></data>
+  <data name="Denied" xml:space="preserve"><value>अस्वीकृत (पहुँच)</value></data>
+  <data name="Deny" xml:space="preserve"><value>निषेध</value></data>
+  <data name="Department (for Department scope)" xml:space="preserve"><value>विभाग (विभाग दायरे के लिए)</value></data>
+  <data name="Department (for Department)" xml:space="preserve"><value>विभाग (विभाग के लिए)</value></data>
+  <data name="Description" xml:space="preserve"><value>विवरण</value></data>
+  <data name="Device" xml:space="preserve"><value>डिवाइस</value></data>
+  <data name="Device id" xml:space="preserve"><value>डिवाइस आईडी</value></data>
+  <data name="Device time" xml:space="preserve"><value>डिवाइस समय</value></data>
+  <data name="Dismissed" xml:space="preserve"><value>खारिज</value></data>
+  <data name="Do not modify anything; inform IT security (see SOP)." xml:space="preserve"><value>कुछ भी न बदलें; IT सुरक्षा को सूचित करें (SOP देखें)।</value></data>
+  <data name="Download (audited)" xml:space="preserve"><value>डाउनलोड (ऑडिट किया जाता है)</value></data>
+  <data name="Duplicates" xml:space="preserve"><value>डुप्लिकेट</value></data>
+  <data name="Duty" xml:space="preserve"><value>ड्यूटी</value></data>
+  <data name="Effect" xml:space="preserve"><value>प्रभाव</value></data>
+  <data name="Effective" xml:space="preserve"><value>प्रभावी</value></data>
+  <data name="Effective data scope" xml:space="preserve"><value>प्रभावी डेटा दायरा</value></data>
+  <data name="Effective permissions = role grants + active grant overrides − active deny overrides. A deny always wins. You can only grant what you hold yourself; only a SuperAdmin can change a SuperAdmin." xml:space="preserve"><value>प्रभावी अनुमतियाँ = भूमिका अनुदान + सक्रिय अनुदान ओवरराइड − सक्रिय निषेध ओवरराइड। निषेध सदा प्रभावी रहता है। आप केवल वही दे सकते हैं जो आपके पास है; केवल SuperAdmin ही SuperAdmin को बदल सकता है।</value></data>
+  <data name="Eligibility" xml:space="preserve"><value>पात्रता</value></data>
+  <data name="Eligible" xml:space="preserve"><value>पात्र</value></data>
+  <data name="Emergency" xml:space="preserve"><value>आपातकालीन</value></data>
+  <data name="Emergency broadcasts always require acknowledgment. Phones show the message after their next sync or push; delivery to a phone is never guaranteed while it is offline." xml:space="preserve"><value>आपातकालीन प्रसारण में सदा पावती आवश्यक है। फ़ोन अगले सिंक या पुश के बाद संदेश दिखाते हैं; ऑफ़लाइन फ़ोन तक वितरण की कोई गारंटी नहीं है।</value></data>
+  <data name="Employee (for Employee scope)" xml:space="preserve"><value>कर्मचारी (कर्मचारी दायरे के लिए)</value></data>
+  <data name="Employee (for Employee)" xml:space="preserve"><value>कर्मचारी (कर्मचारी के लिए)</value></data>
+  <data name="Employee Access" xml:space="preserve"><value>कर्मचारी एक्सेस</value></data>
+  <data name="Employee verification attempts (card number / DOB / DOJ). Submitted values are never stored; the failure reason is internal only." xml:space="preserve"><value>कर्मचारी सत्यापन प्रयास (कार्ड नंबर / जन्म तिथि / कार्यग्रहण तिथि)। जमा किए गए मान कभी संग्रहीत नहीं होते; विफलता का कारण केवल आंतरिक है।</value></data>
+  <data name="Employees" xml:space="preserve"><value>कर्मचारी</value></data>
+  <data name="Empty = no limit. Global rules (short leave, backdating, approval levels, holiday calculation) are in Settings → Leave." xml:space="preserve"><value>खाली = कोई सीमा नहीं। वैश्विक नियम (अल्प अवकाश, पिछली तारीख, अनुमोदन स्तर, अवकाश गणना) सेटिंग्स → Leave में हैं।</value></data>
+  <data name="Entity" xml:space="preserve"><value>इकाई</value></data>
+  <data name="Entity id" xml:space="preserve"><value>इकाई आईडी</value></data>
+  <data name="Entity type" xml:space="preserve"><value>इकाई प्रकार</value></data>
+  <data name="Entry" xml:space="preserve"><value>प्रविष्टि</value></data>
+  <data name="Error" xml:space="preserve"><value>त्रुटि</value></data>
+  <data name="Event" xml:space="preserve"><value>घटना</value></data>
+  <data name="Event type" xml:space="preserve"><value>घटना प्रकार</value></data>
+  <data name="Every change goes through usp_AppSettings_Set (validation, history, version bump)." xml:space="preserve"><value>हर परिवर्तन usp_AppSettings_Set से होता है (सत्यापन, इतिहास, संस्करण वृद्धि)।</value></data>
+  <data name="Every opening of an attachment is audited." xml:space="preserve"><value>संलग्नक को हर बार खोलना ऑडिट किया जाता है।</value></data>
+  <data name="Everyone" xml:space="preserve"><value>सभी</value></data>
+  <data name="Expire now" xml:space="preserve"><value>अभी समाप्त करें</value></data>
+  <data name="Expire this broadcast now?" xml:space="preserve"><value>यह प्रसारण अभी समाप्त करें?</value></data>
+  <data name="Expired" xml:space="preserve"><value>समाप्त</value></data>
+  <data name="Expired overrides are kept for information and removed at the next save." xml:space="preserve"><value>समाप्त ओवरराइड जानकारी हेतु रखे जाते हैं और अगली बार सहेजने पर हट जाते हैं।</value></data>
+  <data name="Expires (optional)" xml:space="preserve"><value>समाप्ति (वैकल्पिक)</value></data>
+  <data name="Extra departments" xml:space="preserve"><value>अतिरिक्त विभाग</value></data>
+  <data name="Extra units" xml:space="preserve"><value>अतिरिक्त यूनिट</value></data>
+  <data name="Failed" xml:space="preserve"><value>विफल</value></data>
+  <data name="Failure" xml:space="preserve"><value>विफलता</value></data>
+  <data name="Failure reason (internal)" xml:space="preserve"><value>विफलता का कारण (आंतरिक)</value></data>
+  <data name="File" xml:space="preserve"><value>फ़ाइल</value></data>
+  <data name="File names: &lt;CardNumber&gt;_&lt;YYYY&gt;-&lt;MM&gt;.pdf or &lt;CardNumber&gt;_&lt;YYYYMM&gt;.pdf. A re-import of a month creates a new version; the previous file is kept." xml:space="preserve"><value>फ़ाइल नाम: &lt;CardNumber&gt;_&lt;YYYY&gt;-&lt;MM&gt;.pdf या &lt;CardNumber&gt;_&lt;YYYYMM&gt;.pdf। किसी माह का पुनः आयात नया संस्करण बनाता है; पिछली फ़ाइल रखी जाती है।</value></data>
+  <data name="Files stay in the folder; only the top level of the folder is read." xml:space="preserve"><value>फ़ाइलें फ़ोल्डर में ही रहती हैं; केवल फ़ोल्डर का शीर्ष स्तर पढ़ा जाता है।</value></data>
+  <data name="First broken AuditID" xml:space="preserve"><value>पहला टूटा AuditID</value></data>
+  <data name="First broken row" xml:space="preserve"><value>पहली टूटी पंक्ति</value></data>
+  <data name="From AuditID (optional)" xml:space="preserve"><value>AuditID से (वैकल्पिक)</value></data>
+  <data name="From the tamper-evident central audit trail (AppAuditEvent, module Access). Latest 500 entries." xml:space="preserve"><value>छेड़छाड़-प्रकट केंद्रीय ऑडिट ट्रेल से (AppAuditEvent, मॉड्यूल Access)। नवीनतम 500 प्रविष्टियाँ।</value></data>
+  <data name="Fuel verification exceptions" xml:space="preserve"><value>ईंधन सत्यापन अपवाद</value></data>
+  <data name="Full day" xml:space="preserve"><value>पूरा दिन</value></data>
+  <data name="GPS gaps during duty" xml:space="preserve"><value>ड्यूटी के दौरान GPS अंतराल</value></data>
+  <data name="GpsIntegrity" xml:space="preserve"><value>GPS अखंडता</value></data>
+  <data name="Grant" xml:space="preserve"><value>अनुदान</value></data>
+  <data name="Group" xml:space="preserve"><value>समूह</value></data>
+  <data name="Group name" xml:space="preserve"><value>समूह का नाम</value></data>
+  <data name="Groups" xml:space="preserve"><value>समूह</value></data>
+  <data name="HR override: approve" xml:space="preserve"><value>HR ओवरराइड: स्वीकृत करें</value></data>
+  <data name="HR override: approved" xml:space="preserve"><value>HR ओवरराइड: स्वीकृत</value></data>
+  <data name="HR override: reject" xml:space="preserve"><value>HR ओवरराइड: अस्वीकार करें</value></data>
+  <data name="HR override: rejected" xml:space="preserve"><value>HR ओवरराइड: अस्वीकृत</value></data>
+  <data name="Head row hash" xml:space="preserve"><value>अंतिम पंक्ति हैश</value></data>
+  <data name="High" xml:space="preserve"><value>उच्च</value></data>
+  <data name="Holidays" xml:space="preserve"><value>अवकाश दिवस</value></data>
+  <data name="IP address" xml:space="preserve"><value>IP पता</value></data>
+  <data name="Import" xml:space="preserve"><value>आयात करें</value></data>
+  <data name="Import a zip file" xml:space="preserve"><value>zip फ़ाइल आयात करें</value></data>
+  <data name="Import all PDF files of this folder?" xml:space="preserve"><value>इस फ़ोल्डर की सभी PDF फ़ाइलें आयात करें?</value></data>
+  <data name="Import batch" xml:space="preserve"><value>आयात बैच</value></data>
+  <data name="Import from the server folder" xml:space="preserve"><value>सर्वर फ़ोल्डर से आयात</value></data>
+  <data name="Import result" xml:space="preserve"><value>आयात परिणाम</value></data>
+  <data name="Import the salary slips in this zip file?" xml:space="preserve"><value>इस zip फ़ाइल की वेतन पर्चियाँ आयात करें?</value></data>
+  <data name="Important" xml:space="preserve"><value>महत्वपूर्ण</value></data>
+  <data name="Imported" xml:space="preserve"><value>आयातित</value></data>
+  <data name="Info" xml:space="preserve"><value>सूचना</value></data>
+  <data name="Inherited" xml:space="preserve"><value>विरासत में</value></data>
+  <data name="Inherited = from an active role. Valid until = inclusive date, empty = no expiry." xml:space="preserve"><value>विरासत में = सक्रिय भूमिका से। तक मान्य = सम्मिलित तिथि, खाली = कोई समाप्ति नहीं।</value></data>
+  <data name="Invalid" xml:space="preserve"><value>अमान्य</value></data>
+  <data name="Investigate this employee" xml:space="preserve"><value>इस कर्मचारी की जाँच करें</value></data>
+  <data name="Kind" xml:space="preserve"><value>प्रकार</value></data>
+  <data name="Last attempt" xml:space="preserve"><value>अंतिम प्रयास</value></data>
+  <data name="Last change" xml:space="preserve"><value>अंतिम परिवर्तन</value></data>
+  <data name="Last error" xml:space="preserve"><value>अंतिम त्रुटि</value></data>
+  <data name="Last seen" xml:space="preserve"><value>अंतिम बार देखा</value></data>
+  <data name="Leave" xml:space="preserve"><value>अवकाश</value></data>
+  <data name="Leave &amp; HR" xml:space="preserve"><value>अवकाश और HR</value></data>
+  <data name="Leave Balances" xml:space="preserve"><value>अवकाश शेष</value></data>
+  <data name="Leave Masters" xml:space="preserve"><value>अवकाश मास्टर</value></data>
+  <data name="Leave Requests" xml:space="preserve"><value>अवकाश अनुरोध</value></data>
+  <data name="Leave request" xml:space="preserve"><value>अवकाश अनुरोध</value></data>
+  <data name="Leave type" xml:space="preserve"><value>अवकाश प्रकार</value></data>
+  <data name="Leave types" xml:space="preserve"><value>अवकाश प्रकार</value></data>
+  <data name="Ledger" xml:space="preserve"><value>खाता बही</value></data>
+  <data name="Level" xml:space="preserve"><value>स्तर</value></data>
+  <data name="Line" xml:space="preserve"><value>पंक्ति</value></data>
+  <data name="Locked" xml:space="preserve"><value>लॉक</value></data>
+  <data name="Login" xml:space="preserve"><value>लॉगिन</value></data>
+  <data name="Login failures" xml:space="preserve"><value>लॉगिन विफलताएँ</value></data>
+  <data name="Manage access" xml:space="preserve"><value>एक्सेस प्रबंधित करें</value></data>
+  <data name="Marriage for" xml:space="preserve"><value>विवाह किसका</value></data>
+  <data name="Max backdated days" xml:space="preserve"><value>अधिकतम पिछले दिन</value></data>
+  <data name="Max days per request" xml:space="preserve"><value>प्रति अनुरोध अधिकतम दिन</value></data>
+  <data name="Max. zip size" xml:space="preserve"><value>अधिकतम zip आकार</value></data>
+  <data name="Medical: visible only to HR and the employee" xml:space="preserve"><value>चिकित्सा: केवल HR और कर्मचारी को दिखाई देता है</value></data>
+  <data name="Members" xml:space="preserve"><value>सदस्य</value></data>
+  <data name="Merged from the central audit trail, login audit, security events, connectivity events, GPS integrity events (device-reported / server-derived), device security indicators and alerts. Connectivity interrupted — reason not confirmed." xml:space="preserve"><value>केंद्रीय ऑडिट ट्रेल, लॉगिन ऑडिट, सुरक्षा घटनाओं, कनेक्टिविटी घटनाओं, GPS अखंडता घटनाओं (डिवाइस-रिपोर्टेड / सर्वर-व्युत्पन्न), डिवाइस सुरक्षा संकेतकों और अलर्ट से संयोजित। कनेक्टिविटी बाधित — कारण की पुष्टि नहीं।</value></data>
+  <data name="Message" xml:space="preserve"><value>संदेश</value></data>
+  <data name="Min. advance days" xml:space="preserve"><value>न्यूनतम अग्रिम दिन</value></data>
+  <data name="Min. severity" xml:space="preserve"><value>न्यूनतम गंभीरता</value></data>
+  <data name="Missing slips" xml:space="preserve"><value>गुम पर्चियाँ</value></data>
+  <data name="Month" xml:space="preserve"><value>माह</value></data>
+  <data name="New" xml:space="preserve"><value>नया</value></data>
+  <data name="New broadcast" xml:space="preserve"><value>नया प्रसारण</value></data>
+  <data name="New group" xml:space="preserve"><value>नया समूह</value></data>
+  <data name="New role" xml:space="preserve"><value>नई भूमिका</value></data>
+  <data name="No" xml:space="preserve"><value>नहीं</value></data>
+  <data name="No access changes in this period." xml:space="preserve"><value>इस अवधि में कोई एक्सेस परिवर्तन नहीं।</value></data>
+  <data name="No actions for this status." xml:space="preserve"><value>इस स्थिति के लिए कोई कार्रवाई नहीं।</value></data>
+  <data name="No attachments visible to you. Medical (restricted) documents are shown only to HR (leave.admin)." xml:space="preserve"><value>आपको कोई संलग्नक दिखाई नहीं देता। चिकित्सा (प्रतिबंधित) दस्तावेज़ केवल HR (leave.admin) को दिखाए जाते हैं।</value></data>
+  <data name="No balances maintained for this selection." xml:space="preserve"><value>इस चयन के लिए कोई शेष संधारित नहीं।</value></data>
+  <data name="No broadcasts yet." xml:space="preserve"><value>अभी तक कोई प्रसारण नहीं।</value></data>
+  <data name="No decisions yet." xml:space="preserve"><value>अभी तक कोई निर्णय नहीं।</value></data>
+  <data name="No eligibility records." xml:space="preserve"><value>कोई पात्रता रिकॉर्ड नहीं।</value></data>
+  <data name="No employees in this unit." xml:space="preserve"><value>इस यूनिट में कोई कर्मचारी नहीं।</value></data>
+  <data name="No employees match the filters." xml:space="preserve"><value>फ़िल्टर से कोई कर्मचारी मेल नहीं खाता।</value></data>
+  <data name="No entries." xml:space="preserve"><value>कोई प्रविष्टि नहीं।</value></data>
+  <data name="No events for this selection." xml:space="preserve"><value>इस चयन के लिए कोई घटना नहीं।</value></data>
+  <data name="No explicit approvers: the reporting manager chain is used." xml:space="preserve"><value>कोई स्पष्ट अनुमोदक नहीं: रिपोर्टिंग प्रबंधक श्रृंखला उपयोग होती है।</value></data>
+  <data name="No groups yet." xml:space="preserve"><value>अभी तक कोई समूह नहीं।</value></data>
+  <data name="No imports yet." xml:space="preserve"><value>अभी तक कोई आयात नहीं।</value></data>
+  <data name="No leave requests match the filters." xml:space="preserve"><value>फ़िल्टर से कोई अवकाश अनुरोध मेल नहीं खाता।</value></data>
+  <data name="No ledger entries." xml:space="preserve"><value>कोई खाता प्रविष्टि नहीं।</value></data>
+  <data name="No members." xml:space="preserve"><value>कोई सदस्य नहीं।</value></data>
+  <data name="No missing slips." xml:space="preserve"><value>कोई गुम पर्ची नहीं।</value></data>
+  <data name="No open security alerts." xml:space="preserve"><value>कोई खुला सुरक्षा अलर्ट नहीं।</value></data>
+  <data name="No overrides." xml:space="preserve"><value>कोई ओवरराइड नहीं।</value></data>
+  <data name="No purpose requires eligibility. Tick Eligibility on a purpose (e.g. Maternity) first." xml:space="preserve"><value>किसी उद्देश्य में पात्रता आवश्यक नहीं। पहले किसी उद्देश्य (जैसे मातृत्व) पर पात्रता चिह्नित करें।</value></data>
+  <data name="No salary slips match the filters." xml:space="preserve"><value>फ़िल्टर से कोई वेतन पर्ची मेल नहीं खाती।</value></data>
+  <data name="No security events." xml:space="preserve"><value>कोई सुरक्षा घटना नहीं।</value></data>
+  <data name="No units defined." xml:space="preserve"><value>कोई यूनिट परिभाषित नहीं।</value></data>
+  <data name="Normal" xml:space="preserve"><value>सामान्य</value></data>
+  <data name="Old" xml:space="preserve"><value>पुराना</value></data>
+  <data name="Old / new values" xml:space="preserve"><value>पुराने / नए मान</value></data>
+  <data name="Old → new values" xml:space="preserve"><value>पुराने → नए मान</value></data>
+  <data name="Only employees in your data scope are listed." xml:space="preserve"><value>केवल आपके डेटा दायरे के कर्मचारी सूचीबद्ध हैं।</value></data>
+  <data name="Only employees with missing data" xml:space="preserve"><value>केवल अधूरे डेटा वाले कर्मचारी</value></data>
+  <data name="Only the sender or broadcast.admin can cancel / expire." xml:space="preserve"><value>केवल प्रेषक या broadcast.admin रद्द / समाप्त कर सकते हैं।</value></data>
+  <data name="Only types that track a balance get opening balances and ledger debits on approval." xml:space="preserve"><value>केवल शेष ट्रैक करने वाले प्रकारों को प्रारंभिक शेष और स्वीकृति पर खाता नामे मिलते हैं।</value></data>
+  <data name="Only users with the all data scope may add departments or units." xml:space="preserve"><value>केवल &quot;all&quot; डेटा दायरे वाले उपयोगकर्ता विभाग या यूनिट जोड़ सकते हैं।</value></data>
+  <data name="Open a group to see and edit its members." xml:space="preserve"><value>सदस्य देखने और संपादित करने के लिए समूह खोलें।</value></data>
+  <data name="Open security alerts" xml:space="preserve"><value>खुले सुरक्षा अलर्ट</value></data>
+  <data name="Opening" xml:space="preserve"><value>प्रारंभिक</value></data>
+  <data name="Opening or downloading a slip here is recorded in the salary-slip access audit and the central audit trail." xml:space="preserve"><value>यहाँ पर्ची खोलना या डाउनलोड करना वेतन-पर्ची एक्सेस ऑडिट और केंद्रीय ऑडिट ट्रेल में दर्ज होता है।</value></data>
+  <data name="Opening rows record changes of the opening value (old → new in the reason) and carry 0 days; the opening value itself is the balance row." xml:space="preserve"><value>प्रारंभिक पंक्तियाँ प्रारंभिक मान के परिवर्तन दर्ज करती हैं (कारण में पुराना → नया) और 0 दिन रखती हैं; प्रारंभिक मान स्वयं शेष पंक्ति में है।</value></data>
+  <data name="Opening this dashboard is recorded in the audit trail." xml:space="preserve"><value>यह डैशबोर्ड खोलना ऑडिट ट्रेल में दर्ज होता है।</value></data>
+  <data name="Organisation" xml:space="preserve"><value>संगठन</value></data>
+  <data name="Organisation default" xml:space="preserve"><value>संगठन डिफ़ॉल्ट</value></data>
+  <data name="Organisation group" xml:space="preserve"><value>संगठन समूह</value></data>
+  <data name="Override" xml:space="preserve"><value>ओवरराइड</value></data>
+  <data name="Owner" xml:space="preserve"><value>स्वामी</value></data>
+  <data name="PDFs with active content are refused." xml:space="preserve"><value>सक्रिय सामग्री वाली PDF अस्वीकार की जाती हैं।</value></data>
+  <data name="Pending approval" xml:space="preserve"><value>अनुमोदन लंबित</value></data>
+  <data name="Permission" xml:space="preserve"><value>अनुमति</value></data>
+  <data name="Permission changes" xml:space="preserve"><value>अनुमति परिवर्तन</value></data>
+  <data name="Permission matrix" xml:space="preserve"><value>अनुमति मैट्रिक्स</value></data>
+  <data name="Permissions" xml:space="preserve"><value>अनुमतियाँ</value></data>
+  <data name="Person" xml:space="preserve"><value>व्यक्ति</value></data>
+  <data name="Policies" xml:space="preserve"><value>नीतियाँ</value></data>
+  <data name="Precedence: Employee override → Department override → Global." xml:space="preserve"><value>प्राथमिकता: कर्मचारी ओवरराइड → विभाग ओवरराइड → वैश्विक।</value></data>
+  <data name="Priority" xml:space="preserve"><value>प्राथमिकता</value></data>
+  <data name="Problem" xml:space="preserve"><value>समस्या</value></data>
+  <data name="Purposes" xml:space="preserve"><value>उद्देश्य</value></data>
+  <data name="Read" xml:space="preserve"><value>पढ़ा</value></data>
+  <data name="Reason (e.g. opening balances from payroll)" xml:space="preserve"><value>कारण (जैसे पेरोल से प्रारंभिक शेष)</value></data>
+  <data name="Reason for change" xml:space="preserve"><value>परिवर्तन का कारण</value></data>
+  <data name="Reason for this change" xml:space="preserve"><value>इस परिवर्तन का कारण</value></data>
+  <data name="Received" xml:space="preserve"><value>प्राप्त</value></data>
+  <data name="Recent import batches" xml:space="preserve"><value>हाल के आयात बैच</value></data>
+  <data name="Recipient groups" xml:space="preserve"><value>प्राप्तकर्ता समूह</value></data>
+  <data name="Recipients" xml:space="preserve"><value>प्राप्तकर्ता</value></data>
+  <data name="Recipients are resolved at send time." xml:space="preserve"><value>प्राप्तकर्ता भेजने के समय निर्धारित होते हैं।</value></data>
+  <data name="Record" xml:space="preserve"><value>दर्ज करें</value></data>
+  <data name="Record decision" xml:space="preserve"><value>निर्णय दर्ज करें</value></data>
+  <data name="Record the head hash outside the database (e.g. e-mail / register) to detect tail truncation later." xml:space="preserve"><value>बाद में अंत-कटौती पहचानने के लिए अंतिम हैश को डेटाबेस के बाहर दर्ज करें (जैसे ई-मेल / रजिस्टर)।</value></data>
+  <data name="Record this decision? It is final for this level and audited." xml:space="preserve"><value>यह निर्णय दर्ज करें? यह इस स्तर के लिए अंतिम है और ऑडिट किया जाता है।</value></data>
+  <data name="Rejected" xml:space="preserve"><value>अस्वीकृत</value></data>
+  <data name="Remove" xml:space="preserve"><value>हटाएँ</value></data>
+  <data name="Remove override" xml:space="preserve"><value>ओवरराइड हटाएँ</value></data>
+  <data name="Replaced" xml:space="preserve"><value>प्रतिस्थापित</value></data>
+  <data name="Report" xml:space="preserve"><value>रिपोर्ट</value></data>
+  <data name="Requested by" xml:space="preserve"><value>अनुरोधकर्ता</value></data>
+  <data name="Requested id" xml:space="preserve"><value>अनुरोधित आईडी</value></data>
+  <data name="Resolution order: employee → department → organisation default; otherwise the n-th manager above the employee. The approver also needs leave.approve.team and the employee in scope." xml:space="preserve"><value>निर्धारण क्रम: कर्मचारी → विभाग → संगठन डिफ़ॉल्ट; अन्यथा कर्मचारी के ऊपर n-वाँ प्रबंधक। अनुमोदक के पास leave.approve.team और कर्मचारी उसके दायरे में होना चाहिए।</value></data>
+  <data name="Resolved" xml:space="preserve"><value>हल</value></data>
+  <data name="Restricted" xml:space="preserve"><value>प्रतिबंधित</value></data>
+  <data name="Result" xml:space="preserve"><value>परिणाम</value></data>
+  <data name="Retention" xml:space="preserve"><value>प्रतिधारण</value></data>
+  <data name="Revoke" xml:space="preserve"><value>रद्द करें</value></data>
+  <data name="Revoked / blocked devices" xml:space="preserve"><value>रद्द / अवरुद्ध डिवाइस</value></data>
+  <data name="Role" xml:space="preserve"><value>भूमिका</value></data>
+  <data name="Roles, permission overrides (grant / deny with expiry and reason), data scope and extra departments / units." xml:space="preserve"><value>भूमिकाएँ, अनुमति ओवरराइड (समाप्ति और कारण सहित अनुदान / निषेध), डेटा दायरा और अतिरिक्त विभाग / यूनिट।</value></data>
+  <data name="Rows checked" xml:space="preserve"><value>जाँची गई पंक्तियाँ</value></data>
+  <data name="Salary Slip Mapping" xml:space="preserve"><value>वेतन पर्ची मैपिंग</value></data>
+  <data name="Salary Slips" xml:space="preserve"><value>वेतन पर्चियाँ</value></data>
+  <data name="Salary slip access failures" xml:space="preserve"><value>वेतन पर्ची एक्सेस विफलताएँ</value></data>
+  <data name="Salary slip list / view / download requests, including denied requests for other employees' slips and admin views." xml:space="preserve"><value>वेतन पर्ची सूची / देखने / डाउनलोड के अनुरोध, अन्य कर्मचारियों की पर्चियों के अस्वीकृत अनुरोध और एडमिन दृश्य सहित।</value></data>
+  <data name="SalarySlip" xml:space="preserve"><value>वेतन पर्ची</value></data>
+  <data name="SalarySlipStorage:ImportPath is not configured." xml:space="preserve"><value>SalarySlipStorage:ImportPath कॉन्फ़िगर नहीं है।</value></data>
+  <data name="SalarySlipStorage:RootPath is not configured on this server — import and viewing are unavailable." xml:space="preserve"><value>इस सर्वर पर SalarySlipStorage:RootPath कॉन्फ़िगर नहीं है — आयात और देखना उपलब्ध नहीं।</value></data>
+  <data name="Save access" xml:space="preserve"><value>एक्सेस सहेजें</value></data>
+  <data name="Save matrix" xml:space="preserve"><value>मैट्रिक्स सहेजें</value></data>
+  <data name="Save the access of this employee? The change is audited with your reason." xml:space="preserve"><value>इस कर्मचारी का एक्सेस सहेजें? परिवर्तन आपके कारण सहित ऑडिट किया जाता है।</value></data>
+  <data name="Save the permission matrix? Every change is audited." xml:space="preserve"><value>अनुमति मैट्रिक्स सहेजें? हर परिवर्तन ऑडिट किया जाता है।</value></data>
+  <data name="Saved recipient lists for broadcasts. Members must be employees you may address; a group never widens your broadcast scope." xml:space="preserve"><value>प्रसारण के लिए सहेजी गई प्राप्तकर्ता सूचियाँ। सदस्य वही कर्मचारी हो सकते हैं जिन्हें आप संदेश भेज सकते हैं; समूह आपका प्रसारण दायरा कभी नहीं बढ़ाता।</value></data>
+  <data name="Schedule (empty = send now)" xml:space="preserve"><value>निर्धारित समय (खाली = अभी भेजें)</value></data>
+  <data name="Scheduled" xml:space="preserve"><value>निर्धारित</value></data>
+  <data name="Scheduling needs broadcast.schedule (and must be enabled in Settings)." xml:space="preserve"><value>निर्धारण के लिए broadcast.schedule आवश्यक है (और सेटिंग्स में सक्षम होना चाहिए)।</value></data>
+  <data name="Scope" xml:space="preserve"><value>दायरा</value></data>
+  <data name="Scope override" xml:space="preserve"><value>दायरा ओवरराइड</value></data>
+  <data name="Scope override (empty = broadest scope of the roles)" xml:space="preserve"><value>दायरा ओवरराइड (खाली = भूमिकाओं का सबसे व्यापक दायरा)</value></data>
+  <data name="Security" xml:space="preserve"><value>सुरक्षा</value></data>
+  <data name="Security Dashboard" xml:space="preserve"><value>सुरक्षा डैशबोर्ड</value></data>
+  <data name="Security investigation" xml:space="preserve"><value>सुरक्षा जाँच</value></data>
+  <data name="Send / schedule this broadcast now?" xml:space="preserve"><value>यह प्रसारण अभी भेजें / निर्धारित करें?</value></data>
+  <data name="Send broadcast" xml:space="preserve"><value>प्रसारण भेजें</value></data>
+  <data name="Sender" xml:space="preserve"><value>प्रेषक</value></data>
+  <data name="Sending" xml:space="preserve"><value>भेजा जा रहा है</value></data>
+  <data name="Sent" xml:space="preserve"><value>भेजा गया</value></data>
+  <data name="Sent / scheduled" xml:space="preserve"><value>भेजा / निर्धारित</value></data>
+  <data name="Server time" xml:space="preserve"><value>सर्वर समय</value></data>
+  <data name="Set an explicit approver" xml:space="preserve"><value>स्पष्ट अनुमोदक सेट करें</value></data>
+  <data name="Set by" xml:space="preserve"><value>सेट करने वाले</value></data>
+  <data name="Set eligibility" xml:space="preserve"><value>पात्रता सेट करें</value></data>
+  <data name="Set opening balance" xml:space="preserve"><value>प्रारंभिक शेष सेट करें</value></data>
+  <data name="Severity" xml:space="preserve"><value>गंभीरता</value></data>
+  <data name="Shared with other senders" xml:space="preserve"><value>अन्य प्रेषकों के साथ साझा</value></data>
+  <data name="Short leave" xml:space="preserve"><value>अल्प अवकाश</value></data>
+  <data name="Shown only to employees marked eligible" xml:space="preserve"><value>केवल पात्र चिह्नित कर्मचारियों को दिखाया जाता है</value></data>
+  <data name="Since" xml:space="preserve"><value>से</value></data>
+  <data name="Size" xml:space="preserve"><value>आकार</value></data>
+  <data name="Slip" xml:space="preserve"><value>पर्ची</value></data>
+  <data name="Slip status" xml:space="preserve"><value>पर्ची स्थिति</value></data>
+  <data name="Sort" xml:space="preserve"><value>क्रम</value></data>
+  <data name="Started" xml:space="preserve"><value>प्रारंभ</value></data>
+  <data name="Sub-folder (optional, e.g. 2026-10)" xml:space="preserve"><value>उप-फ़ोल्डर (वैकल्पिक, जैसे 2026-10)</value></data>
+  <data name="Subject" xml:space="preserve"><value>विषय व्यक्ति</value></data>
+  <data name="Success" xml:space="preserve"><value>सफल</value></data>
+  <data name="Suspected mock / suspicious locations" xml:space="preserve"><value>संदिग्ध नकली / संदिग्ध स्थान</value></data>
+  <data name="Sync failures" xml:space="preserve"><value>सिंक विफलताएँ</value></data>
+  <data name="System" xml:space="preserve"><value>सिस्टम</value></data>
+  <data name="Target" xml:space="preserve"><value>लक्ष्य</value></data>
+  <data name="Targets" xml:space="preserve"><value>लक्ष्य</value></data>
+  <data name="Targets outside the employees you may address are refused, never silently narrowed." xml:space="preserve"><value>आपके अनुमत कर्मचारियों से बाहर के लक्ष्य अस्वीकार किए जाते हैं, कभी चुपचाप सीमित नहीं किए जाते।</value></data>
+  <data name="The unit is inactive." xml:space="preserve"><value>यूनिट निष्क्रिय है।</value></data>
+  <data name="This investigation view is recorded in the audit trail and the data access log." xml:space="preserve"><value>यह जाँच दृश्य ऑडिट ट्रेल और डेटा एक्सेस लॉग में दर्ज होता है।</value></data>
+  <data name="Tick the box in front of a field to change it (an empty value with the box ticked clears it)." xml:space="preserve"><value>किसी फ़ील्ड को बदलने के लिए उसके आगे का बॉक्स चिह्नित करें (बॉक्स चिह्नित और मान खाली होने पर वह हट जाता है)।</value></data>
+  <data name="Times are" xml:space="preserve"><value>समय है</value></data>
+  <data name="Title" xml:space="preserve"><value>शीर्षक</value></data>
+  <data name="To AuditID (optional)" xml:space="preserve"><value>AuditID तक (वैकल्पिक)</value></data>
+  <data name="Tracks balance" xml:space="preserve"><value>शेष ट्रैक करता है</value></data>
+  <data name="Unauthorized requests (denied)" xml:space="preserve"><value>अनधिकृत अनुरोध (अस्वीकृत)</value></data>
+  <data name="Unchanged" xml:space="preserve"><value>अपरिवर्तित</value></data>
+  <data name="Unit" xml:space="preserve"><value>यूनिट</value></data>
+  <data name="Units" xml:space="preserve"><value>यूनिट</value></data>
+  <data name="Units group employees across departments (e.g. plants, branches). Users can be given extra units in Employee Access." xml:space="preserve"><value>यूनिट विभिन्न विभागों के कर्मचारियों को समूहित करती हैं (जैसे प्लांट, शाखाएँ)। कर्मचारी एक्सेस में उपयोगकर्ताओं को अतिरिक्त यूनिट दी जा सकती हैं।</value></data>
+  <data name="Unmapped" xml:space="preserve"><value>अमैप्ड</value></data>
+  <data name="UnmappedCard: set the card number in Salary Slip Mapping and import the file again. DuplicateFile: an identical file was imported before. Replaced: new version, old file kept." xml:space="preserve"><value>UnmappedCard: वेतन पर्ची मैपिंग में कार्ड नंबर सेट करें और फ़ाइल फिर से आयात करें। DuplicateFile: समान फ़ाइल पहले आयात हो चुकी है। Replaced: नया संस्करण, पुरानी फ़ाइल रखी गई।</value></data>
+  <data name="Updated" xml:space="preserve"><value>अद्यतन</value></data>
+  <data name="Used" xml:space="preserve"><value>उपयोग</value></data>
+  <data name="Users" xml:space="preserve"><value>उपयोगकर्ता</value></data>
+  <data name="Valid until" xml:space="preserve"><value>तक मान्य</value></data>
+  <data name="Verification audit" xml:space="preserve"><value>सत्यापन ऑडिट</value></data>
+  <data name="Verify central audit chain" xml:space="preserve"><value>केंद्रीय ऑडिट श्रृंखला सत्यापित करें</value></data>
+  <data name="Versions" xml:space="preserve"><value>संस्करण</value></data>
+  <data name="View (audited)" xml:space="preserve"><value>देखें (ऑडिट किया जाता है)</value></data>
+  <data name="Viewer" xml:space="preserve"><value>दर्शक</value></data>
+  <data name="Visit" xml:space="preserve"><value>विज़िट</value></data>
+  <data name="Warning" xml:space="preserve"><value>चेतावनी</value></data>
+  <data name="When" xml:space="preserve"><value>कब</value></data>
+  <data name="Withdrawn" xml:space="preserve"><value>वापस लिया गया</value></data>
+  <data name="Year" xml:space="preserve"><value>वर्ष</value></data>
+  <data name="Yes" xml:space="preserve"><value>हाँ</value></data>
+  <data name="You are not the approver of the current level: your decision is recorded as an HR override." xml:space="preserve"><value>आप वर्तमान स्तर के अनुमोदक नहीं हैं: आपका निर्णय HR ओवरराइड के रूप में दर्ज होगा।</value></data>
+  <data name="You can only add permissions you hold yourself; only a SuperAdmin changes the SuperAdmin role, which always keeps access.manage and role.manage. Holders receive the change immediately in the portal and within 30 seconds in the app." xml:space="preserve"><value>आप केवल वही अनुमतियाँ जोड़ सकते हैं जो आपके पास हैं; केवल SuperAdmin ही SuperAdmin भूमिका बदलता है, जिसमें access.manage और role.manage सदा रहती हैं। धारकों को परिवर्तन पोर्टल में तुरंत और ऐप में 30 सेकंड के भीतर मिलता है।</value></data>
+  <data name="You cannot decide on this request (not the approver of the current level, own request, or no longer pending)." xml:space="preserve"><value>आप इस अनुरोध पर निर्णय नहीं ले सकते (वर्तमान स्तर के अनुमोदक नहीं, अपना अनुरोध, या अब लंबित नहीं)।</value></data>
+  <data name="You see all broadcasts (broadcast.admin)." xml:space="preserve"><value>आप सभी प्रसारण देखते हैं (broadcast.admin)।</value></data>
+  <data name="You see your own broadcasts." xml:space="preserve"><value>आप अपने प्रसारण देखते हैं।</value></data>
+  <data name="ack" xml:space="preserve"><value>पावती</value></data>
+  <data name="created" xml:space="preserve"><value>बनाया गया</value></data>
+  <data name="default" xml:space="preserve"><value>डिफ़ॉल्ट</value></data>
+  <data name="device-reported location failures" xml:space="preserve"><value>डिवाइस-रिपोर्टेड स्थान विफलताएँ</value></data>
+  <data name="events (max. 2000), newest first" xml:space="preserve"><value>घटनाएँ (अधिकतम 2000), नवीनतम पहले</value></data>
+  <data name="expires" xml:space="preserve"><value>समाप्ति</value></data>
+  <data name="head" xml:space="preserve"><value>अंतिम</value></data>
+  <data name="head mismatch" xml:space="preserve"><value>अंतिम पंक्ति बेमेल</value></data>
+  <data name="indicators, not proof" xml:space="preserve"><value>संकेतक, प्रमाण नहीं</value></data>
+  <data name="inherit" xml:space="preserve"><value>विरासत</value></data>
+  <data name="latest 300 for the selection" xml:space="preserve"><value>चयन के लिए नवीनतम 300</value></data>
+  <data name="manage" xml:space="preserve"><value>प्रबंधित करें</value></data>
+  <data name="max. per PDF" xml:space="preserve"><value>प्रति PDF अधिकतम</value></data>
+  <data name="no limits" xml:space="preserve"><value>कोई सीमा नहीं</value></data>
+  <data name="no slip" xml:space="preserve"><value>कोई पर्ची नहीं</value></data>
+  <data name="not delivery, not read" xml:space="preserve"><value>न वितरण, न पढ़ा</value></data>
+  <data name="portal" xml:space="preserve"><value>पोर्टल</value></data>
+  <data name="range" xml:space="preserve"><value>सीमा</value></data>
+  <data name="recorded" xml:space="preserve"><value>दर्ज</value></data>
+  <data name="required for reject, clarification and HR override" xml:space="preserve"><value>अस्वीकृति, स्पष्टीकरण और HR ओवरराइड के लिए आवश्यक</value></data>
+  <data name="restricted (medical)" xml:space="preserve"><value>प्रतिबंधित (चिकित्सा)</value></data>
+  <data name="role scope" xml:space="preserve"><value>भूमिका दायरा</value></data>
+  <data name="sensitive" xml:space="preserve"><value>संवेदनशील</value></data>
+  <data name="sent to app" xml:space="preserve"><value>ऐप को भेजा जाता है</value></data>
+  <data name="server-observed gap alerts" xml:space="preserve"><value>सर्वर-अवलोकित अंतराल अलर्ट</value></data>
+  <data name="shared" xml:space="preserve"><value>साझा</value></data>
+  <data name="team = the whole reporting hierarchy below the employee; dept = own department; extra departments / units below are added to any scope." xml:space="preserve"><value>team = कर्मचारी के नीचे का पूरा रिपोर्टिंग पदानुक्रम; dept = अपना विभाग; नीचे के अतिरिक्त विभाग / यूनिट किसी भी दायरे में जोड़े जाते हैं।</value></data>
+  <data name="verification failures" xml:space="preserve"><value>सत्यापन विफलताएँ</value></data>
+  <data name="verified" xml:space="preserve"><value>सत्यापित</value></data>
+  <data name="waiting for your decision" xml:space="preserve"><value>आपके निर्णय की प्रतीक्षा में</value></data>
+  <data name="working days" xml:space="preserve"><value>कार्य दिवस</value></data>
+  <data name="— Select —" xml:space="preserve"><value>— चुनें —</value></data>
+  <data name="One App. Every Workday." xml:space="preserve"><value>एक ऐप। हर कार्यदिवस।</value></data>
+</root>

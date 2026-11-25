@@ -1,0 +1,79 @@
+@model Orient.Admin.Controllers.LeaveBalancesViewModel
+@{ ViewData["Title"] = L["Leave Balances"]; }
+<div class="page-header">
+    <div><h1><i class="bi bi-123 me-2 text-teal"></i>@L["Leave Balances"] @Model.Year</h1>
+        <div class="subtitle">@L["Balances exist only where HR has set or imported them; the app shows 'not maintained' otherwise. Available = opening + adjustments − approved leave."]</div></div>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Leave Masters"]</a>
+</div>
+@if (Model.ImportResult is { } res)
+{
+    <div class="card mb-3"><div class="card-header">@L["Import result"]</div><div class="table-responsive" style="max-height:320px"><table class="table table-sm table-orient">
+        <thead><tr><th>@L["Line"]</th><th>@L["Content"]</th><th>@L["Outcome"]</th><th>@L["Details"]</th></tr></thead>
+        <tbody>
+        @foreach (var r in res)
+        {
+            <tr><td>@r.Line</td><td class="mono small">@r.Text</td><td>@HtmlHelpers.Badge(L[r.Outcome], r.Outcome == "Imported" ? "text-bg-success" : r.Outcome == "Unchanged" ? "text-bg-secondary" : "text-bg-danger")</td><td class="small">@r.Details</td></tr>
+        }
+        </tbody></table></div></div>
+}
+<div class="row g-3 mb-3">
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">@L["Set opening balance"]</div><div class="card-body">
+        <form method="post" asp-action="SetOpening" class="row g-2">
+            <div class="col-12"><select name="employeeId" class="form-select form-select-sm" required>@Html.Options(Model.Employees, Model.EmployeeId, L["— Select —"])</select></div>
+            <div class="col-7"><select name="leaveTypeId" class="form-select form-select-sm" required>@Html.Options(Model.TrackedTypes, null, null)</select></div>
+            <div class="col-5"><input type="number" name="year" value="@Model.Year" class="form-control form-control-sm" required /></div>
+            <div class="col-5"><input type="number" step="0.5" min="0" max="999" name="days" required class="form-control form-control-sm" placeholder="@L["Days"]" /></div>
+            <div class="col-7"><input name="reason" required minlength="3" maxlength="400" class="form-control form-control-sm" placeholder="@L["Reason"]" /></div>
+            <div class="col-12"><button class="btn btn-sm btn-primary"><i class="bi bi-save"></i> @L["Save"]</button></div>
+        </form></div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">@L["Adjustment (+ / − days)"]</div><div class="card-body">
+        <form method="post" asp-action="Adjust" class="row g-2">
+            <div class="col-12"><select name="employeeId" class="form-select form-select-sm" required>@Html.Options(Model.Employees, Model.EmployeeId, L["— Select —"])</select></div>
+            <div class="col-7"><select name="leaveTypeId" class="form-select form-select-sm" required>@Html.Options(Model.TrackedTypes, null, null)</select></div>
+            <div class="col-5"><input type="number" name="year" value="@Model.Year" class="form-control form-control-sm" required /></div>
+            <div class="col-5"><input type="number" step="0.5" name="days" required class="form-control form-control-sm" placeholder="±" /></div>
+            <div class="col-7"><input name="reason" required minlength="3" maxlength="500" class="form-control form-control-sm" placeholder="@L["Reason"]" /></div>
+            <div class="col-12"><button class="btn btn-sm btn-primary"><i class="bi bi-plus-slash-minus"></i> @L["Record"]</button></div>
+        </form></div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">@L["CSV import of opening balances"]</div><div class="card-body">
+        <form method="post" asp-action="ImportBalances" enctype="multipart/form-data" class="row g-2">
+            <input type="hidden" name="year" value="@Model.Year" />
+            <div class="col-12"><input type="file" name="file" accept=".csv,text/csv" required class="form-control form-control-sm" /></div>
+            <div class="col-12"><input name="reason" required minlength="3" maxlength="300" class="form-control form-control-sm" placeholder="@L["Reason (e.g. opening balances from payroll)"]" /></div>
+            <div class="col-12 small text-body-secondary mono">EmployeeCode,LeaveTypeCode,Year,OpeningDays[,Reason]<br />FS1001,CL,2026,8<br />FS1001,EL,2026,12.5,carried forward</div>
+            <div class="col-12"><button class="btn btn-sm btn-teal"><i class="bi bi-upload"></i> @L["Import"]</button> <span class="small text-body-secondary">max 2 MB</span></div>
+        </form></div></div></div>
+</div>
+<form method="get" class="filter-bar row g-2 align-items-end">
+    <div class="col-md-2"><label class="form-label">@L["Year"]</label><input type="number" name="year" value="@Model.Year" class="form-control form-control-sm" /></div>
+    <div class="col-md-3"><label class="form-label">@L["Department"]</label><select name="departmentId" class="form-select form-select-sm">@Html.Options(Model.Departments, Model.DepartmentId)</select></div>
+    <div class="col-md-4"><label class="form-label">@L["Employee"]</label><select name="employeeId" class="form-select form-select-sm">@Html.Options(Model.Employees, Model.EmployeeId)</select></div>
+    <div class="col-md-1"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-search"></i></button></div>
+</form>
+<div class="card mb-3"><div class="table-responsive"><table class="table table-sm table-orient">
+    <thead><tr><th>@L["Employee"]</th><th>@L["Department"]</th><th>@L["Type"]</th><th class="text-end">@L["Opening"]</th><th class="text-end">@L["Adjustments"]</th><th class="text-end">@L["Used"]</th><th class="text-end">@L["Available"]</th><th>@L["Source"]</th><th>@L["Updated"]</th><th></th></tr></thead>
+    <tbody>
+    @if (Model.Rows.Items.Count == 0) { <tr><td colspan="10" class="text-center text-body-secondary py-3">@L["No balances maintained for this selection."]</td></tr> }
+    @foreach (var b in Model.Rows.Items)
+    {
+        <tr><td>@b.FullName <span class="mono small">@b.EmployeeCode</span></td><td class="small">@b.DepartmentName</td><td class="mono">@b.LeaveTypeCode</td>
+            <td class="text-end">@AccessDisplay.Days(b.OpeningDays)</td><td class="text-end">@AccessDisplay.Days(b.Adjustments)</td><td class="text-end">@AccessDisplay.Days(b.Used)</td>
+            <td class="text-end fw-semibold">@AccessDisplay.Days(b.Available)</td><td class="small">@b.Source</td><td class="small">@Time.Format(b.UpdatedUtc)</td>
+            <td><a asp-action="Balances" asp-route-year="@Model.Year" asp-route-employeeId="@b.EmployeeID" class="btn btn-sm btn-outline-secondary" title="@L["Ledger"]"><i class="bi bi-list-ul"></i></a></td></tr>
+    }
+    </tbody></table></div></div>
+<partial name="_Pager" model="PagerModel.Of(Model.Rows)" />
+@if (Model.Ledger is { } ledger)
+{
+    <div class="card mt-3"><div class="card-header">@L["Ledger"] @Model.Year</div><div class="table-responsive"><table class="table table-sm table-orient">
+        <thead><tr><th>@L["When"]</th><th>@L["Type"]</th><th>@L["Entry"]</th><th class="text-end">@L["Days"]</th><th>@L["Leave request"]</th><th>@L["Reason"]</th><th>@L["By"]</th></tr></thead>
+        <tbody>
+        @if (ledger.Count == 0) { <tr><td colspan="7" class="text-center text-body-secondary py-3">@L["No ledger entries."]</td></tr> }
+        @foreach (var l in ledger)
+        {
+            <tr><td class="small">@Time.Format(l.CreatedUtc)</td><td class="mono">@l.LeaveTypeCode</td><td>@l.EntryType</td><td class="text-end">@AccessDisplay.Days(l.Days)</td>
+                <td class="small">@if (l.LeaveRequestID is { } rid) { <a asp-controller="Leave" asp-action="Details" asp-route-id="@rid">@L["Open"]</a> }</td><td class="small">@l.Reason</td><td class="small">@l.CreatedBy</td></tr>
+        }
+        </tbody></table></div>
+        <div class="card-footer small text-body-secondary">@L["Opening rows record changes of the opening value (old → new in the reason) and carry 0 days; the opening value itself is the balance row."]</div></div>
+}

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:Orient.Mobile.Views"
+                     xmlns:loc="clr-namespace:Orient.Mobile.Services"
+                     xmlns:controls="clr-namespace:Orient.Mobile.Controls"
+                     x:Class="Orient.Mobile.Views.SalarySlipListPage"
+                     x:Name="Root"
+                     Title="{loc:Tr Salary_Title}">
+    <Grid RowDefinitions="Auto,*" Padding="16,8" RowSpacing="8">
+        <VerticalStackLayout Spacing="4">
+            <Label Text="{Binding InfoText}" Style="{StaticResource Muted}" IsVisible="{Binding InfoText, Converter={StaticResource HasText}}" />
+            <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding ErrorMessage, Converter={StaticResource HasText}}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Items}" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <controls:EmptyStateView Icon="ic_salary.png" Message="{loc:Tr Salary_Empty}" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="{Binding MonthText}" FontFamily="OpenSansSemibold" FontSize="16" />
+                                <Label Grid.Column="1" Text="{Binding StatusText}" Style="{StaticResource Muted}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding Available}">
+                                <Button Text="{loc:Tr Salary_View}" Style="{StaticResource AccentButton}"
+                                        Command="{Binding Source={x:Reference Root}, Path=BindingContext.ViewCommand}" CommandParameter="{Binding .}" />
+                                <Button Grid.Column="1" Text="{loc:Tr Salary_Download}" Style="{StaticResource OutlineButton}" IsVisible="{Binding ShowDownload}"
+                                        Command="{Binding Source={x:Reference Root}, Path=BindingContext.DownloadCommand}" CommandParameter="{Binding .}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</views:ViewModelPage>

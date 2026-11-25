@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- OrientOne palette: charcoal with the logo red as accent. Android system colours: Platforms/Android/Resources/values/colors.xml -->
+    <Color x:Key="Primary">#1C1C21</Color>
+    <Color x:Key="PrimaryLight">#33333B</Color>
+    <Color x:Key="PrimaryDarkTheme">#F0675C</Color>
+    <Color x:Key="Accent">#D9271F</Color>
+    <Color x:Key="AccentDark">#FF6B5E</Color>
+    <Color x:Key="AccentSoftLight">#FCEBEA</Color>
+    <Color x:Key="AccentSoftDark">#3A1D1C</Color>
+
+    <Color x:Key="White">#FFFFFF</Color>
+    <Color x:Key="Black">#000000</Color>
+    <Color x:Key="PageLight">#EDF0F5</Color>
+    <Color x:Key="PageDark">#121214</Color>
+
+    <!-- Elevation + status chips (pro redesign) -->
+    <Color x:Key="ShadowColor">#1A2436</Color>
+    <Color x:Key="HeroTop">#2A2A32</Color>
+    <Color x:Key="HeroMid">#1C1C21</Color>
+    <Color x:Key="HeroDeep">#341715</Color>
+    <Color x:Key="ChipNeutralBgLight">#E9EDF3</Color>
+    <Color x:Key="ChipNeutralBgDark">#2A2A31</Color>
+
+    <!-- Soft tile icon tints, one per service family (light pastels; read as colour accents on dark cards too) -->
+    <Color x:Key="TintFuel">#FCEBEA</Color>
+    <Color x:Key="TintAttendance">#E8EEFB</Color>
+    <Color x:Key="TintVisits">#E6F4EF</Color>
+    <Color x:Key="TintLeave">#FBF0E0</Color>
+    <Color x:Key="TintSalary">#F1ECFB</Color>
+    <Color x:Key="TintInbox">#E2F3F1</Color>
+    <Color x:Key="TintNeutral">#EBEEF4</Color>
+    <Color x:Key="CardLight">#FFFFFF</Color>
+    <Color x:Key="CardDark">#1E1E23</Color>
+    <Color x:Key="TextLight">#14202E</Color>
+    <Color x:Key="TextDark">#E8EEF5</Color>
+    <Color x:Key="MutedLight">#5B6B7C</Color>
+    <Color x:Key="MutedDark">#9AAABB</Color>
+    <Color x:Key="BorderLight">#DCE3EA</Color>
+    <Color x:Key="BorderDark">#34343C</Color>
+    <Color x:Key="InputLight">#FFFFFF</Color>
+    <Color x:Key="InputDark">#26262C</Color>
+
+    <!-- Status colours (sync / verification) -->
+    <Color x:Key="StatusPending">#B7791F</Color>
+    <Color x:Key="StatusReceived">#2B6CB0</Color>
+    <Color x:Key="StatusVerifying">#6B46C1</Color>
+    <Color x:Key="StatusVerified">#2F855A</Color>
+    <Color x:Key="StatusFlagged">#C05621</Color>
+    <Color x:Key="StatusRejected">#C53030</Color>
+    <Color x:Key="Success">#2F855A</Color>
+    <Color x:Key="Warning">#B7791F</Color>
+    <Color x:Key="Danger">#C53030</Color>
+    <Color x:Key="WarningBgLight">#FFF5E6</Color>
+    <Color x:Key="WarningBgDark">#3A2C12</Color>
+    <Color x:Key="DangerBgLight">#FDECEC</Color>
+    <Color x:Key="DangerBgDark">#3D1A1A</Color>
+</ResourceDictionary>

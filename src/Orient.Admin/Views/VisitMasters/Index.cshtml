@@ -1,0 +1,46 @@
+@model Orient.Admin.Controllers.VisitMastersViewModel
+@{
+    ViewData["Title"] = L["Visit Masters"];
+}
+<div class="page-header"><h1><i class="bi bi-list-check me-2 text-teal"></i>@L["Visit Masters"]</h1></div>
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link @(Model.Tab == "types" ? "active" : "")" asp-route-tab="types">@L["Visit types"]</a></li>
+    <li class="nav-item"><a class="nav-link @(Model.Tab == "purposes" ? "active" : "")" asp-route-tab="purposes">@L["Purposes"]</a></li>
+    <li class="nav-item"><a class="nav-link @(Model.Tab == "parties" ? "active" : "")" asp-route-tab="parties">@L["Party master"]</a></li>
+</ul>
+@if (Model.Tab is "types" or "purposes")
+{
+    var kind = Model.Tab == "types" ? "type" : "purpose";
+    var items = Model.Tab == "types" ? Model.Types : Model.Purposes;
+    <div class="mb-2"><a asp-action="EditItem" asp-route-kind="@kind" class="btn btn-sm btn-teal"><i class="bi bi-plus-lg"></i> @L["Add"]</a></div>
+    <div class="card"><div class="table-responsive"><table class="table table-sm table-orient">
+        <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Hindi name"]</th><th class="text-end">@L["Sort"]</th><th>@L["Active"]</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var i in items)
+        {
+            <tr><td class="mono">@i.Code</td><td>@i.Name</td><td>@i.NameHindi</td><td class="text-end">@i.SortOrder</td><td>@HtmlHelpers.YesNo(i.IsActive)</td>
+                <td class="text-end"><a asp-action="EditItem" asp-route-kind="@kind" asp-route-id="@i.Id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a></td></tr>
+        }
+        </tbody></table></div></div>
+}
+else
+{
+    <form method="get" class="filter-bar d-flex gap-2">
+        <input type="hidden" name="tab" value="parties" />
+        <input name="search" value="@Model.Search" class="form-control form-control-sm" placeholder="@L["Search name, code or city"]" />
+        <button class="btn btn-sm btn-primary"><i class="bi bi-search"></i></button>
+        <a asp-action="EditParty" class="btn btn-sm btn-teal text-nowrap"><i class="bi bi-plus-lg"></i> @L["Add party"]</a>
+    </form>
+    <div class="card"><div class="table-responsive"><table class="table table-sm table-orient">
+        <thead><tr><th>@L["Code"]</th><th>@L["Type"]</th><th>@L["Name"]</th><th>@L["Contact"]</th><th>@L["City"]</th><th>@L["Coordinates"]</th><th>@L["Active"]</th><th></th></tr></thead>
+        <tbody>
+        @if (Model.Parties.Items.Count == 0) { <tr><td colspan="8" class="text-center text-body-secondary py-4">@L["No parties."]</td></tr> }
+        @foreach (var p in Model.Parties.Items)
+        {
+            <tr><td class="mono">@p.PartyCode</td><td>@p.PartyType</td><td>@p.PartyName</td><td class="small">@p.ContactPerson @p.ContactPhone</td><td>@p.City</td>
+                <td class="mono small">@(p.Latitude is null ? "—" : Inv.D(p.Latitude, "0.0000") + ", " + Inv.D(p.Longitude, "0.0000"))</td><td>@HtmlHelpers.YesNo(p.IsActive)</td>
+                <td class="text-end"><a asp-action="EditParty" asp-route-id="@p.PartyID" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a></td></tr>
+        }
+        </tbody></table></div>
+        <div class="card-footer"><partial name="_Pager" model="PagerModel.Of(Model.Parties)" /></div></div>
+}

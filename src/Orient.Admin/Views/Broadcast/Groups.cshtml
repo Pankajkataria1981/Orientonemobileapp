@@ -1,0 +1,69 @@
+@model Orient.Admin.Controllers.BroadcastGroupsViewModel
+@{
+    ViewData["Title"] = L["Recipient groups"];
+    var s = Model.Selected;
+    var editable = s is not null && (Model.IsAdmin || s.OwnerEmployeeID == Model.Me);
+    var memberIds = Model.Members.Select(m => m.Value).ToHashSet();
+}
+<div class="page-header">
+    <div><h1><i class="bi bi-people-fill me-2 text-teal"></i>@L["Recipient groups"]</h1>
+        <div class="subtitle">@L["Saved recipient lists for broadcasts. Members must be employees you may address; a group never widens your broadcast scope."]</div></div>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Broadcasts"]</a>
+</div>
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card mb-3"><div class="table-responsive"><table class="table table-sm table-hover table-orient">
+            <thead><tr><th>@L["Group"]</th><th>@L["Owner"]</th><th class="text-end">@L["Members"]</th><th></th></tr></thead>
+            <tbody>
+            @if (Model.Groups.Count == 0) { <tr><td colspan="4" class="text-center text-body-secondary py-3">@L["No groups yet."]</td></tr> }
+            @foreach (var g in Model.Groups)
+            {
+                <tr class="@(s?.GroupID == g.GroupID ? "table-active" : "")"><td>@g.GroupName @if (g.IsShared) { <span class="badge text-bg-light border">@L["shared"]</span> }<div class="small text-body-secondary">@g.Description</div></td>
+                    <td class="small">@(g.OwnerName ?? L["Organisation"].Value)</td><td class="text-end">@g.Members</td>
+                    <td><a asp-action="Groups" asp-route-id="@g.GroupID" class="btn btn-sm btn-outline-primary">@L["Open"]</a></td></tr>
+            }
+            </tbody></table></div></div>
+        <div class="card"><div class="card-header">@L["New group"]</div><div class="card-body">
+            <form method="post" asp-action="SaveGroup" class="row g-2">
+                <div class="col-12"><input name="name" required minlength="2" maxlength="100" class="form-control form-control-sm" placeholder="@L["Group name"]" /></div>
+                <div class="col-12"><input name="description" maxlength="300" class="form-control form-control-sm" placeholder="@L["Description"]" /></div>
+                <div class="col-6 form-check ms-2"><input type="checkbox" class="form-check-input" name="shared" value="true" id="gsh" /><label class="form-check-label small" for="gsh">@L["Shared with other senders"]</label></div>
+                @if (Model.IsAdmin) { <div class="col-5 form-check"><input type="checkbox" class="form-check-input" name="organisation" value="true" id="gorg" /><label class="form-check-label small" for="gorg">@L["Organisation group"]</label></div> }
+                <div class="col-12"><button class="btn btn-sm btn-teal"><i class="bi bi-plus-lg"></i> @L["Create"]</button></div>
+            </form></div></div>
+    </div>
+    <div class="col-lg-7">
+        @if (s is null) { <div class="alert alert-light border">@L["Open a group to see and edit its members."]</div> }
+        else
+        {
+            <div class="card mb-3"><div class="card-header d-flex justify-content-between"><span>@s.GroupName</span>
+                @if (editable) { <form method="post" asp-action="DeactivateGroup" asp-route-id="@s.GroupID" data-confirm="@L["Deactivate this group?"]"><button class="btn btn-sm btn-outline-danger">@L["Deactivate"]</button></form> }</div>
+                @if (editable)
+                {
+                    <div class="card-body border-bottom"><form method="post" asp-action="SaveGroup" asp-route-id="@s.GroupID" class="row g-2">
+                        <div class="col-md-5"><input name="name" value="@s.GroupName" required maxlength="100" class="form-control form-control-sm" /></div>
+                        <div class="col-md-4"><input name="description" value="@s.Description" maxlength="300" class="form-control form-control-sm" /></div>
+                        <div class="col-md-2 form-check"><input type="checkbox" class="form-check-input" name="shared" value="true" id="esh" checked="@s.IsShared" /><label class="form-check-label small" for="esh">@L["shared"]</label></div>
+                        <div class="col-md-1"><button class="btn btn-sm btn-outline-primary"><i class="bi bi-save"></i></button></div></form></div>
+                }
+                <div class="table-responsive"><table class="table table-sm table-orient mb-0">
+                    <tbody>
+                    @if (Model.Members.Count == 0) { <tr><td class="text-center text-body-secondary py-3">@L["No members."]</td></tr> }
+                    @foreach (var m in Model.Members)
+                    {
+                        <tr><td>@m.Text</td><td class="text-end">@if (editable) { <form method="post" asp-action="RemoveMember" asp-route-id="@s.GroupID"><input type="hidden" name="employeeId" value="@m.Value" /><button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i></button></form> }</td></tr>
+                    }
+                    </tbody></table></div></div>
+            @if (editable)
+            {
+                <div class="card"><div class="card-header">@L["Add members"]</div><div class="card-body">
+                    <form method="post" asp-action="AddMembers" asp-route-id="@s.GroupID">
+                        <select name="employeeIds" multiple size="10" class="form-select form-select-sm mb-2" required>
+                            @foreach (var c in Model.Candidates.Where(c => !memberIds.Contains(c.Id.ToString()))) { <option value="@c.Id">@c.Name @(c.Code is null ? "" : "(" + c.Code + ")")</option> }
+                        </select>
+                        <button class="btn btn-sm btn-primary"><i class="bi bi-person-plus"></i> @L["Add"]</button>
+                    </form></div></div>
+            }
+        }
+    </div>
+</div>

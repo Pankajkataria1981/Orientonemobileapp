@@ -1,0 +1,78 @@
+@model Orient.Admin.Controllers.SalarySlipIndexViewModel
+@{ ViewData["Title"] = L["Salary Slips"]; }
+<div class="page-header">
+    <div><h1><i class="bi bi-file-earmark-lock me-2 text-teal"></i>@L["Salary Slips"]</h1>
+        <div class="subtitle">@L["File names: <CardNumber>_<YYYY>-<MM>.pdf or <CardNumber>_<YYYYMM>.pdf. A re-import of a month creates a new version; the previous file is kept."]</div></div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="Missing" class="btn btn-sm btn-outline-primary"><i class="bi bi-exclamation-diamond"></i> @L["Missing slips"]</a>
+        @if (Me.Has(Permissions.SalarySlipAdmin))
+        {
+            <a asp-action="Mapping" class="btn btn-sm btn-outline-primary"><i class="bi bi-person-vcard"></i> @L["Salary Slip Mapping"]</a>
+            <a asp-action="Audit" asp-route-kind="access" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i> @L["Access audit"]</a>
+            <a asp-action="Audit" asp-route-kind="verification" class="btn btn-sm btn-outline-secondary"><i class="bi bi-shield-check"></i> @L["Verification audit"]</a>
+        }
+    </div>
+</div>
+@if (!Model.StorageConfigured) { <div class="alert alert-warning">@L["SalarySlipStorage:RootPath is not configured on this server — import and viewing are unavailable."]</div> }
+@if (Me.Has(Permissions.SalarySlipImport) && Model.StorageConfigured)
+{
+    <div class="row g-3 mb-3">
+        <div class="col-lg-6"><div class="card h-100"><div class="card-header">@L["Import a zip file"]</div><div class="card-body">
+            <form method="post" asp-action="ImportZip" enctype="multipart/form-data" data-confirm="@L["Import the salary slips in this zip file?"]">
+                <input type="file" name="file" accept=".zip,application/zip" required class="form-control form-control-sm mb-2" />
+                <div class="small text-body-secondary mb-2">@L["Max. zip size"] 200 MB · @L["max. per PDF"] @(Model.MaxFileBytes / (1024 * 1024)) MB · @L["PDFs with active content are refused."]</div>
+                <button class="btn btn-sm btn-teal"><i class="bi bi-upload"></i> @L["Import"]</button>
+            </form></div></div></div>
+        <div class="col-lg-6"><div class="card h-100"><div class="card-header">@L["Import from the server folder"]</div><div class="card-body">
+            @if (!Model.ImportFolderConfigured) { <div class="small text-body-secondary">@L["SalarySlipStorage:ImportPath is not configured."]</div> }
+            else
+            {
+                <form method="post" asp-action="ImportFolder" data-confirm="@L["Import all PDF files of this folder?"]">
+                    <input name="subFolder" maxlength="200" class="form-control form-control-sm mb-2" placeholder="@L["Sub-folder (optional, e.g. 2026-10)"]" />
+                    <div class="small text-body-secondary mb-2">@L["Files stay in the folder; only the top level of the folder is read."]</div>
+                    <button class="btn btn-sm btn-teal"><i class="bi bi-folder-symlink"></i> @L["Import"]</button>
+                </form>
+            }
+        </div></div></div>
+    </div>
+}
+<div class="card mb-3"><div class="card-header">@L["Recent import batches"]</div><div class="table-responsive"><table class="table table-sm table-orient">
+    <thead><tr><th>#</th><th>@L["Started"]</th><th>@L["By"]</th><th>@L["Source"]</th><th class="text-end">@L["Total"]</th><th class="text-end">@L["Imported"]</th><th class="text-end">@L["Replaced"]</th><th class="text-end">@L["Duplicates"]</th><th class="text-end">@L["Unmapped"]</th><th class="text-end">@L["Invalid"]</th><th></th></tr></thead>
+    <tbody>
+    @if (Model.Batches.Count == 0) { <tr><td colspan="11" class="text-center text-body-secondary py-3">@L["No imports yet."]</td></tr> }
+    @foreach (var b in Model.Batches)
+    {
+        <tr><td>@b.BatchID</td><td class="small">@Time.Format(b.StartedUtc)</td><td class="small">@b.ByName</td><td class="small">@b.SourceDescription</td>
+            <td class="text-end">@b.Total</td><td class="text-end">@b.Imported</td><td class="text-end">@b.Replaced</td><td class="text-end">@b.Duplicates</td>
+            <td class="text-end @(b.Unmapped > 0 ? "text-warning fw-semibold" : "")">@b.Unmapped</td><td class="text-end @(b.Invalid > 0 ? "text-danger fw-semibold" : "")">@b.Invalid</td>
+            <td><a asp-action="Batch" asp-route-id="@b.BatchID" class="btn btn-sm btn-outline-primary">@L["Report"]</a></td></tr>
+    }
+    </tbody></table></div></div>
+@if (Model.Slips is { } slips)
+{
+    <h2 class="h6">@L["Salary slips"]</h2>
+    <form method="get" class="filter-bar row g-2 align-items-end">
+        <div class="col-md-4"><label class="form-label">@L["Employee"]</label><select name="employeeId" class="form-select form-select-sm">@Html.Options(Model.Employees, Model.EmployeeId)</select></div>
+        <div class="col-md-2"><label class="form-label">@L["Year"]</label><input type="number" name="year" value="@Model.Year" class="form-control form-control-sm" /></div>
+        <div class="col-md-2"><label class="form-label">@L["Month"]</label><input type="number" min="1" max="12" name="month" value="@Model.Month" class="form-control form-control-sm" /></div>
+        <div class="col-md-2"><label class="form-label">@L["Status"]</label><select name="status" class="form-select form-select-sm"><option value="">@L["All"]</option>
+            @foreach (var s in new byte[] { 1, 2, 3 }) { <option value="@s" selected="@(Model.Status == s)">@L[Labels.SlipStatus(s)]</option> }</select></div>
+        <div class="col-md-1"><button class="btn btn-primary btn-sm w-100"><i class="bi bi-search"></i></button></div>
+    </form>
+    <div class="card"><div class="table-responsive"><table class="table table-sm table-orient">
+        <thead><tr><th>@L["Employee"]</th><th>@L["Department"]</th><th>@L["Month"]</th><th>@L["Status"]</th><th class="text-end">@L["Versions"]</th><th class="text-end">@L["Size"]</th><th>SHA-256</th><th>@L["Imported"]</th><th>@L["Admin view"]</th></tr></thead>
+        <tbody>
+        @if (slips.Items.Count == 0) { <tr><td colspan="9" class="text-center text-body-secondary py-3">@L["No salary slips match the filters."]</td></tr> }
+        @foreach (var s in slips.Items)
+        {
+            <tr><td>@s.FullName <span class="mono small">@s.EmployeeCode</span></td><td class="small">@s.DepartmentName</td><td class="mono">@s.SalaryYear-@s.SalaryMonth.ToString("00")</td>
+                <td>@HtmlHelpers.Badge(L[Labels.SlipStatus(s.FileStatus)], s.FileStatus == 1 ? "text-bg-success" : s.FileStatus == 3 ? "text-bg-danger" : "text-bg-secondary")</td>
+                <td class="text-end">@s.Versions</td><td class="text-end small">@(s.SizeBytes is null ? "" : (s.SizeBytes.Value / 1024.0).ToString("0") + " KB")</td>
+                <td class="mono small">@(s.FileSha256?[..12])…</td><td class="small">@Time.Format(s.VersionUtc) @s.UploadedBy</td>
+                <td class="text-nowrap"><a asp-action="Pdf" asp-route-id="@s.SalarySlipID" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary" title="@L["View (audited)"]"><i class="bi bi-eye"></i></a>
+                    <a asp-action="Pdf" asp-route-id="@s.SalarySlipID" asp-route-download="true" class="btn btn-sm btn-outline-secondary" title="@L["Download (audited)"]"><i class="bi bi-download"></i></a></td></tr>
+        }
+        </tbody></table></div>
+        <div class="card-footer small text-body-secondary">@L["Opening or downloading a slip here is recorded in the salary-slip access audit and the central audit trail."]</div></div>
+    <partial name="_Pager" model="PagerModel.Of(slips)" />
+}

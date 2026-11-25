@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:ViewModelPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                     xmlns:views="clr-namespace:Orient.Mobile.Views"
+                     xmlns:loc="clr-namespace:Orient.Mobile.Services"
+                     xmlns:controls="clr-namespace:Orient.Mobile.Controls"
+                     x:Class="Orient.Mobile.Views.LeaveApprovalsPage"
+                     x:Name="Root"
+                     Title="{loc:Tr Leave_ApprovalsTitle}">
+    <Grid RowDefinitions="Auto,*" Padding="16,8" RowSpacing="8">
+        <VerticalStackLayout Spacing="4">
+            <Label Text="{loc:Tr Leave_ApprovalsNote}" Style="{StaticResource Muted}" />
+            <Label Text="{Binding CacheInfo}" Style="{StaticResource Muted}" IsVisible="{Binding CacheInfo, Converter={StaticResource HasText}}" />
+            <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding ErrorMessage, Converter={StaticResource HasText}}" />
+        </VerticalStackLayout>
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <controls:EmptyStateView Icon="ic_approvals.png" Message="{loc:Tr Leave_ApprovalsEmpty}" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                            <VerticalStackLayout Spacing="3">
+                                <Label Text="{Binding Employee}" FontFamily="OpenSansSemibold" FontSize="15" />
+                                <Label Text="{Binding Title}" />
+                                <Label Text="{Binding When}" />
+                                <Label Text="{Binding Detail}" Style="{StaticResource Muted}" />
+                                <Label Text="{Binding LevelText}" Style="{StaticResource Muted}" IsVisible="{Binding LevelText, Converter={StaticResource HasText}}" />
+                                <Label Text="{Binding Remarks}" FontSize="13" />
+                                <Border Style="{StaticResource WarningBanner}" IsVisible="{Binding IntentText, Converter={StaticResource HasText}}">
+                                    <Label Text="{Binding IntentText}" FontSize="13" />
+                                </Border>
+                                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6" IsVisible="{Binding CanDecide}">
+                                    <Button Text="{loc:Tr LeaveDecision_Approve}" Style="{StaticResource AccentButton}" FontSize="14"
+                                            Command="{Binding Source={x:Reference Root}, Path=BindingContext.ApproveCommand}" CommandParameter="{Binding .}" />
+                                    <Button Grid.Column="1" Text="{loc:Tr LeaveDecision_Reject}" Style="{StaticResource DangerButton}" FontSize="14"
+                                            Command="{Binding Source={x:Reference Root}, Path=BindingContext.RejectCommand}" CommandParameter="{Binding .}" />
+                                    <Button Grid.Column="2" Text="{loc:Tr LeaveDecision_Clarify}" Style="{StaticResource OutlineButton}" FontSize="14"
+                                            Command="{Binding Source={x:Reference Root}, Path=BindingContext.ClarifyCommand}" CommandParameter="{Binding .}" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</views:ViewModelPage>

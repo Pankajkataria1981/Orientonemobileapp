@@ -1,0 +1,24 @@
+@model Orient.Admin.Controllers.DeviceIndexViewModel
+@{ ViewData["Title"] = L["Devices"]; }
+<div class="page-header"><h1><i class="bi bi-phone me-2 text-teal"></i>@L["Devices"]</h1></div>
+<form method="get" class="filter-bar d-flex flex-wrap gap-2 align-items-end">
+    @if (Model.EmployeeId is not null) { <input type="hidden" name="employeeId" value="@Model.EmployeeId" /> }
+    <div><label class="form-label">@L["Status"]</label><select name="status" class="form-select form-select-sm">@Html.Options(Enumerable.Range(0, 4).Select(i => new SelectItem(i.ToString(), Labels.DeviceStatus((byte)i))), Model.Status)</select></div>
+    <div><label class="form-label">@L["Search"]</label><input name="search" value="@Model.Search" class="form-control form-control-sm" placeholder="@L["Employee or model"]" /></div>
+    <button class="btn btn-sm btn-primary"><i class="bi bi-search"></i></button>
+    @if (Model.EmployeeId is not null) { <a asp-action="Index" class="btn btn-sm btn-link">@L["All employees"]</a> }
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-hover table-orient">
+    <thead><tr><th>@L["Employee"]</th><th>@L["Device"]</th><th>@L["Status"]</th><th>@L["App"]</th><th>@L["Registered"]</th><th>@L["Last heartbeat"]</th><th>@L["Last sync"]</th><th>@L["Pending"]</th><th></th></tr></thead>
+    <tbody>
+    @if (Model.Rows.Items.Count == 0) { <tr><td colspan="9" class="text-center text-body-secondary py-4">@L["No devices."]</td></tr> }
+    @foreach (var d in Model.Rows.Items)
+    {
+        <tr><td>@d.FullName <span class="small text-body-secondary">(@d.EmployeeCode)</span></td><td>@d.Manufacturer @d.Model<div class="small text-body-secondary">@d.Platform @d.OsVersion</div></td>
+            <td>@HtmlHelpers.Badge(Labels.DeviceStatus(d.Status), Labels.DeviceStatusCss(d.Status))</td><td>@d.AppVersion</td><td>@Time.Format(d.RegisteredUtc)</td>
+            <td>@Time.Format(d.LastHeartbeatUtc)</td><td>@Time.Format(d.LastSuccessfulSyncUtc)</td>
+            <td class="small">@(d.PendingTransactions ?? 0) / @(d.PendingGpsPoints ?? 0) / @(d.PendingEvidence ?? 0)</td>
+            <td><a asp-action="Details" asp-route-id="@d.DeviceID" class="btn btn-sm btn-outline-primary">@L["Open"]</a></td></tr>
+    }
+    </tbody></table></div>
+    <div class="card-footer"><partial name="_Pager" model="PagerModel.Of(Model.Rows)" /> <div class="small text-body-secondary">@L["Pending = transactions / GPS points / evidence files waiting on the phone (last heartbeat)."]</div></div></div>

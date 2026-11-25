@@ -1,0 +1,18 @@
+@model Orient.Admin.Controllers.DepartmentEditViewModel
+@{
+    var f = Model.Form;
+    ViewData["Title"] = f.DepartmentID is null ? L["Add department"] : L["Department"] + " " + f.DepartmentCode;
+}
+<div class="page-header"><h1>@ViewData["Title"]</h1><a asp-action="Index" class="btn btn-sm btn-outline-secondary">@L["Back"]</a></div>
+<div class="card" style="max-width:720px"><div class="card-body">
+<form method="post" asp-action="Save" class="row g-2">
+    <div asp-validation-summary="All" class="col-12 text-danger small"></div>
+    <input type="hidden" name="DepartmentID" value="@f.DepartmentID" />
+    <div class="col-md-4"><label class="form-label">@L["Code"] *</label><input name="DepartmentCode" value="@f.DepartmentCode" required maxlength="30" class="form-control text-uppercase" /></div>
+    <div class="col-md-8"><label class="form-label">@L["Name"] *</label><input name="DepartmentName" value="@f.DepartmentName" required maxlength="150" class="form-control" /></div>
+    <div class="col-md-12"><label class="form-label">@L["Hindi name"]</label><input name="DepartmentNameHindi" value="@f.DepartmentNameHindi" maxlength="150" class="form-control" lang="hi" /></div>
+    <div class="col-md-6"><label class="form-label">@L["Parent department"]</label><select name="ParentDepartmentID" class="form-select">@Html.Options(Model.Departments, f.ParentDepartmentID, "—")</select></div>
+    <div class="col-md-6"><label class="form-label">@L["Head"]</label><select name="HeadEmployeeID" class="form-select">@Html.Options(Model.Employees, f.HeadEmployeeID, "—")</select></div>
+    <div class="col-12 form-check ms-2"><input type="checkbox" class="form-check-input" name="IsActive" value="true" id="act" @(f.IsActive ? "checked" : "") /><input type="hidden" name="IsActive" value="false" /><label class="form-check-label" for="act">@L["Active"]</label></div>
+    <div class="col-12"><button class="btn btn-primary"><i class="bi bi-save"></i> @L["Save"]</button></div>
+</form></div></div>

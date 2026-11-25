@@ -1,0 +1,33 @@
+@model Orient.Admin.Models.ReviewPanelModel
+<div class="card h-100">
+    <div class="card-header">@L["Review decision"]</div>
+    <div class="card-body">
+        <div class="mb-2">@L["Current status"]: @HtmlHelpers.Badge(Labels.Verification(Model.CurrentStatus), Labels.VerificationCss(Model.CurrentStatus))</div>
+        @if (Model.CanReview)
+        {
+            <form method="post" action="@Model.Action" asp-antiforgery="true">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <textarea name="remarks" class="form-control form-control-sm mb-2" rows="2" required minlength="3" maxlength="1000" placeholder="@L["Remarks (required)"]"></textarea>
+                <div class="d-flex flex-wrap gap-2">
+                    <button name="decision" value="Verified" class="btn btn-sm btn-success"><i class="bi bi-check2-circle"></i> @L["Verify"]</button>
+                    <button name="decision" value="Rejected" class="btn btn-sm btn-danger" data-confirm="@L["Reject this record?"]"><i class="bi bi-x-circle"></i> @L["Reject"]</button>
+                    <button name="decision" value="Flagged" class="btn btn-sm btn-outline-warning"><i class="bi bi-flag"></i> @L["Keep flagged"]</button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <div class="small text-body-secondary">@L["You do not have permission to review this record."]</div>
+        }
+        <hr />
+        <div class="small fw-semibold mb-1">@L["Approval history"]</div>
+        @if (Model.History.Count == 0) { <div class="small text-body-secondary">@L["No decisions yet."]</div> }
+        <ul class="list-unstyled small mb-0">
+            @foreach (var h in Model.History)
+            {
+                <li class="mb-1"><span class="mono">@Time.Format(h.DecidedUtc)</span> · @h.DecidedBy ·
+                    @Labels.Verification(h.FromStatus) → <strong>@Labels.Verification(h.ToStatus)</strong><div class="text-body-secondary">@h.Remarks</div></li>
+            }
+        </ul>
+    </div>
+</div>

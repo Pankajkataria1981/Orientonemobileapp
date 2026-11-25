@@ -1,0 +1,110 @@
+@using System.Globalization
+@inject Orient.Admin.Services.BrandingService Branding
+@{
+    var company = await Branding.GetAsync();
+    var culture = CultureInfo.CurrentUICulture.Name;
+    var isHindi = culture.StartsWith("hi", StringComparison.OrdinalIgnoreCase);
+    var companyName = isHindi && !string.IsNullOrWhiteSpace(company.CompanyNameHindi) ? company.CompanyNameHindi : company.CompanyName;
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<!DOCTYPE html>
+<html lang="@(isHindi ? "hi" : "en")" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>@ViewData["Title"] · OrientOne Admin</title>
+    <script src="~/js/theme-init.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="icon" type="image/svg+xml" href="~/img/favicon.svg" />
+    <link rel="alternate icon" href="~/favicon.ico" />
+</head>
+<body>
+<div class="app-shell">
+    <aside class="app-sidebar" id="appSidebar" aria-label="@L["Main navigation"]">
+        <a class="sidebar-brand" asp-controller="Dashboard" asp-action="Index">
+            <img src="~/img/orientone-logo.svg" alt="" class="sidebar-logo" /><span class="sidebar-brand-text">OrientOne <small>Admin</small></span>
+        </a>
+        <nav class="sidebar-nav">
+            @foreach (var group in Navigation.Groups)
+            {
+                var items = group.Items.Where(i => i.AnyOf.Any(Me.Has)).ToList();
+                if (items.Count == 0) { continue; }
+                <div class="nav-group-title">@L[group.Title]</div>
+                @foreach (var item in items)
+                {
+                    var sameController = string.Equals(item.Controller, currentController, StringComparison.OrdinalIgnoreCase);
+                    var exact = sameController && string.Equals(item.Action, currentAction, StringComparison.OrdinalIgnoreCase);
+                    var active = exact || (sameController && item.Action == "Index"
+                                 && !group.Items.Any(o => string.Equals(o.Controller, currentController, StringComparison.OrdinalIgnoreCase)
+                                                          && string.Equals(o.Action, currentAction, StringComparison.OrdinalIgnoreCase)));
+                    <a class="nav-link @(active ? "active" : "")" asp-controller="@item.Controller" asp-action="@item.Action">
+                        <i class="bi @item.Icon"></i><span>@L[item.Title]</span>
+                    </a>
+                }
+            }
+        </nav>
+    </aside>
+    <div class="app-main">
+        <header class="app-topbar">
+            <button class="btn btn-link text-reset d-lg-none me-1" type="button" data-toggle-sidebar aria-label="@L["Menu"]"><i class="bi bi-list fs-4"></i></button>
+            <div class="topbar-brand">
+                @if (!string.IsNullOrEmpty(company.LogoPath))
+                {
+                    <img src="~/Branding/Logo?v=@(company.LogoSha256?[..8])" alt="" class="topbar-logo" />
+                }
+                <div class="lh-sm">
+                    <div class="fw-semibold">@companyName</div>
+                    @if (!string.IsNullOrWhiteSpace(company.Tagline)) { <div class="small text-body-secondary d-none d-md-block">@company.Tagline</div> }
+                </div>
+            </div>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <form method="post" asp-controller="Culture" asp-action="Set" class="d-flex">
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <div class="btn-group btn-group-sm" role="group" aria-label="@L["Language"]">
+                        <button type="submit" name="culture" value="en-IN" class="btn @(isHindi ? "btn-outline-secondary" : "btn-primary")">EN</button>
+                        <button type="submit" name="culture" value="hi-IN" class="btn @(isHindi ? "btn-primary" : "btn-outline-secondary")">हिं</button>
+                    </div>
+                </form>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-theme-toggle title="@L["Dark / light theme"]"><i class="bi bi-moon-stars"></i></button>
+                @if (Me.IsAuthenticated)
+                {
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle"></i> <span class="d-none d-sm-inline">@Me.FullName</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><span class="dropdown-item-text small text-body-secondary">@Me.EmployeeCode · @L["Data scope"]: @Me.DataScope</span></li>
+                            <li><a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-key me-2"></i>@L["Change password"]</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form method="post" asp-controller="Account" asp-action="Logout">
+                                    <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>@L["Sign out"]</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+            </div>
+        </header>
+        <main class="app-content">
+            <partial name="_Flash" />
+            @RenderBody()
+        </main>
+        <footer class="app-footer small text-body-secondary">
+            © @DateTime.UtcNow.Year @company.CompanyName · OrientOne Admin · @L["Times shown in"] @Time.Zone.StandardName
+            @if (!string.IsNullOrWhiteSpace(company.SupportContact)) { <span> · @L["Support"]: @company.SupportContact</span> }
+        </footer>
+    </div>
+</div>
+<div class="sidebar-backdrop" data-toggle-sidebar></div>
+<script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

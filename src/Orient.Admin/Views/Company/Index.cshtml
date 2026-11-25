@@ -1,0 +1,36 @@
+@model Orient.Admin.Controllers.CompanyViewModel
+@{
+    ViewData["Title"] = L["Company Profile"];
+    var f = Model.Form;
+}
+<div class="page-header"><div><h1><i class="bi bi-building me-2 text-teal"></i>@L["Company Profile"]</h1>
+    <div class="subtitle">@L["Shown in the portal header and in the mobile app (cached for offline display)."] @L["Last updated"] @Time.Format(Model.Profile.UpdatedUtc)</div></div></div>
+<div class="row g-3">
+    <div class="col-lg-7"><div class="card"><div class="card-body">
+        <form method="post" asp-action="Save" class="row g-2">
+            <div asp-validation-summary="All" class="col-12 text-danger small"></div>
+            <div class="col-md-6"><label class="form-label">@L["Company name"] *</label><input name="CompanyName" value="@f.CompanyName" required maxlength="200" class="form-control" /></div>
+            <div class="col-md-6"><label class="form-label">@L["Company name (Hindi)"]</label><input name="CompanyNameHindi" value="@f.CompanyNameHindi" maxlength="200" class="form-control" lang="hi" /></div>
+            <div class="col-12"><label class="form-label">@L["Tagline"]</label><input name="Tagline" value="@f.Tagline" maxlength="300" class="form-control" /></div>
+            <div class="col-12"><label class="form-label">@L["Address"]</label><textarea name="Address" maxlength="500" rows="2" class="form-control">@f.Address</textarea></div>
+            <div class="col-md-6"><label class="form-label">@L["Phone"]</label><input name="Phone" value="@f.Phone" maxlength="50" class="form-control" /></div>
+            <div class="col-md-6"><label class="form-label">@L["E-mail"]</label><input type="email" name="Email" value="@f.Email" maxlength="256" class="form-control" /></div>
+            <div class="col-md-6"><label class="form-label">@L["Website"]</label><input type="url" name="Website" value="@f.Website" maxlength="256" class="form-control" placeholder="https://" /></div>
+            <div class="col-md-6"><label class="form-label">@L["Support contact"]</label><input name="SupportContact" value="@f.SupportContact" maxlength="300" class="form-control" /></div>
+            <div class="col-12"><button class="btn btn-primary"><i class="bi bi-save"></i> @L["Save"]</button></div>
+        </form>
+    </div></div></div>
+    <div class="col-lg-5"><div class="card"><div class="card-header">@L["Logo"]</div><div class="card-body">
+        @if (!string.IsNullOrEmpty(Model.Profile.LogoPath))
+        {
+            <img src="~/Branding/Logo?v=@(Model.Profile.LogoSha256?[..8])" alt="logo" class="thumb-lg mb-2" />
+            <div class="small text-body-secondary mono text-break-all">SHA-256 @Model.Profile.LogoSha256</div>
+        }
+        else { <div class="small text-body-secondary mb-2">@L["No logo uploaded."]</div> }
+        <form method="post" asp-action="Logo" enctype="multipart/form-data" class="mt-2">
+            <input type="file" name="logo" accept="image/png,image/jpeg" required class="form-control form-control-sm mb-2" />
+            <button class="btn btn-sm btn-teal"><i class="bi bi-upload"></i> @L["Upload logo"]</button>
+        </form>
+        <div class="small text-body-secondary mt-2">@L["PNG or JPEG only (checked by file signature), max 2 MB. The image is fully decoded and re-encoded (metadata removed) before it is stored."]</div>
+    </div></div></div>
+</div>
