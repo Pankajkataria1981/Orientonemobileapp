@@ -7,7 +7,7 @@ public sealed class AgentOptions
 {
     public const string Section = "Agent";
 
-    /// <summary>Base URL of the OrientOne API, e.g. https://orientai.orientfashions.com (always HTTPS).</summary>
+    /// <summary>Base URL of the OrientOne API, e.g. https://orientone.orientfashions.com (always HTTPS).</summary>
     [Required] public string ServerBaseUrl { get; set; } = "";
 
     /// <summary>The archive agent API key (plaintext). Its SHA-256 hash is what the server stores in ArchiveAgent:ApiKeyHash.</summary>

@@ -13,7 +13,7 @@ using OdoWarn = Orient.Mobile.Core.Ocr.OdometerWarning;
 namespace Orient.Mobile.ViewModels;
 
 /// <summary>
-/// Six-step fuel wizard: 1 plate → 2 odometer → 3 fuel type + pump display → 4 receipt (or deferred) → 5 auto selfie →
+/// Six-step fuel wizard: 1 plate → 2 fuel type + pump display → 3 odometer → 4 receipt (or deferred) → 5 auto selfie →
 /// 6 confirmation. Every OCR value is editable (subject to EnableManualCorrection); changes need a reason when
 /// RequireCorrectionReason. OCR never invents values: when nothing is read or OCR is unavailable the employee types it.
 /// </summary>
@@ -117,7 +117,7 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
         ErrorMessage = null;
         _ = _voice.SpeakKeyAsync(value switch
         {
-            1 => "Voice_FuelPlate", 2 => "Voice_FuelOdometer", 3 => "Voice_FuelPump", 4 => "Voice_FuelReceipt", 5 => "Voice_FuelSelfie", _ => "Voice_FuelConfirm"
+            1 => "Voice_FuelPlate", 2 => "Voice_FuelPump", 3 => "Voice_FuelOdometer", 4 => "Voice_FuelReceipt", 5 => "Voice_FuelSelfie", _ => "Voice_FuelConfirm"
         });
         if (value == 6) BuildSummary();
     }
@@ -172,7 +172,7 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
         Revalidate();
     });
 
-    // ------------------------------------------------------------------ step 2: odometer
+    // ------------------------------------------------------------------ step 3: odometer
 
     [RelayCommand]
     private Task CaptureOdometerAsync() => RunAsync(async () =>
@@ -191,7 +191,7 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
         Revalidate();
     });
 
-    // ------------------------------------------------------------------ step 3: pump display
+    // ------------------------------------------------------------------ step 2: pump display
 
     [RelayCommand]
     private Task CapturePumpAsync() => RunAsync(async () =>
@@ -360,17 +360,17 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
                 if (Plate.MissingReason) return LocalizationManager.T("Fuel_ReasonRequired");
                 return null;
             case 2:
-                if (_draft.OdometerPhoto == null) return LocalizationManager.T("Fuel_PhotoRequired");
-                Odometer.Value = OdometerParser.DigitsOnly(Odometer.Value);
-                if (Missing(Odometer)) return LocalizationManager.T("Fuel_ValueRequired");
-                if (Odometer.MissingReason) return LocalizationManager.T("Fuel_ReasonRequired");
-                return null;
-            case 3:
                 if (_draft.PumpPhoto == null) return LocalizationManager.T("Fuel_PhotoRequired");
                 if (Missing(Rate) || Missing(Quantity) || Missing(Amount)) return LocalizationManager.T("Fuel_ValueRequired");
                 if (FuelService.Dec(Rate.Value) <= 0 || FuelService.Dec(Quantity.Value) <= 0 || FuelService.Dec(Amount.Value) <= 0)
                     return LocalizationManager.T("Fuel_ValueRequired");
                 if (Rate.MissingReason || Quantity.MissingReason || Amount.MissingReason) return LocalizationManager.T("Fuel_ReasonRequired");
+                return null;
+            case 3:
+                if (_draft.OdometerPhoto == null) return LocalizationManager.T("Fuel_PhotoRequired");
+                Odometer.Value = OdometerParser.DigitsOnly(Odometer.Value);
+                if (Missing(Odometer)) return LocalizationManager.T("Fuel_ValueRequired");
+                if (Odometer.MissingReason) return LocalizationManager.T("Fuel_ReasonRequired");
                 return null;
             case 4:
                 if (ReceiptDeferred && DeferAllowed) return null;
@@ -395,11 +395,11 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
             return;
         }
         // A lower or implausibly high odometer is allowed (the server flags the risk) but must be a conscious choice.
-        if (Step == 2 && OdometerWarning && !await Dialogs.ConfirmAsync($"{OdometerMessage}\n\n{LocalizationManager.T("Fuel_OdometerConfirm")}"))
+        if (Step == 3 && OdometerWarning && !await Dialogs.ConfirmAsync($"{OdometerMessage}\n\n{LocalizationManager.T("Fuel_OdometerConfirm")}"))
             return;
         // Rate × quantity not matching the amount is the strongest sign of a bad OCR read or a typo (e.g. a dropped
         // decimal). Make the employee reconcile it before leaving the pump step, showing the computed vs entered amount.
-        if (Step == 3 && ConsistencyWarning)
+        if (Step == 2 && ConsistencyWarning)
         {
             var computed = Math.Round(FuelService.Dec(Rate.Value) * FuelService.Dec(Quantity.Value), 2);
             var entered = FuelService.Dec(Amount.Value);

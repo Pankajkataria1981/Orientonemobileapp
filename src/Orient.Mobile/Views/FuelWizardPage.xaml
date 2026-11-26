@@ -43,8 +43,8 @@
                     </Label>
                 </VerticalStackLayout>
 
-                <!-- STEP 2: odometer -->
-                <VerticalStackLayout IsVisible="{Binding IsStep2}" Spacing="10">
+                <!-- STEP 3: odometer -->
+                <VerticalStackLayout IsVisible="{Binding IsStep3}" Spacing="10">
                     <Border Style="{StaticResource PhotoFrame}" IsVisible="{Binding OdometerPhoto, Converter={StaticResource NotNull}}">
                         <Image Source="{Binding OdometerPhoto, Converter={StaticResource BytesToImage}}" HeightRequest="190" Aspect="AspectFit" />
                     </Border>
@@ -59,8 +59,8 @@
                     </Label>
                 </VerticalStackLayout>
 
-                <!-- STEP 3: fuel type + pump display -->
-                <VerticalStackLayout IsVisible="{Binding IsStep3}" Spacing="10">
+                <!-- STEP 2: fuel type + pump display -->
+                <VerticalStackLayout IsVisible="{Binding IsStep2}" Spacing="10">
                     <Label Text="{loc:Tr Fuel_FuelType}" Style="{StaticResource FieldLabel}" />
                     <Picker ItemsSource="{Binding FuelTypes}" SelectedItem="{Binding SelectedFuelType}" />
                     <Border Style="{StaticResource PhotoFrame}" IsVisible="{Binding PumpPhoto, Converter={StaticResource NotNull}}">

@@ -288,8 +288,8 @@
   <data name="Fuel_Title" xml:space="preserve"><value>Nayi Fuel Entry</value></data>
   <data name="Fuel_Step" xml:space="preserve"><value>Step {0} / 6</value></data>
   <data name="Fuel_Step1" xml:space="preserve"><value>Gaadi ka number plate</value></data>
-  <data name="Fuel_Step2" xml:space="preserve"><value>Odometer</value></data>
-  <data name="Fuel_Step3" xml:space="preserve"><value>Fuel type aur pump display</value></data>
+  <data name="Fuel_Step2" xml:space="preserve"><value>Fuel type aur pump display</value></data>
+  <data name="Fuel_Step3" xml:space="preserve"><value>Odometer</value></data>
   <data name="Fuel_Step4" xml:space="preserve"><value>Receipt</value></data>
   <data name="Fuel_Step5" xml:space="preserve"><value>Selfie</value></data>
   <data name="Fuel_Step6" xml:space="preserve"><value>Confirm karein</value></data>

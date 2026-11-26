@@ -288,8 +288,8 @@
   <data name="Fuel_Title" xml:space="preserve"><value>नई ईंधन प्रविष्टि</value></data>
   <data name="Fuel_Step" xml:space="preserve"><value>चरण {0} / 6</value></data>
   <data name="Fuel_Step1" xml:space="preserve"><value>वाहन नंबर प्लेट</value></data>
-  <data name="Fuel_Step2" xml:space="preserve"><value>ओडोमीटर</value></data>
-  <data name="Fuel_Step3" xml:space="preserve"><value>ईंधन प्रकार और पंप डिस्प्ले</value></data>
+  <data name="Fuel_Step2" xml:space="preserve"><value>ईंधन प्रकार और पंप डिस्प्ले</value></data>
+  <data name="Fuel_Step3" xml:space="preserve"><value>ओडोमीटर</value></data>
   <data name="Fuel_Step4" xml:space="preserve"><value>रसीद</value></data>
   <data name="Fuel_Step5" xml:space="preserve"><value>सेल्फ़ी</value></data>
   <data name="Fuel_Step6" xml:space="preserve"><value>पुष्टि करें</value></data>

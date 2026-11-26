@@ -124,8 +124,8 @@ locally). You should get a healthy response before going public.
 2. **Windows Firewall on the VM:** allow 443 inbound; block the rest from outside.
 3. **TLS certificate:** bind your **Sectigo `*.orientfashions.com`** certificate to the IIS site on 443
    (the same wildcard cert you already use).
-4. **DNS:** at your domain provider, point **`orientai.orientfashions.com`** (A record) to the VM's
-   **static public IP**. Wait for it to resolve, then test `https://orientai.orientfashions.com` from a
+4. **DNS:** at your domain provider, point **`orientone.orientfashions.com`** (A record) to the VM's
+   **static public IP**. Wait for it to resolve, then test `https://orientone.orientfashions.com` from a
    phone on mobile data.
    > This also avoids the IP-address connection problem you hit earlier: the app validates the
    > certificate hostname, and the cert is for the **name**, not the IP — so always connect by the DNS
@@ -232,7 +232,7 @@ GPS points and logs also self-trim nightly (`GPSDataRetentionDays`, `RouteHistor
    attendance, a fuel entry with a photo, a selfie, a visit.
 2. Confirm the photo appears in the **portal**, and within a day confirm it also appears in the **office
    archive** folder (Part 6).
-3. Open `https://orientai.orientfashions.com` in a browser — portal loads over HTTPS, no cert warning.
+3. Open `https://orientone.orientfashions.com` in a browser — portal loads over HTTPS, no cert warning.
 4. Watch it for a day. Then it's live. Keep the old office server as a **cold spare** for a couple of
    weeks before decommissioning.
 

@@ -26,6 +26,12 @@ public sealed class OllamaOptions
     public int TimeoutSeconds { get; set; } = 180;
     public bool Enabled { get; set; } = true;
     /// <summary>
+    /// How long Ollama keeps the model in memory after a request (Ollama's <c>keep_alive</c>). Server OCR is a background,
+    /// advisory batch, so the default unloads it soon after each batch to free RAM on a small server. Use "5m"/"1h" to keep
+    /// it warm on a box with spare memory, "-1" to keep it loaded indefinitely, or "0" to unload immediately after each call.
+    /// </summary>
+    public string KeepAlive { get; set; } = "30s";
+    /// <summary>
     /// Security review L-06: optional key sent as "Authorization: Bearer" for an authenticating TLS reverse proxy in front of
     /// Ollama (Ollama itself has no authentication). Keep it in user-secrets / environment variables, never in appsettings.
     /// </summary>

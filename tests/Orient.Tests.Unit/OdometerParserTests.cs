@@ -113,6 +113,22 @@ public class PumpDisplayParserTests
         var r = PumpDisplayParser.Parse(lines, 1m, Orient.Domain.FuelType.Petrol);
         Assert.Equal("101.72", r.Rate?.Value);
     }
+
+    /// <summary>Regression: a CNG pump prices by weight ("Rupees", "kg", "Rs/kg") — all three fields must be read.</summary>
+    [Fact]
+    public void Cng_pump_rupees_per_kg_is_read()
+    {
+        var lines = new[]
+        {
+            new OcrLine("394.19 Rupees", 0.9),
+            new OcrLine("4.532 kg", 0.9),
+            new OcrLine("86.78 Rs/kg", 0.9),
+        };
+        var r = PumpDisplayParser.Parse(lines, 2m, Orient.Domain.FuelType.CNG);
+        Assert.Equal("86.78", r.Rate?.Value);
+        Assert.Equal("4.532", r.Quantity?.Value);
+        Assert.Equal("394.19", r.Amount?.Value);
+    }
 }
 
 /// <summary>Regression: a correct low-confidence read is pre-filled, so an empty field must NOT demand a "reason".</summary>

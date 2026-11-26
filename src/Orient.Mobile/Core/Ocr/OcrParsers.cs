@@ -236,9 +236,10 @@ public static class PumpDisplayParser
             var cand = new OcrCandidate(first, line.Text, line.Confidence);
             // Only accept a label-matched rate if it is a plausible fuel price. Otherwise a mis-read label line (e.g.
             // "Rate (/L)" with a stray "2" next to it) would pre-fill an impossible rate like ₹2/L.
-            if (rate == null && Regex.IsMatch(upper, @"RATE|PRICE|/\s*L|PER\s*L|RS\s*/|₹\s*/") && IsPlausibleRate(first, fuelType)) rate = cand;
-            else if (qty == null && Regex.IsMatch(upper, @"VOL|QTY|QUANT|LIT|LTR|\bL\b|KG")) qty = cand;
-            else if (amount == null && Regex.IsMatch(upper, @"AMOUNT|AMT|SALE|TOTAL|RS\.?|₹|INR")) amount = cand;
+            // CNG pumps price by weight: labels read "Rs/kg", "₹/kg" or "per kg" and the quantity is in kilograms.
+            if (rate == null && Regex.IsMatch(upper, @"RATE|PRICE|/\s*L|PER\s*L|/\s*KG|PER\s*KG|RS\s*/|₹\s*/") && IsPlausibleRate(first, fuelType)) rate = cand;
+            else if (qty == null && Regex.IsMatch(upper, @"VOL|QTY|QUANT|LIT|LTR|\bL\b|KGS?")) qty = cand;
+            else if (amount == null && Regex.IsMatch(upper, @"AMOUNT|AMT|SALE|TOTAL|RUPEES?|RS\.?|₹|INR")) amount = cand;
             foreach (var n in nums)
                 if (decimal.TryParse(n, NumberStyles.Number, CultureInfo.InvariantCulture, out var v) && v > 0)
                     unlabeled.Add((v, new OcrCandidate(n, line.Text, line.Confidence)));

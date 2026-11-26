@@ -83,6 +83,7 @@ public sealed class OllamaVisionClient(HttpClient http, IOptions<OllamaOptions> 
             model = _o.VisionModel,
             stream = false,
             format = "json",
+            keep_alive = _o.KeepAlive,   // unload the model from RAM soon after each batch (configurable); server OCR is advisory
             options = new { temperature = 0 },
             messages = new object[]
             {
