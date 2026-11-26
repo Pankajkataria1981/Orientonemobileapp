@@ -32,6 +32,12 @@ public sealed class VerificationOptions
     public int DocumentNearDuplicateMaxDistance { get; set; } = 6;
     /// <summary>Risk level at or above which an AppAlert is raised and supervisors are notified (non-fuel; fuel uses FuelAlertThreshold).</summary>
     public RiskLevel AlertRiskLevel { get; set; } = RiskLevel.High;
+    /// <summary>When true, the (advisory) server OCR pass is skipped for a fuel image whose device OCR was already strong
+    /// (device-sourced and confidence ≥ <see cref="ServerOcrSkipDeviceConfidence"/>). It still runs for weak, missing or
+    /// manually entered values, and always for the receipt (bill cross-check), so the model is used only where it adds
+    /// value — cutting OCR load and the dependence on the OCR server.</summary>
+    public bool ServerOcrConfidenceGating { get; set; }
+    public double ServerOcrSkipDeviceConfidence { get; set; } = 0.90;
 }
 
 /// <summary>
@@ -219,12 +225,43 @@ public sealed class VerificationProcessor(
     /// <summary>"Model returned no JSON" is a read failure, not an outage; HTTP/timeouts/disabled are outages (retry later).</summary>
     private static bool IsUnavailable(VisionOcrResult r) => r.Error is not null && !r.Error.StartsWith("Model returned no JSON", StringComparison.Ordinal);
 
+    private sealed record DeviceFieldConfidence(
+        decimal? VehicleNumberConfidence, byte VehicleNumberSource,
+        decimal? OdometerConfidence, byte OdometerSource,
+        decimal? RateConfidence, byte RateSource,
+        decimal? QuantityConfidence, byte QuantitySource,
+        decimal? AmountConfidence, byte AmountSource);
+
+    /// <summary>Device OCR is "strong" for a field when it came from the device camera OCR (Source = Device, not manual)
+    /// with confidence at or above the threshold. The server pass is skipped only when every field an image would produce
+    /// is strong; the receipt is always read. Advisory, so skipping never changes an outcome by itself.</summary>
+    private static bool ShouldRunServerOcr(OcrDocumentKind kind, DeviceFieldConfidence dc, double threshold)
+    {
+        bool Strong(decimal? conf, byte source) => source == 1 /* OcrSource.Device */ && conf is { } c && (double)c >= threshold;
+        return kind switch
+        {
+            OcrDocumentKind.NumberPlate => !Strong(dc.VehicleNumberConfidence, dc.VehicleNumberSource),
+            OcrDocumentKind.Odometer    => !Strong(dc.OdometerConfidence, dc.OdometerSource),
+            OcrDocumentKind.PumpDisplay => !(Strong(dc.RateConfidence, dc.RateSource)
+                                             && Strong(dc.QuantityConfidence, dc.QuantitySource)
+                                             && Strong(dc.AmountConfidence, dc.AmountSource)),
+            _ => true, // receipt (bill cross-check) and anything else: always read
+        };
+    }
+
     private async Task<RuleContextLoader.ServerOcrValues> FuelOcrAsync(Guid id, List<EvidenceRow> evidence, OcrState state, CancellationToken ct)
     {
         using (var cn = await factory.OpenAsync(ct))
         {
             var done = (await cn.QueryAsync<Guid>(new CommandDefinition(
                 "SELECT DISTINCT EvidenceID FROM dbo.AppFuelOCRResult WHERE FuelTransactionID = @id AND Source = 2 AND EvidenceID IS NOT NULL", new { id }, cancellationToken: ct))).ToHashSet();
+            // Confidence gate: when enabled, only run the (advisory) server OCR where the device read was weak / missing /
+            // manual; images whose device fields are all strong are skipped so the model is used only where it helps.
+            var deviceConf = _o.ServerOcrConfidenceGating
+                ? await cn.QuerySingleOrDefaultAsync<DeviceFieldConfidence>(new CommandDefinition(
+                    "SELECT VehicleNumberConfidence, VehicleNumberSource, OdometerConfidence, OdometerSource, RateConfidence, RateSource, QuantityConfidence, QuantitySource, AmountConfidence, AmountSource FROM dbo.AppFuelTransaction WHERE FuelTransactionID = @id",
+                    new { id }, cancellationToken: ct))
+                : null;
             foreach (var e in evidence.Where(x => x.ReceivedUtc is not null && !done.Contains(x.EvidenceID)))
             {
                 OcrDocumentKind? kind = e.EvidenceKind switch
@@ -236,6 +273,7 @@ public sealed class VerificationProcessor(
                     _ => null
                 };
                 if (kind is null) continue;
+                if (deviceConf is not null && !ShouldRunServerOcr(kind.Value, deviceConf, _o.ServerOcrSkipDeviceConfidence)) continue;
                 var jpeg = await LoadImageAsync(e, ct);
                 if (jpeg is null) continue;
                 state.AnyAttempted = true;

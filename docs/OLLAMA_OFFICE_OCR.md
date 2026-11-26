@@ -103,6 +103,49 @@ firewall and the Azure NSG. That frees the 6–8 GB the VM was losing to the mod
 
 ---
 
+---
+
+## Part 3 — Resilience and efficiency (optional, all on the VM)
+
+Two settings make the system tougher and lighter. Both are **advisory‑safe**: if everything is off or down, nothing
+is blocked and nothing is auto‑approved.
+
+### 3a. Fallback to a small local model when the office is down (C)
+Keep a **cold** `qwen2.5vl:3b` standby on the VM that only loads during an office outage (its `KeepAlive` unloads it
+again). The app tries the office first and fails over automatically. Install Ollama on the VM, `ollama pull
+qwen2.5vl:3b`, set `OLLAMA_KEEP_ALIVE=30s` there too, then point the fallback at it (run **as Administrator**):
+```powershell
+setx Ollama__Fallback__Enabled "true" /M
+```
+```powershell
+setx Ollama__Fallback__BaseUrl "http://127.0.0.1:11434" /M
+```
+```powershell
+setx Ollama__Fallback__VisionModel "qwen2.5vl:3b" /M
+```
+```powershell
+setx Ollama__Fallback__KeepAlive "30s" /M
+```
+Localhost is exempt from the HTTPS rule, so the fallback needs no cert. (If you'd rather keep the VM **completely**
+Ollama‑free, skip 3a — an office outage then just defers the second opinion, which is already handled.)
+
+Optional: also fail over on a **low‑confidence** office read, not only an outage —
+`setx Ollama__FallbackOnLowConfidence "true" /M` (threshold `Ollama__FallbackConfidenceThreshold`, default 0.5).
+
+### 3b. Only run server OCR where it helps (the big efficiency win)
+Skip the server pass for images the **phone already read with high confidence**; it still runs for weak, missing or
+manually‑typed values and always for the receipt. This cuts OCR volume sharply — less memory, less office dependency.
+On the VM:
+```powershell
+setx Workers__Verification__ServerOcrConfidenceGating "true" /M
+```
+```powershell
+setx Workers__Verification__ServerOcrSkipDeviceConfidence "0.90" /M
+```
+Restart the OrientWorkers service after changing these.
+
+---
+
 ## Verify
 - Office PC: `ollama ps` shows the model load on a request and unload ~30 s later.
 - Azure VM: `https://orientone.orientfashions.com:5443/health` → the `ollama` check should read **Healthy** (or

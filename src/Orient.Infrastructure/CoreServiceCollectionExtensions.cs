@@ -1,6 +1,8 @@
+using System.Net.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Orient.Application.Abstractions;
 using Orient.Infrastructure.Access;
@@ -47,12 +49,23 @@ public static class CoreServiceCollectionExtensions
         });
         services.AddSingleton<PushNotifier>();
 
-        services.AddHttpClient<Ai.IVisionOcrClient, Ai.OllamaVisionClient>((sp, http) =>
+        // Server OCR: a primary endpoint (e.g. the office Ollama) plus an optional fallback (e.g. a small local standby
+        // model, "Ollama:Fallback"). The composite tries the primary and fails over to the fallback when it is down
+        // (or, with FallbackOnLowConfidence, on a low-confidence read). Server OCR is advisory, so both being unreachable
+        // only defers the second opinion.
+        var primaryOllama = configuration.GetSection(OllamaOptions.Section).Get<OllamaOptions>() ?? new OllamaOptions();
+        var fallbackOllama = HasFallback(primaryOllama.Fallback) ? primaryOllama.Fallback : null;
+        services.AddHttpClient(OllamaClientNames.Primary, (_, http) => ConfigureOllamaClient(http, primaryOllama));
+        if (fallbackOllama is not null)
+            services.AddHttpClient(OllamaClientNames.Fallback, (_, http) => ConfigureOllamaClient(http, fallbackOllama));
+        services.AddSingleton<Ai.IVisionOcrClient>(sp =>
         {
-            var o = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<OllamaOptions>>().Value;
-            http.Timeout = TimeSpan.FromSeconds(Math.Max(10, o.TimeoutSeconds));
-            if (!string.IsNullOrWhiteSpace(o.ApiKey))
-                http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", o.ApiKey);
+            var httpFactory = sp.GetRequiredService<IHttpClientFactory>();
+            var primary = new Ai.OllamaVisionClient(httpFactory.CreateClient(OllamaClientNames.Primary),
+                Options.Create(primaryOllama), sp.GetRequiredService<ILogger<Ai.OllamaVisionClient>>());
+            var fallback = fallbackOllama is null ? null : new Ai.OllamaVisionClient(httpFactory.CreateClient(OllamaClientNames.Fallback),
+                Options.Create(fallbackOllama), sp.GetRequiredService<ILogger<Ai.OllamaVisionClient>>());
+            return new Ai.CompositeVisionOcrClient(primary, fallback, primaryOllama, sp.GetRequiredService<ILogger<Ai.CompositeVisionOcrClient>>());
         });
         return services;
     }
@@ -73,5 +86,20 @@ public static class CoreServiceCollectionExtensions
         services.TryAddScoped<Broadcasts.BroadcastService>();
         services.TryAddScoped<DeviceSecurity.DeviceSecurityService>();
         return services;
+    }
+
+    private static class OllamaClientNames
+    {
+        public const string Primary = "ollama-primary";
+        public const string Fallback = "ollama-fallback";
+    }
+
+    private static bool HasFallback(OllamaOptions? f) => f is { Enabled: true } && !string.IsNullOrWhiteSpace(f.BaseUrl);
+
+    private static void ConfigureOllamaClient(System.Net.Http.HttpClient http, OllamaOptions o)
+    {
+        http.Timeout = TimeSpan.FromSeconds(Math.Max(10, o.TimeoutSeconds));
+        if (!string.IsNullOrWhiteSpace(o.ApiKey))
+            http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", o.ApiKey);
     }
 }

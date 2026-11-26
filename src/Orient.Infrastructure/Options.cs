@@ -39,6 +39,17 @@ public sealed class OllamaOptions
     /// <summary>When true, a non-loopback http:// BaseUrl is refused (images are personal data). Set true once the TLS proxy is in place.</summary>
     public bool RequireHttps { get; set; }
 
+    /// <summary>
+    /// Optional secondary OCR endpoint used only when the primary is unavailable (e.g. the office Ollama is down) — or,
+    /// if <see cref="FallbackOnLowConfidence"/> is set, also when the primary reads with low confidence. Typically a small
+    /// local standby model (qwen2.5vl:3b) with a short KeepAlive so it stays unloaded until it is actually needed.
+    /// Bound from "Ollama:Fallback"; leave null/Enabled=false for a single endpoint.
+    /// </summary>
+    public OllamaOptions? Fallback { get; set; }
+    /// <summary>Also fall back to <see cref="Fallback"/> when the primary read's confidence is below <see cref="FallbackConfidenceThreshold"/>, not only when the primary is unavailable.</summary>
+    public bool FallbackOnLowConfidence { get; set; }
+    public double FallbackConfidenceThreshold { get; set; } = 0.5;
+
     /// <summary>True when images would cross the network unencrypted.</summary>
     public bool IsInsecureTransport() =>
         Uri.TryCreate(BaseUrl, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttp && !u.IsLoopback;
