@@ -19,10 +19,10 @@ Enter the keystore password so it doesn't show on screen or stay in history:
 $sec = Read-Host "Keystore password" -AsSecureString; $pw = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
 ```
 
-Build + sign — **replace `YOUR-ALIAS` with the exact `Alias name` from the step above** (no angle brackets, no
-placeholder; a wrong or placeholder alias is what makes `jarsigner.exe` exit with code 1):
+Build + sign — this keystore's alias is **`orient`** (confirmed with `keytool`; a wrong or placeholder alias is what
+makes `jarsigner.exe` exit with code 1):
 ```powershell
-dotnet publish src\Orient.Mobile\Orient.Mobile.csproj -f net10.0-android -c Release -p:AndroidKeyStore=true -p:AndroidSigningKeyStore=D:\OrientSecure\orient-release.keystore -p:AndroidSigningKeyAlias=YOUR-ALIAS -p:AndroidSigningStorePass=$pw -p:AndroidSigningKeyPass=$pw
+dotnet publish src\Orient.Mobile\Orient.Mobile.csproj -f net10.0-android -c Release -p:AndroidKeyStore=true -p:AndroidSigningKeyStore=D:\OrientSecure\orient-release.keystore -p:AndroidSigningKeyAlias=orient -p:AndroidSigningStorePass=$pw -p:AndroidSigningKeyPass=$pw
 ```
 
 Clear the password from the session when done:
