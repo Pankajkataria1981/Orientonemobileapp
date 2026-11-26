@@ -409,6 +409,13 @@ public sealed class ApiClient
         finally { _refreshLock.Release(); }
     }
 
+    /// <summary>
+    /// Forces a token refresh regardless of the current token's freshness. Used right after a password change: the
+    /// change-password endpoint returns 204 with no token, so the access token is still the restricted
+    /// (no-permissions) one — this swaps it for a full-permission token via the rotated refresh token.
+    /// </summary>
+    public Task ForceTokenRefreshAsync(CancellationToken ct = default) => RefreshAsync(_tokens.AccessToken, ct, force: true);
+
     private static async Task<(string? code, string? message, IReadOnlyDictionary<string, string[]>? errors)> ReadProblemAsync(HttpResponseMessage resp, CancellationToken ct)
     {
         try

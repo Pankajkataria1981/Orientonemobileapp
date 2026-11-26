@@ -222,6 +222,11 @@ public sealed class SessionService
             s.MustChangePassword = false;
             await conn.UpdateAsync(s);
         }
+        // The server cleared MustChangePassword, but change-password returns 204 (no token) so our access token is
+        // still the restricted one. Swap it for a full-permission token now, so queued uploads sync without a manual
+        // re-login. A failed refresh (e.g. offline) is non-fatal: the password change stands and a later sign-in recovers.
+        try { await _api.ForceTokenRefreshAsync(ct); }
+        catch (ApiException ex) { _log.LogWarning(ex, "Token refresh after password change failed; a re-login may be needed"); }
         await ReloadAsync();
         SignedIn?.Invoke(this, EventArgs.Empty);
         return (true, null);
