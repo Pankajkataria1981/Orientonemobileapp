@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Orient.Contracts;
 using Orient.Domain;
 using Orient.Mobile.Core;
 using Orient.Mobile.Core.Ocr;
@@ -27,6 +28,7 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
     private readonly DataRefreshService _refresh;
     private readonly CaptureService _capture;
     private readonly IOcrService _ocr;
+    private readonly ServerOcrClient _serverOcr;
     private readonly FuelService _fuel;
     private readonly VoiceGuidanceService _voice;
     private readonly IPlatformPermissions _permissions;
@@ -37,12 +39,13 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
     private FuelDraft _draft = new();
 
     public FuelWizardViewModel(SettingsService settings, DataRefreshService refresh, CaptureService capture, IOcrService ocr,
-        FuelService fuel, VoiceGuidanceService voice, IPlatformPermissions permissions, FieldContextService field)
+        ServerOcrClient serverOcr, FuelService fuel, VoiceGuidanceService voice, IPlatformPermissions permissions, FieldContextService field)
     {
         _settings = settings;
         _refresh = refresh;
         _capture = capture;
         _ocr = ocr;
+        _serverOcr = serverOcr;
         _fuel = fuel;
         _voice = voice;
         _permissions = permissions;
@@ -145,7 +148,10 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
         if (await _permissions.RequestForegroundLocationAsync()) _ = Location.AcquireAsync();
     }
 
-    private bool OcrEnabled => _settings.Current.GetBool(SettingKeys.EnableDeviceOCR) && _ocr.IsAvailable;
+    /// <summary>OCR master switch. On-device OCR additionally needs the ML Kit model present (<see cref="OcrEnabled"/>);
+    /// server OCR needs only connectivity (handled inside <see cref="ServerOcrClient"/>).</summary>
+    private bool AnyOcrEnabled => _settings.Current.GetBool(SettingKeys.EnableDeviceOCR);
+    private bool OcrEnabled => AnyOcrEnabled && _ocr.IsAvailable;
 
     private async Task<IReadOnlyList<OcrLine>> ReadAsync(byte[] jpeg)
     {
@@ -154,6 +160,23 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
         try { return await _ocr.RecognizeAsync(jpeg, CancellationToken.None); }
         finally { InfoMessage = null; }
     }
+
+    /// <summary>
+    /// Capture-time server OCR — the ACCURATE pre-fill while online. Returns null (so the caller uses on-device OCR) when
+    /// OCR is off, the phone is offline, or the server model is unavailable/read nothing.
+    /// </summary>
+    private async Task<ServerOcrResponse?> ReadServerAsync(ServerOcrKind kind, byte[] jpeg)
+    {
+        if (!AnyOcrEnabled) return null;
+        InfoMessage = LocalizationManager.T("Fuel_Reading");
+        try { return await _serverOcr.TryReadAsync(kind, jpeg, CancellationToken.None); }
+        finally { InfoMessage = null; }
+    }
+
+    private static string NumStr(decimal v) => v.ToString("0.####", CultureInfo.InvariantCulture);
+    private static OcrCandidate? NumCand(decimal? value, double? conf) => value is { } v && v > 0 ? new OcrCandidate(NumStr(v), NumStr(v), conf) : null;
+    private static OcrCandidate? TextCand(string? value, double? conf) =>
+        string.IsNullOrWhiteSpace(value) ? null : new OcrCandidate(value!.Trim(), value!.Trim(), conf);
 
     // ------------------------------------------------------------------ step 1: plate
 
@@ -164,6 +187,20 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
         if (r == null) return;
         _draft.PlatePhoto = r;
         PlatePhoto = r.Jpeg;
+
+        // Accurate path: the server vision model reads the plate, then the fleet matcher snaps it to a real registration.
+        var server = await ReadServerAsync(ServerOcrKind.NumberPlate, r.Jpeg);
+        if (server?.VehicleNumber is { Length: > 0 } plateText)
+        {
+            var parsedS = PlateParser.Parse(new[] { new OcrLine(plateText, server.Confidence) }, _vehicleIndex, _fleetPlates);
+            var cand = parsedS.Best ?? new OcrCandidate(VehicleNumber.Normalize(plateText), plateText, server.Confidence);
+            Plate.SetFromOcr(cand, _settings.Current.MinOcrConfidence, OcrSource.Server);
+            OcrNotice = Plate.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+            Revalidate();
+            return;
+        }
+
+        // Offline / server unavailable: on-device OCR.
         var lines = await ReadAsync(r.Jpeg);
         var parsed = PlateParser.Parse(lines, _vehicleIndex, _fleetPlates);
         Plate.SetFromOcr(parsed.Best, _settings.Current.MinOcrConfidence);
@@ -181,6 +218,18 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
         if (r == null) return;
         _draft.OdometerPhoto = r;
         OdometerPhoto = r.Jpeg;
+
+        // Accurate path: server vision model reads the total-km odometer.
+        var server = await ReadServerAsync(ServerOcrKind.Odometer, r.Jpeg);
+        if (server?.Odometer is { } odo && odo > 0)
+        {
+            var km = ((long)odo).ToString(CultureInfo.InvariantCulture);
+            Odometer.SetFromOcr(new OcrCandidate(km, km, server.Confidence), _settings.Current.MinOcrConfidence, OcrSource.Server);
+            OcrNotice = Odometer.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+            Revalidate();
+            return;
+        }
+
         var candidates = OdometerParser.Parse(await ReadAsync(r.Jpeg));
         // Prefer a candidate consistent with the last known reading.
         var best = _lastOdometer is long last ? candidates.FirstOrDefault(c => long.Parse(c.Value, CultureInfo.InvariantCulture) >= last) ?? candidates.FirstOrDefault()
@@ -200,8 +249,21 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
         if (r == null) return;
         _draft.PumpPhoto = r;
         PumpPhoto = r.Jpeg;
-        var reading = PumpDisplayParser.Parse(await ReadAsync(r.Jpeg), _settings.Current.FuelTolerance, SelectedFuelType.Value);
         var minConf = _settings.Current.MinOcrConfidence;
+
+        // Accurate path: server vision model reads rate / quantity / amount off the dispenser display.
+        var server = await ReadServerAsync(ServerOcrKind.PumpDisplay, r.Jpeg);
+        if (server != null && (server.Rate is > 0 || server.Quantity is > 0 || server.Amount is > 0))
+        {
+            Rate.SetFromOcr(NumCand(server.Rate, server.Confidence), minConf, OcrSource.Server);
+            Quantity.SetFromOcr(NumCand(server.Quantity, server.Confidence), minConf, OcrSource.Server);
+            Amount.SetFromOcr(NumCand(server.Amount, server.Confidence), minConf, OcrSource.Server);
+            OcrNotice = Rate.LowConfidence || Quantity.LowConfidence || Amount.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+            Revalidate();
+            return;
+        }
+
+        var reading = PumpDisplayParser.Parse(await ReadAsync(r.Jpeg), _settings.Current.FuelTolerance, SelectedFuelType.Value);
         Rate.SetFromOcr(reading.Rate, minConf);
         Quantity.SetFromOcr(reading.Quantity, minConf);
         Amount.SetFromOcr(reading.Amount, minConf);
@@ -220,11 +282,25 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
         if (r == null) return;
         _draft.ReceiptPhoto = r;
         ReceiptPhoto = r.Jpeg;
+
+        // Accurate path: the server vision model reads the bill. It also returns rate/quantity/amount, which drive the
+        // receipt auto-correct in ApplyServerReceipt (the printed bill is the authoritative record).
+        var server = await ReadServerAsync(ServerOcrKind.Receipt, r.Jpeg);
+        if (server != null)
+        {
+            _lastServerReceipt = server;
+            _lastReceiptReading = null;
+            ApplyServerReceipt(server);
+            return;
+        }
+
+        _lastServerReceipt = null;
         _lastReceiptReading = ReceiptParser.Parse(await ReadAsync(r.Jpeg), DateTime.Today);
         ApplyReceipt(_lastReceiptReading);
     });
 
     private ReceiptReading? _lastReceiptReading;
+    private ServerOcrResponse? _lastServerReceipt;
 
     /// <summary>
     /// Apply the receipt OCR to the fields according to the receipt type:
@@ -255,9 +331,53 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
                 : BillNumber.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
     }
 
+    /// <summary>
+    /// Apply the SERVER receipt OCR. Same rules as <see cref="ApplyReceipt"/> for bill number / date / station, plus the
+    /// receipt auto-correct (#2): when the printed receipt's rate × quantity ≈ amount (self-consistent), those values are
+    /// preferred over the pump-step reading — this fixes a pump misread (e.g. a label read as the quantity) automatically.
+    /// Not applied to a hand-written receipt (handwriting is not trusted).
+    /// </summary>
+    private void ApplyServerReceipt(ServerOcrResponse s)
+    {
+        var minConf = _settings.Current.MinOcrConfidence;
+        if (ReceiptHandwritten)
+        {
+            BillNumber.Clear();
+            OcrNotice = LocalizationManager.T("Fuel_ReceiptHandwrittenHint");
+            return;
+        }
+        BillNumber.SetFromOcr(TextCand(s.BillNumber, s.Confidence), minConf, OcrSource.Server);
+        if (ReceiptDate(s.BillDate) is DateTime d) BillDate = d;
+        if (!string.IsNullOrWhiteSpace(s.StationName) && string.IsNullOrWhiteSpace(StationName)) StationName = s.StationName!.Trim();
+
+        var applied = false;
+        if (s.Rate is { } rr && rr > 0 && s.Quantity is { } qq && qq > 0 && s.Amount is { } aa && aa > 0
+            && FuelMath.IsConsistent(rr, qq, aa, _settings.Current.FuelTolerance, out _))
+        {
+            Rate.SetFromOcr(NumCand(s.Rate, s.Confidence), minConf, OcrSource.Server);
+            Quantity.SetFromOcr(NumCand(s.Quantity, s.Confidence), minConf, OcrSource.Server);
+            Amount.SetFromOcr(NumCand(s.Amount, s.Confidence), minConf, OcrSource.Server);
+            applied = true;
+        }
+
+        if (applied)
+            OcrNotice = LocalizationManager.T("Fuel_ReceiptApplied");
+        else if (s.Amount is { } ra && ra > 0 && FuelService.Dec(Amount.Value) is var pa && pa > 0 && Math.Abs(ra - pa) > _settings.Current.FuelTolerance)
+            OcrNotice = LocalizationManager.F("Fuel_Inconsistent", (ra - pa).ToString("0.00", CultureInfo.InvariantCulture));
+        else
+            OcrNotice = BillNumber.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+        Revalidate();
+    }
+
+    /// <summary>Parses the server's bill date (yyyy-MM-dd, read tolerantly) within a year of today; null otherwise.</summary>
+    private static DateTime? ReceiptDate(string? text) =>
+        DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) && Math.Abs((d.Date - DateTime.Today).TotalDays) <= 400
+            ? d.Date : null;
+
     partial void OnReceiptHandwrittenChanged(bool value)
     {
-        if (_lastReceiptReading != null) ApplyReceipt(_lastReceiptReading);
+        if (_lastServerReceipt != null) ApplyServerReceipt(_lastServerReceipt);
+        else if (_lastReceiptReading != null) ApplyReceipt(_lastReceiptReading);
         else if (value) OcrNotice = LocalizationManager.T("Fuel_ReceiptHandwrittenHint");
     }
 

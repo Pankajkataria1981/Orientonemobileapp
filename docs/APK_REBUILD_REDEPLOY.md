@@ -1,7 +1,7 @@
 # Rebuild and redeploy the phone app (signed APK)
 
 For getting the fuel-wizard reorder + CNG OCR (and any later mobile change) onto the phones. The app version has been
-bumped to **1.0.13 / versionCode 13** in `src/Orient.Mobile/Orient.Mobile.csproj` (the in-app update only offers a build
+bumped to **1.0.14 / versionCode 14** in `src/Orient.Mobile/Orient.Mobile.csproj` (the in-app update only offers a build
 with a higher versionCode than the one installed, which was 9).
 
 > The signing keystore and its password are **yours**. I never handle them. You run the signing command below; the
@@ -39,10 +39,10 @@ src\Orient.Mobile\bin\Release\net10.0-android\publish\com.orientfashions.fieldfo
 
 In the admin portal → **App Releases** → **Upload signed APK**:
 - **APK file:** the `...-Signed.apk` from step 1.
-- **Version name:** `1.0.13`  ·  **Version code:** `13`.
+- **Version name:** `1.0.14`  ·  **Version code:** `14`.
 - **Min. supported version code:** leave as is, unless you want to force everyone below a code to update.
-- **Release notes (English / Hindi):** e.g. "New photo order (plate → pump → odometer → bill → selfie), better CNG
-  pump reading, and uploads no longer get stuck after a password change."
+- **Release notes (English / Hindi):** e.g. "More accurate automatic reading of plates, odometers, pumps and bills
+  (uses the office server when online), amounts auto-filled from the printed receipt, and a more reliable app updater."
 - Tick **Mandatory** if every phone must take it; tick **Publish immediately** to offer it now.
 - Press **Upload**. The server checks the .apk, computes the **SHA-256** itself, and sends it to phones for
   verification — you don't compute the hash.

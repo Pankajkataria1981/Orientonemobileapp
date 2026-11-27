@@ -37,6 +37,6 @@ public sealed class CompositeVisionOcrClient(
     }
 
     /// <summary>An outage (disabled / HTTP / timeout / transport refused) — not a successful "nothing legible" read.</summary>
-    internal static bool IsUnavailable(VisionOcrResult r)
+    public static bool IsUnavailable(VisionOcrResult r)
         => !r.Success && r.Error is not null && !r.Error.StartsWith("Model returned no JSON", StringComparison.Ordinal);
 }

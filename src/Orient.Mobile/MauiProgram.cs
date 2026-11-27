@@ -59,6 +59,7 @@ public static class MauiProgram
         s.AddSingleton<DutyService>();
         s.AddSingleton<VisitService>();
         s.AddSingleton<FuelService>();
+        s.AddSingleton<ServerOcrClient>();
         s.AddSingleton<AppUpdateService>();
         s.AddSingleton<VoiceGuidanceService>();
         s.AddSingleton<CaptureService>();

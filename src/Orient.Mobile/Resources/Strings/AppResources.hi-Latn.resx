@@ -327,6 +327,7 @@
   <data name="Fuel_ConsistencyConfirm" xml:space="preserve"><value>Rate × quantity = ₹{0}, lekin entered amount ₹{1} hai. Kripya pump reading dobara check karein. Phir bhi save karein?</value></data>
   <data name="Fuel_ReceiptHandwrittenLabel" xml:space="preserve"><value>Haath se likhi receipt</value></data>
   <data name="Fuel_ReceiptHandwrittenHint" xml:space="preserve"><value>Haath se likhi receipt — kripya bill number aur amount type karein. Photo proof ke roop mein rakhi jaati hai.</value></data>
+  <data name="Fuel_ReceiptApplied" xml:space="preserve"><value>Rate, quantity aur amount printed bill se liye gaye hain (ye match karte hain). Kripya check karke aage badhein.</value></data>
   <data name="Fuel_OcrUnavailable" xml:space="preserve"><value>Is phone par automatic reading available nahi hai. Kripya value type karein; office photo se verify karega.</value></data>
   <data name="Fuel_CorrectionReason" xml:space="preserve"><value>Photo se padhi gayi value badalne ka reason</value></data>
   <data name="Fuel_ReasonRequired" xml:space="preserve"><value>Kripya har corrected value ka reason batayein.</value></data>

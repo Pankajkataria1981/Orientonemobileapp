@@ -260,6 +260,30 @@ public sealed record VisitMastersDto
 
 // ------------------------------- Fuel -------------------------------
 
+/// <summary>Which fuel document the capture-time server OCR should read. Maps 1:1 to the server vision model's document kinds.</summary>
+public enum ServerOcrKind : byte { NumberPlate = 1, Odometer = 2, PumpDisplay = 3, Receipt = 4 }
+
+/// <summary>
+/// Result of capture-time server OCR (POST fuel/ocr). When <see cref="Available"/> is false the model is unreachable/disabled
+/// and the caller falls back to on-device OCR; when <see cref="Success"/> is false the model ran but read nothing usable.
+/// Field values are as read (null when not visible). This is the accurate pre-fill source while the phone is online.
+/// </summary>
+public sealed record ServerOcrResponse
+{
+    public bool Available { get; init; }
+    public bool Success { get; init; }
+    public string? VehicleNumber { get; init; }
+    public decimal? Odometer { get; init; }
+    public decimal? Rate { get; init; }
+    public decimal? Quantity { get; init; }
+    public decimal? Amount { get; init; }
+    public string? BillNumber { get; init; }
+    /// <summary>yyyy-MM-dd as read by the model (parsed tolerantly by the caller).</summary>
+    public string? BillDate { get; init; }
+    public string? StationName { get; init; }
+    public double? Confidence { get; init; }
+}
+
 /// <summary>An OCR-able value: what the OCR read, what the employee finally submitted, and why it changed.</summary>
 public sealed record OcrValue
 {

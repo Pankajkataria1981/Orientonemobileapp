@@ -197,7 +197,7 @@ public sealed class ApiClient
 
     /// <summary>POST multipart/form-data: string form fields plus one file part named "file".</summary>
     public Task<T> PostMultipartAsync<T>(string route, IEnumerable<KeyValuePair<string, string>> fields, byte[] content, string contentType,
-        string fileName, CancellationToken ct)
+        string fileName, CancellationToken ct, TimeSpan? timeout = null)
     {
         var fieldList = fields.ToList();
         return SendAsync<T>(() =>
@@ -208,7 +208,7 @@ public sealed class ApiClient
             file.Headers.ContentType = new MediaTypeHeaderValue(contentType);
             form.Add(file, "file", fileName);
             return new HttpRequestMessage(HttpMethod.Post, route) { Content = form };
-        }, auth: true, TimeSpan.FromMinutes(3), ct);
+        }, auth: true, timeout ?? TimeSpan.FromMinutes(3), ct);
     }
 
     private static HttpRequestMessage WithHeaders(HttpRequestMessage m, IReadOnlyDictionary<string, string>? headers)

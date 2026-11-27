@@ -2,8 +2,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Orient.API.Hosting;
+using Orient.Application.Common;
 using Orient.Contracts;
 using Orient.Domain;
+using Orient.Infrastructure.Ai;
 using Orient.Infrastructure.Audit;
 using Orient.Infrastructure.Services;
 
@@ -145,4 +147,59 @@ public sealed class FuelController(FuelService service) : ControllerBase
 
     [HttpPost(ApiRoutes.Fuel.Verify), RequirePermission(Permissions.FuelVerify), AuditEvent(AuditModules.Fuel, "FuelReviewed", "id", EntityType = "Fuel")]
     public Task<SubmitResult> Verify(Guid id, [FromBody] ReviewDecisionRequest request, CancellationToken ct) => service.VerifyAsync(HttpContext.Caller(), id, request, ct);
+
+    /// <summary>
+    /// Capture-time server OCR (ACCURATE pre-fill while online). multipart/form-data: file field "file" (JPEG) + field
+    /// "kind" (ServerOcrKind name or number). Runs the server vision model and returns the structured reading. When the
+    /// model is unreachable/disabled it returns Available=false so the phone falls back to on-device OCR. The image is
+    /// read transiently for OCR only and is not stored here (the evidence upload is a separate call).
+    /// </summary>
+    [HttpPost(ApiRoutes.Fuel.Ocr), RequirePermission(Permissions.FuelCreate), RequestSizeLimit(12L * 1024 * 1024),
+     RequestFormLimits(MultipartBodyLengthLimit = 12L * 1024 * 1024), EnableRateLimiting(RateLimitSettings.IngestPolicy)]
+    public async Task<ServerOcrResponse> Ocr([FromServices] IVisionOcrClient ocr, CancellationToken ct)
+    {
+        if (!Request.HasFormContentType) throw OrientApiException.Validation("file", "multipart/form-data with a 'file' field is required.");
+        var form = await Request.ReadFormAsync(ct);
+        var file = form.Files.GetFile("file") ?? form.Files.FirstOrDefault(f => string.Equals(f.Name, "file", StringComparison.OrdinalIgnoreCase))
+                   ?? throw OrientApiException.Validation("file", "The 'file' field is required.");
+        if (!Enum.TryParse<ServerOcrKind>(form["kind"].ToString(), true, out var kind) || !Enum.IsDefined(kind))
+            throw OrientApiException.Validation("kind", "Is required (ServerOcrKind name or number).");
+
+        // Offload decision stays on the model/transport: when it is unavailable, tell the phone to use on-device OCR.
+        if (!await ocr.IsAvailableAsync(ct)) return new ServerOcrResponse { Available = false, Success = false };
+
+        byte[] jpeg;
+        await using (var stream = file.OpenReadStream())
+        using (var ms = new MemoryStream())
+        {
+            await stream.CopyToAsync(ms, ct);
+            jpeg = ms.ToArray();
+        }
+
+        var r = await ocr.ReadAsync(ToDocumentKind(kind), jpeg, ct);
+        if (CompositeVisionOcrClient.IsUnavailable(r)) return new ServerOcrResponse { Available = false, Success = false };
+        return new ServerOcrResponse
+        {
+            Available = true,
+            Success = r.Success,
+            VehicleNumber = r.VehicleNumber,
+            Odometer = r.Odometer,
+            Rate = r.Rate,
+            Quantity = r.Quantity,
+            Amount = r.Amount,
+            BillNumber = r.BillNumber,
+            BillDate = r.BillDate,
+            StationName = r.StationName,
+            Confidence = r.Confidence
+        };
+    }
+
+    private static OcrDocumentKind ToDocumentKind(ServerOcrKind kind) => kind switch
+    {
+        ServerOcrKind.NumberPlate => OcrDocumentKind.NumberPlate,
+        ServerOcrKind.Odometer => OcrDocumentKind.Odometer,
+        ServerOcrKind.PumpDisplay => OcrDocumentKind.PumpDisplay,
+        ServerOcrKind.Receipt => OcrDocumentKind.Receipt,
+        _ => throw OrientApiException.Validation("kind", "Unsupported kind.")
+    };
 }

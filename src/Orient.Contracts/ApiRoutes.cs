@@ -75,6 +75,7 @@ public static class ApiRoutes
         public const string Mine = Base + "/fuel/mine";               // GET
         public const string Verify = Base + "/fuel/{id}/verify";      // POST ReviewDecisionRequest (admin)
         public const string Alerts = Base + "/fuel/alerts";           // GET (admin)
+        public const string Ocr = Base + "/fuel/ocr";                 // POST multipart (file + kind) -> ServerOcrResponse (capture-time server OCR pre-fill)
         public const string Vehicles = Base + "/fuel/vehicles";       // GET vehicles assigned/allowed for me
         public const string VehiclePlates = Base + "/fuel/vehicle-plates"; // GET normalised active fleet plates (plate strings only; for on-device OCR correction)
         public const string LastOdometer = Base + "/fuel/vehicles/{vehicleId}/last-odometer"; // GET

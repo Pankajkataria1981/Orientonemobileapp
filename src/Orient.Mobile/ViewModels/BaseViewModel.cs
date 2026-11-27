@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Orient.Contracts;
+using Orient.Domain;
 using Orient.Mobile.Core;
 using Orient.Mobile.Core.Ocr;
 using Orient.Mobile.Services;
@@ -149,14 +150,19 @@ public sealed partial class OcrField : ObservableObject
     /// <summary>True when OCR read something but its confidence was below the threshold — shows a "please double-check" notice.</summary>
     public bool LowConfidence { get; private set; }
 
+    /// <summary>Where the current pre-fill came from: on-device ML Kit (Device) or the server vision model (Server).</summary>
+    private OcrSource _detectedSource = OcrSource.Device;
+
     /// <param name="minConfidence">MinimumOCRConfidence; a known confidence below it flags <see cref="LowConfidence"/> (a soft
     /// "please check" notice) but the read is STILL pre-filled, so a correct read never has to be re-typed.</param>
-    public void SetFromOcr(OcrCandidate? candidate, double? minConfidence = null)
+    /// <param name="source">Device = on-device ML Kit; Server = the server vision model (accurate online pre-fill).</param>
+    public void SetFromOcr(OcrCandidate? candidate, double? minConfidence = null, OcrSource source = OcrSource.Device)
     {
         Detected = candidate?.Value;
         DetectedRaw = candidate?.DetectedText;
         Confidence = candidate?.Confidence;
         Reason = null;
+        _detectedSource = candidate != null ? source : OcrSource.Device;
         LowConfidence = candidate != null && !OcrValueBuilder.ShouldPrefill(candidate.Confidence, minConfidence);
         Value = candidate?.Value ?? ""; // always pre-fill; low confidence only shows a notice, it does not blank the field
         OnPropertyChanged(nameof(LowConfidence));
@@ -170,10 +176,11 @@ public sealed partial class OcrField : ObservableObject
         Reason = null;
         Value = "";
         LowConfidence = false;
+        _detectedSource = OcrSource.Device;
         OnPropertyChanged(nameof(LowConfidence));
     }
 
-    public OcrValue ToOcrValue() => OcrValueBuilder.Build(DetectedRaw, Detected, Confidence, Value, Reason);
+    public OcrValue ToOcrValue() => OcrValueBuilder.Build(DetectedRaw, Detected, Confidence, Value, Reason, _detectedSource);
 }
 
 /// <summary>Picker item with a localised display name.</summary>

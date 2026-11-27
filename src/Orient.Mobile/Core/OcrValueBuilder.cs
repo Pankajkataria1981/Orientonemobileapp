@@ -9,7 +9,10 @@ public static class OcrValueBuilder
     /// <param name="detectedText">Raw OCR text (null if OCR not available or nothing detected).</param>
     /// <param name="detectedValue">Parsed/normalised OCR value used for comparison (null if none).</param>
     /// <param name="finalValue">Value the employee submits.</param>
-    public static OcrValue Build(string? detectedText, string? detectedValue, double? confidence, string finalValue, string? correctionReason)
+    /// <param name="detectedSource">Where the OCR pre-fill came from (Device = on-device ML Kit, Server = server vision
+    /// model). Ignored when nothing was detected (the value is then Manual).</param>
+    public static OcrValue Build(string? detectedText, string? detectedValue, double? confidence, string finalValue, string? correctionReason,
+        OcrSource detectedSource = OcrSource.Device)
     {
         var final = (finalValue ?? "").Trim();
         var hadOcr = !string.IsNullOrWhiteSpace(detectedValue);
@@ -21,7 +24,7 @@ public static class OcrValueBuilder
             FinalValue = final,
             WasCorrected = corrected,
             CorrectionReason = corrected ? correctionReason?.Trim() : null,
-            Source = hadOcr ? OcrSource.Device : OcrSource.Manual
+            Source = hadOcr ? detectedSource : OcrSource.Manual
         };
     }
 
