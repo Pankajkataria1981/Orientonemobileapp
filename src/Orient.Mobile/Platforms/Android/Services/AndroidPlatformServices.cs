@@ -1,3 +1,4 @@
+using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
@@ -83,14 +84,72 @@ public sealed class AndroidApkInstaller : IApkInstaller
         ctx.StartActivity(intent);
     }
 
-    public void Install(string apkPath)
+    // In-app update install via the PackageInstaller session API. The legacy ACTION_VIEW package-archive intent used
+    // before was unreliable on modern Android (intermittent Java.Lang.RuntimeException, and no success/failure signal);
+    // the session API streams the APK in and reports the real outcome through a broadcast. Returns null on success,
+    // else the failure reason to surface to the user.
+    public async Task<string?> InstallAsync(string apkPath, CancellationToken ct)
     {
-        var ctx = Platform.CurrentActivity ?? (Context)AContext.Context;
-        var uri = AndroidX.Core.Content.FileProvider.GetUriForFile(ctx, Authority, new Java.IO.File(apkPath));
-        var intent = new Intent(Intent.ActionView);
-        intent.SetDataAndType(uri, "application/vnd.android.package-archive");
-        intent.AddFlags(ActivityFlags.GrantReadUriPermission | ActivityFlags.NewTask);
-        ctx.StartActivity(intent);
+        var ctx = (Context)AContext.Context;
+        var installer = ctx.PackageManager?.PackageInstaller ?? throw new InvalidOperationException("No PackageInstaller");
+        var tcs = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var receiver = new InstallResultReceiver(tcs);
+        var filter = new IntentFilter(InstallResultReceiver.Action);
+        if (OperatingSystem.IsAndroidVersionAtLeast(33))
+            ctx.RegisterReceiver(receiver, filter, ReceiverFlags.NotExported);
+        else
+            ctx.RegisterReceiver(receiver, filter);
+        try
+        {
+            var sessionId = installer.CreateSession(new PackageInstaller.SessionParams(PackageInstallMode.FullInstall));
+            using (var session = installer.OpenSession(sessionId))
+            {
+                var length = new FileInfo(apkPath).Length;
+                using (var output = session.OpenWrite("orient", 0, length))
+                {
+                    using (var input = File.OpenRead(apkPath))
+                        await input.CopyToAsync(output, ct);
+                    session.Fsync(output);
+                }
+                var intent = new Intent(InstallResultReceiver.Action).SetPackage(ctx.PackageName);
+                var flags = PendingIntentFlags.UpdateCurrent | (OperatingSystem.IsAndroidVersionAtLeast(31) ? PendingIntentFlags.Mutable : 0);
+                var pending = PendingIntent.GetBroadcast(ctx, sessionId, intent, flags)!;
+                session.Commit(pending.IntentSender);
+            }
+            using (ct.Register(() => tcs.TrySetCanceled(ct)))
+                return await tcs.Task;
+        }
+        catch (System.OperationCanceledException) { return "Install cancelled."; }
+        catch (Exception ex) { return ex.Message; }
+        finally { try { ctx.UnregisterReceiver(receiver); } catch (Exception) { } }
+    }
+
+    /// <summary>Receives the PackageInstaller outcome: launches the system confirm prompt, then completes with null (success) or the failure reason.</summary>
+    private sealed class InstallResultReceiver(TaskCompletionSource<string?> tcs) : BroadcastReceiver
+    {
+        public const string Action = "com.orientfashions.fieldforce.INSTALL_RESULT";
+
+        public override void OnReceive(Context? context, Intent? intent)
+        {
+            const int pendingUserAction = -1, success = 0;
+            var status = intent?.GetIntExtra("android.content.pm.extra.STATUS", 1) ?? 1;
+            if (status == pendingUserAction)
+            {
+                var confirm = ConfirmIntent(intent!);
+                if (confirm is null) { tcs.TrySetResult("The installer did not return a confirmation prompt."); return; }
+                confirm.AddFlags(ActivityFlags.NewTask);
+                try { (Platform.CurrentActivity ?? (Context)AContext.Context).StartActivity(confirm); }
+                catch (Exception ex) { tcs.TrySetResult(ex.Message); }
+                return;
+            }
+            if (status == success) { tcs.TrySetResult(null); return; }
+            var msg = intent?.GetStringExtra("android.content.pm.extra.STATUS_MESSAGE");
+            tcs.TrySetResult(string.IsNullOrWhiteSpace(msg) ? $"Install failed (code {status})." : msg);
+        }
+
+#pragma warning disable CA1422, CS0618 // typed GetParcelableExtra is API 33+; the obsolete overload works on all supported levels
+        private static Intent? ConfirmIntent(Intent intent) => intent.GetParcelableExtra(Intent.ExtraIntent) as Intent;
+#pragma warning restore CA1422, CS0618
     }
 
     /// <summary>Compares the downloaded archive with the installed app: same package name and a shared signing certificate.</summary>

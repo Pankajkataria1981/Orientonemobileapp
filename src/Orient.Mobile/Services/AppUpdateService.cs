@@ -112,6 +112,8 @@ public sealed class AppUpdateService
             File.Delete(path);
             throw new InvalidDataException(LocalizationManager.T("Update_SignerMismatch"));
         }
-        MainThread.BeginInvokeOnMainThread(() => _installer.Install(path));
+        var installProblem = await _installer.InstallAsync(path, ct);
+        if (installProblem is not null)
+            throw new InvalidOperationException(installProblem);
     }
 }

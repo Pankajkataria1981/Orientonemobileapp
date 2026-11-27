@@ -1,8 +1,8 @@
 # Rebuild and redeploy the phone app (signed APK)
 
 For getting the fuel-wizard reorder + CNG OCR (and any later mobile change) onto the phones. The app version has been
-bumped to **1.0.9 / versionCode 9** in `src/Orient.Mobile/Orient.Mobile.csproj` (the in-app update only offers a build
-with a higher versionCode than the one installed, which was 8).
+bumped to **1.0.13 / versionCode 13** in `src/Orient.Mobile/Orient.Mobile.csproj` (the in-app update only offers a build
+with a higher versionCode than the one installed, which was 9).
 
 > The signing keystore and its password are **yours**. I never handle them. You run the signing command below; the
 > keystore stays on your build machine and never goes into the repo or any shared package.
@@ -39,10 +39,10 @@ src\Orient.Mobile\bin\Release\net10.0-android\publish\com.orientfashions.fieldfo
 
 In the admin portal → **App Releases** → **Upload signed APK**:
 - **APK file:** the `...-Signed.apk` from step 1.
-- **Version name:** `1.0.9`  ·  **Version code:** `9`.
+- **Version name:** `1.0.13`  ·  **Version code:** `13`.
 - **Min. supported version code:** leave as is, unless you want to force everyone below a code to update.
-- **Release notes (English / Hindi):** e.g. "New photo order (plate → pump → odometer → bill → selfie) and better
-  CNG pump reading."
+- **Release notes (English / Hindi):** e.g. "New photo order (plate → pump → odometer → bill → selfie), better CNG
+  pump reading, and uploads no longer get stuck after a password change."
 - Tick **Mandatory** if every phone must take it; tick **Publish immediately** to offer it now.
 - Press **Upload**. The server checks the .apk, computes the **SHA-256** itself, and sends it to phones for
   verification — you don't compute the hash.
@@ -58,6 +58,18 @@ The compile succeeded; only signing failed. Usual causes, in order:
 2. **Wrong keystore password** — re-run the `Read-Host` step and type it carefully.
 3. **Key has its own password** different from the store password — then set `-p:AndroidSigningKeyPass=` to the key's
    password (which may differ from `-p:AndroidSigningStorePass=`).
+
+## If the portal refuses the APK as signed with `CN=Android Debug`
+The uploaded file was the **debug-signed** build, not the release-signed one. A plain `dotnet build` (and the APK under
+`bin\Release\net10.0-android\` **without** a `publish\` folder) is auto-signed with Android's throwaway debug key. Only
+`dotnet publish` with the `AndroidSigning*` parameters above produces the release-signed APK, and it lands in the
+**`publish\`** subfolder as `...-Signed.apk`. Upload **that** file. Confirm the signer before uploading:
+```powershell
+$apksigner = Get-ChildItem "$env:LOCALAPPDATA\Android\Sdk\build-tools","${env:ProgramFiles(x86)}\Android" -Recurse -Filter apksigner.bat -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+& $apksigner verify --print-certs "src\Orient.Mobile\bin\Release\net10.0-android\publish\com.orientfashions.fieldforce-Signed.apk"
+```
+The printed SHA-256 must equal the release cert `54e29b8942ac972163ae9605faf7a9c507fb352dfad48f6684f317c190948d39` — not
+a `CN=Android Debug` certificate.
 
 ## Notes
 - **Same keystore every time.** If this keystore is ever lost, phones cannot update in place — they'd have to

@@ -64,7 +64,8 @@ public interface IApkInstaller
 {
     bool CanRequestPackageInstalls();
     void OpenInstallPermissionSettings();
-    void Install(string apkPath);
+    /// <summary>Installs the downloaded APK via the PackageInstaller session API. Returns null on success, else the failure reason.</summary>
+    Task<string?> InstallAsync(string apkPath, CancellationToken ct);
     /// <summary>Security review L-05: null when the APK has this app's package name and signing certificate; otherwise the reason.</summary>
     string? CheckSameSigner(string apkPath);
 }
