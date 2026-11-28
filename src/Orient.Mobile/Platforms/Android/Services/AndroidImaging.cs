@@ -38,6 +38,25 @@ public sealed class AndroidImageProcessor : IImageProcessor
         return new ProcessedImage(ms.ToArray(), final.Width, final.Height, q, face);
     }, ct);
 
+    public Task<byte[]> CropCenterAsync(byte[] jpeg, double widthFraction, double heightFraction, int quality, CancellationToken ct) => Task.Run(() =>
+    {
+        if (widthFraction is <= 0 or > 1 || heightFraction is <= 0 or > 1) return jpeg;
+        // The source is already the processed (EXIF-oriented, downscaled) JPEG, so decode at full size and keep orientation.
+        using var bitmap = DecodeOriented(jpeg, int.MaxValue);
+        if (bitmap == null) return jpeg;
+        var cw = Math.Max(1, (int)Math.Round(bitmap.Width * widthFraction));
+        var chh = Math.Max(1, (int)Math.Round(bitmap.Height * heightFraction));
+        if (cw >= bitmap.Width && chh >= bitmap.Height) return jpeg;
+        var x = (bitmap.Width - cw) / 2;
+        var y = (bitmap.Height - chh) / 2;
+        using var crop = Bitmap.CreateBitmap(bitmap, x, y, cw, chh);
+        if (crop == null) return jpeg;
+        using var ms = new MemoryStream();
+        crop.Compress(Bitmap.CompressFormat.Jpeg!, quality, ms);
+        ct.ThrowIfCancellationRequested();
+        return ms.ToArray();
+    }, ct);
+
     public async Task<FaceObservation> DetectFacesAsync(byte[] jpeg, CancellationToken ct)
     {
         using var bitmap = await Task.Run(() => DecodeOriented(jpeg, FaceDetectSize * 2), ct);

@@ -328,6 +328,13 @@
   <data name="Fuel_ReceiptHandwrittenLabel" xml:space="preserve"><value>हाथ से लिखी रसीद</value></data>
   <data name="Fuel_ReceiptHandwrittenHint" xml:space="preserve"><value>हाथ से लिखी रसीद — कृपया बिल नंबर और राशि टाइप करें। फ़ोटो प्रमाण के रूप में रखी जाती है।</value></data>
   <data name="Fuel_ReceiptApplied" xml:space="preserve"><value>रेट, मात्रा और राशि छपे हुए बिल से ली गई हैं (ये मेल खाती हैं)। कृपया जाँचें और आगे बढ़ें।</value></data>
+  <data name="Fuel_AimPlate" xml:space="preserve"><value>नंबर प्लेट को बॉक्स के अंदर रखें</value></data>
+  <data name="Fuel_AimOdometer" xml:space="preserve"><value>ओडोमीटर रीडिंग को बॉक्स के अंदर रखें</value></data>
+  <data name="Fuel_AimPump" xml:space="preserve"><value>एक पंप डिस्प्ले को बॉक्स के अंदर रखें</value></data>
+  <data name="Fuel_KeepTyping" xml:space="preserve"><value>रखें और टाइप करें</value></data>
+  <data name="Fuel_RetakeNothing" xml:space="preserve"><value>फोटो से कुछ नहीं पढ़ा जा सका। दोबारा फोटो लें, या इसे रखकर मान टाइप करें?</value></data>
+  <data name="Fuel_RetakeLowConfidence" xml:space="preserve"><value>फोटो इतनी साफ नहीं थी कि भरोसे से पढ़ा जा सके। दोबारा फोटो लें, या इसे रखकर मान टाइप करें?</value></data>
+  <data name="Fuel_RetakeInconsistent" xml:space="preserve"><value>रेट × मात्रा राशि से मेल नहीं खाती — शायद गलत पढ़ा गया। दोबारा फोटो लें, या इसे रखकर मान ठीक करें?</value></data>
   <data name="Fuel_OcrUnavailable" xml:space="preserve"><value>इस फ़ोन पर स्वचालित पठन उपलब्ध नहीं है। कृपया मान टाइप करें; कार्यालय फ़ोटो से इसकी पुष्टि करेगा।</value></data>
   <data name="Fuel_CorrectionReason" xml:space="preserve"><value>फ़ोटो से पढ़े गए मान को बदलने का कारण</value></data>
   <data name="Fuel_ReasonRequired" xml:space="preserve"><value>कृपया प्रत्येक सुधारे गए मान का कारण बताएँ।</value></data>

@@ -178,35 +178,53 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
     private static OcrCandidate? TextCand(string? value, double? conf) =>
         string.IsNullOrWhiteSpace(value) ? null : new OcrCandidate(value!.Trim(), value!.Trim(), conf);
 
+    /// <summary>
+    /// #5 — don't silently keep a dubious read. When OCR is on and the read was missing, low-confidence, or the pump
+    /// values don't reconcile, offer to retake the photo (vs. keep the pre-fill and type/correct it). Returns true when
+    /// the employee chose to retake. When OCR is off the employee types everything, so there is nothing to retake.
+    /// </summary>
+    private async Task<bool> ShouldRetakeAsync(bool anythingRead, bool lowConfidence, bool inconsistent)
+    {
+        if (!AnyOcrEnabled) return false;
+        if (anythingRead && !lowConfidence && !inconsistent) return false;
+        var reasonKey = !anythingRead ? "Fuel_RetakeNothing" : inconsistent ? "Fuel_RetakeInconsistent" : "Fuel_RetakeLowConfidence";
+        return await Dialogs.ConfirmAsync(LocalizationManager.T(reasonKey),
+            accept: LocalizationManager.T("Fuel_Recapture"), cancel: LocalizationManager.T("Fuel_KeepTyping"));
+    }
+
     // ------------------------------------------------------------------ step 1: plate
 
     [RelayCommand]
     private Task CapturePlateAsync() => RunAsync(async () =>
     {
-        var r = await _capture.CaptureAsync(new CaptureRequest(CaptureMode.Document, EvidenceKind.FuelNumberPlate, "Fuel_CapturePlate"));
-        if (r == null) return;
-        _draft.PlatePhoto = r;
-        PlatePhoto = r.Jpeg;
-
-        // Accurate path: the server vision model reads the plate, then the fleet matcher snaps it to a real registration.
-        var server = await ReadServerAsync(ServerOcrKind.NumberPlate, r.Jpeg);
-        if (server?.VehicleNumber is { Length: > 0 } plateText)
+        while (true)
         {
-            var parsedS = PlateParser.Parse(new[] { new OcrLine(plateText, server.Confidence) }, _vehicleIndex, _fleetPlates);
-            var cand = parsedS.Best ?? new OcrCandidate(VehicleNumber.Normalize(plateText), plateText, server.Confidence);
-            Plate.SetFromOcr(cand, _settings.Current.MinOcrConfidence, OcrSource.Server);
-            OcrNotice = Plate.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
-            Revalidate();
-            return;
-        }
+            var r = await _capture.CaptureAsync(new CaptureRequest(CaptureMode.Document, EvidenceKind.FuelNumberPlate, "Fuel_CapturePlate", "Fuel_AimPlate", Roi: CaptureRoi.Plate));
+            if (r == null) return;
+            _draft.PlatePhoto = r;
+            PlatePhoto = r.Jpeg;
 
-        // Offline / server unavailable: on-device OCR.
-        var lines = await ReadAsync(r.Jpeg);
-        var parsed = PlateParser.Parse(lines, _vehicleIndex, _fleetPlates);
-        Plate.SetFromOcr(parsed.Best, _settings.Current.MinOcrConfidence);
-        OcrNotice = !OcrEnabled ? LocalizationManager.T("Fuel_OcrUnavailable") : parsed.Best == null ? LocalizationManager.T("Fuel_OcrNothing")
-            : Plate.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
-        Revalidate();
+            // Accurate path: the server vision model reads the plate, then the fleet matcher snaps it to a real registration.
+            var server = await ReadServerAsync(ServerOcrKind.NumberPlate, r.OcrJpeg);
+            if (server?.VehicleNumber is { Length: > 0 } plateText)
+            {
+                var parsedS = PlateParser.Parse(new[] { new OcrLine(plateText, server.Confidence) }, _vehicleIndex, _fleetPlates);
+                var cand = parsedS.Best ?? new OcrCandidate(VehicleNumber.Normalize(plateText), plateText, server.Confidence);
+                Plate.SetFromOcr(cand, _settings.Current.MinOcrConfidence, OcrSource.Server);
+                OcrNotice = Plate.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+            }
+            else
+            {
+                // Offline / server unavailable: on-device OCR.
+                var lines = await ReadAsync(r.OcrJpeg);
+                var parsed = PlateParser.Parse(lines, _vehicleIndex, _fleetPlates);
+                Plate.SetFromOcr(parsed.Best, _settings.Current.MinOcrConfidence);
+                OcrNotice = !OcrEnabled ? LocalizationManager.T("Fuel_OcrUnavailable") : parsed.Best == null ? LocalizationManager.T("Fuel_OcrNothing")
+                    : Plate.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+            }
+            Revalidate();
+            if (!await ShouldRetakeAsync(Plate.HasDetected, Plate.LowConfidence, inconsistent: false)) return;
+        }
     });
 
     // ------------------------------------------------------------------ step 3: odometer
@@ -214,30 +232,34 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
     [RelayCommand]
     private Task CaptureOdometerAsync() => RunAsync(async () =>
     {
-        var r = await _capture.CaptureAsync(new CaptureRequest(CaptureMode.Document, EvidenceKind.FuelOdometer, "Fuel_CaptureOdometer"));
-        if (r == null) return;
-        _draft.OdometerPhoto = r;
-        OdometerPhoto = r.Jpeg;
-
-        // Accurate path: server vision model reads the total-km odometer.
-        var server = await ReadServerAsync(ServerOcrKind.Odometer, r.Jpeg);
-        if (server?.Odometer is { } odo && odo > 0)
+        while (true)
         {
-            var km = ((long)odo).ToString(CultureInfo.InvariantCulture);
-            Odometer.SetFromOcr(new OcrCandidate(km, km, server.Confidence), _settings.Current.MinOcrConfidence, OcrSource.Server);
-            OcrNotice = Odometer.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
-            Revalidate();
-            return;
-        }
+            var r = await _capture.CaptureAsync(new CaptureRequest(CaptureMode.Document, EvidenceKind.FuelOdometer, "Fuel_CaptureOdometer", "Fuel_AimOdometer", Roi: CaptureRoi.Odometer));
+            if (r == null) return;
+            _draft.OdometerPhoto = r;
+            OdometerPhoto = r.Jpeg;
 
-        var candidates = OdometerParser.Parse(await ReadAsync(r.Jpeg));
-        // Prefer a candidate consistent with the last known reading.
-        var best = _lastOdometer is long last ? candidates.FirstOrDefault(c => long.Parse(c.Value, CultureInfo.InvariantCulture) >= last) ?? candidates.FirstOrDefault()
-                                              : candidates.FirstOrDefault();
-        Odometer.SetFromOcr(best, _settings.Current.MinOcrConfidence);
-        OcrNotice = !OcrEnabled ? LocalizationManager.T("Fuel_OcrUnavailable") : best == null ? LocalizationManager.T("Fuel_OcrNothing")
-            : Odometer.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
-        Revalidate();
+            // Accurate path: server vision model reads the total-km odometer.
+            var server = await ReadServerAsync(ServerOcrKind.Odometer, r.OcrJpeg);
+            if (server?.Odometer is { } odo && odo > 0)
+            {
+                var km = ((long)odo).ToString(CultureInfo.InvariantCulture);
+                Odometer.SetFromOcr(new OcrCandidate(km, km, server.Confidence), _settings.Current.MinOcrConfidence, OcrSource.Server);
+                OcrNotice = Odometer.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+            }
+            else
+            {
+                var candidates = OdometerParser.Parse(await ReadAsync(r.OcrJpeg));
+                // Prefer a candidate consistent with the last known reading.
+                var best = _lastOdometer is long last ? candidates.FirstOrDefault(c => long.Parse(c.Value, CultureInfo.InvariantCulture) >= last) ?? candidates.FirstOrDefault()
+                                                      : candidates.FirstOrDefault();
+                Odometer.SetFromOcr(best, _settings.Current.MinOcrConfidence);
+                OcrNotice = !OcrEnabled ? LocalizationManager.T("Fuel_OcrUnavailable") : best == null ? LocalizationManager.T("Fuel_OcrNothing")
+                    : Odometer.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+            }
+            Revalidate();
+            if (!await ShouldRetakeAsync(Odometer.HasDetected, Odometer.LowConfidence, inconsistent: false)) return;
+        }
     });
 
     // ------------------------------------------------------------------ step 2: pump display
@@ -245,32 +267,38 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
     [RelayCommand]
     private Task CapturePumpAsync() => RunAsync(async () =>
     {
-        var r = await _capture.CaptureAsync(new CaptureRequest(CaptureMode.Document, EvidenceKind.FuelPumpDisplay, "Fuel_CapturePump"));
-        if (r == null) return;
-        _draft.PumpPhoto = r;
-        PumpPhoto = r.Jpeg;
-        var minConf = _settings.Current.MinOcrConfidence;
-
-        // Accurate path: server vision model reads rate / quantity / amount off the dispenser display.
-        var server = await ReadServerAsync(ServerOcrKind.PumpDisplay, r.Jpeg);
-        if (server != null && (server.Rate is > 0 || server.Quantity is > 0 || server.Amount is > 0))
+        while (true)
         {
-            Rate.SetFromOcr(NumCand(server.Rate, server.Confidence), minConf, OcrSource.Server);
-            Quantity.SetFromOcr(NumCand(server.Quantity, server.Confidence), minConf, OcrSource.Server);
-            Amount.SetFromOcr(NumCand(server.Amount, server.Confidence), minConf, OcrSource.Server);
-            OcrNotice = Rate.LowConfidence || Quantity.LowConfidence || Amount.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
-            Revalidate();
-            return;
-        }
+            var r = await _capture.CaptureAsync(new CaptureRequest(CaptureMode.Document, EvidenceKind.FuelPumpDisplay, "Fuel_CapturePump", "Fuel_AimPump", Roi: CaptureRoi.PumpDisplay));
+            if (r == null) return;
+            _draft.PumpPhoto = r;
+            PumpPhoto = r.Jpeg;
+            var minConf = _settings.Current.MinOcrConfidence;
 
-        var reading = PumpDisplayParser.Parse(await ReadAsync(r.Jpeg), _settings.Current.FuelTolerance, SelectedFuelType.Value);
-        Rate.SetFromOcr(reading.Rate, minConf);
-        Quantity.SetFromOcr(reading.Quantity, minConf);
-        Amount.SetFromOcr(reading.Amount, minConf);
-        OcrNotice = !OcrEnabled ? LocalizationManager.T("Fuel_OcrUnavailable")
-            : reading.Rate == null && reading.Quantity == null && reading.Amount == null ? LocalizationManager.T("Fuel_OcrNothing")
-            : Rate.LowConfidence || Quantity.LowConfidence || Amount.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
-        Revalidate();
+            // Accurate path: server vision model reads rate / quantity / amount off the dispenser display.
+            var server = await ReadServerAsync(ServerOcrKind.PumpDisplay, r.OcrJpeg);
+            if (server != null && (server.Rate is > 0 || server.Quantity is > 0 || server.Amount is > 0))
+            {
+                Rate.SetFromOcr(NumCand(server.Rate, server.Confidence), minConf, OcrSource.Server);
+                Quantity.SetFromOcr(NumCand(server.Quantity, server.Confidence), minConf, OcrSource.Server);
+                Amount.SetFromOcr(NumCand(server.Amount, server.Confidence), minConf, OcrSource.Server);
+                OcrNotice = Rate.LowConfidence || Quantity.LowConfidence || Amount.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+            }
+            else
+            {
+                var reading = PumpDisplayParser.Parse(await ReadAsync(r.OcrJpeg), _settings.Current.FuelTolerance, SelectedFuelType.Value);
+                Rate.SetFromOcr(reading.Rate, minConf);
+                Quantity.SetFromOcr(reading.Quantity, minConf);
+                Amount.SetFromOcr(reading.Amount, minConf);
+                OcrNotice = !OcrEnabled ? LocalizationManager.T("Fuel_OcrUnavailable")
+                    : reading.Rate == null && reading.Quantity == null && reading.Amount == null ? LocalizationManager.T("Fuel_OcrNothing")
+                    : Rate.LowConfidence || Quantity.LowConfidence || Amount.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+            }
+            Revalidate();
+            var anyRead = Rate.HasDetected || Quantity.HasDetected || Amount.HasDetected;
+            var lowConf = Rate.LowConfidence || Quantity.LowConfidence || Amount.LowConfidence;
+            if (!await ShouldRetakeAsync(anyRead, lowConf, inconsistent: ConsistencyWarning)) return;
+        }
     });
 
     // ------------------------------------------------------------------ step 4: receipt

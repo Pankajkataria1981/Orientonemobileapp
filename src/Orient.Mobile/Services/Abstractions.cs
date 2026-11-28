@@ -56,6 +56,9 @@ public interface IImageProcessor
 {
     /// <summary>Decodes, applies EXIF rotation, downsizes to maxDimension, re-encodes JPEG, evaluates sharpness/brightness and (optionally) faces.</summary>
     Task<ProcessedImage> ProcessAsync(byte[] jpeg, int maxDimension, int quality, bool detectFaces, CancellationToken ct);
+    /// <summary>Crops a centered region (fractions of the frame) and re-encodes JPEG — used to send OCR only the subject
+    /// (the framing box) instead of the whole scene. Returns the input unchanged if the fractions are out of range.</summary>
+    Task<byte[]> CropCenterAsync(byte[] jpeg, double widthFraction, double heightFraction, int quality, CancellationToken ct);
     /// <summary>Fast face detection on a (preview) frame. Returns FaceCount = 0 when none.</summary>
     Task<FaceObservation> DetectFacesAsync(byte[] jpeg, CancellationToken ct);
 }

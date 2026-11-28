@@ -27,6 +27,7 @@ public partial class CameraCapturePage : ContentPage
     private TaskCompletionSource<CaptureResult?> _tcs = new();
     private readonly CancellationTokenSource _cts = new();
     private ProcessedImage? _accepted;
+    private byte[]? _acceptedOcrJpeg;
     private DateTime _acceptedCapturedUtc;
     private bool? _liveness;
     private bool _manual;
@@ -61,8 +62,23 @@ public partial class CameraCapturePage : ContentPage
         InstructionLabel.Text = request.InstructionKey != null ? LocalizationManager.T(request.InstructionKey) : "";
         CaptureButton.IsVisible = request.Mode != CaptureMode.AutoSelfie;
         FaceGuide.IsVisible = IsSelfie;
+        SizeDocGuide();
         return _tcs.Task;
     }
+
+    /// <summary>Sizes and shows the document framing box to the request's ROI (document captures with an ROI only).</summary>
+    private void SizeDocGuide()
+    {
+        var show = !IsSelfie && _request.Roi != null && _accepted == null;
+        if (show && Camera.Width > 0 && Camera.Height > 0)
+        {
+            DocGuide.WidthRequest = Camera.Width * _request.Roi!.WidthFraction;
+            DocGuide.HeightRequest = Camera.Height * _request.Roi.HeightFraction;
+        }
+        DocGuide.IsVisible = show && Camera.Width > 0;
+    }
+
+    private void OnCameraSized(object? sender, EventArgs e) => SizeDocGuide();
 
     protected override async void OnAppearing()
     {
@@ -186,9 +202,14 @@ public partial class CameraCapturePage : ContentPage
         }
         _accepted = processed;
         _acceptedCapturedUtc = capturedUtc;
+        // Crop to the framing box for OCR (full frame is still what we store as evidence). Never for selfies.
+        _acceptedOcrJpeg = _request.Roi != null && !IsSelfie
+            ? await _images.CropCenterAsync(processed.Jpeg, _request.Roi.WidthFraction, _request.Roi.HeightFraction, s.PhotoCompressionQuality, _cts.Token)
+            : null;
         PreviewImage.Source = ImageSource.FromStream(() => new MemoryStream(processed.Jpeg));
         PreviewImage.IsVisible = true;
         FaceGuide.IsVisible = false;
+        DocGuide.IsVisible = false;
         HideStatus();
         if (_request.Mode == CaptureMode.AutoSelfie)
         {
@@ -314,9 +335,11 @@ public partial class CameraCapturePage : ContentPage
     private void OnRetake(object? sender, EventArgs e)
     {
         _accepted = null;
+        _acceptedOcrJpeg = null;
         _liveness = null;
         PreviewImage.IsVisible = false;
         FaceGuide.IsVisible = IsSelfie;
+        SizeDocGuide();
         RetakeButton.IsVisible = false;
         UseButton.IsVisible = false;
         CaptureButton.IsVisible = true;
@@ -330,7 +353,8 @@ public partial class CameraCapturePage : ContentPage
 
     private CaptureResult BuildResult() => new(
         _accepted!.Jpeg, _request.Kind, _acceptedCapturedUtc, _accepted.Quality,
-        IsSelfie ? _accepted.Face?.FaceCount : null, _liveness, _manual);
+        IsSelfie ? _accepted.Face?.FaceCount : null, _liveness, _manual)
+    { OcrJpeg = _acceptedOcrJpeg ?? _accepted.Jpeg };
 
     private async Task FinishAsync(CaptureResult? result)
     {

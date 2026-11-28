@@ -18,11 +18,15 @@
         </Grid>
 
         <!-- Live preview -->
-        <toolkit:CameraView x:Name="Camera" Grid.Row="1" />
+        <toolkit:CameraView x:Name="Camera" Grid.Row="1" SizeChanged="OnCameraSized" />
         <!-- Face-positioning guide (selfie modes only) -->
         <Border x:Name="FaceGuide" Grid.Row="1" IsVisible="False" InputTransparent="True"
                 WidthRequest="236" HeightRequest="312" HorizontalOptions="Center" VerticalOptions="Center"
                 BackgroundColor="Transparent" Stroke="#B3FFFFFF" StrokeThickness="3" StrokeShape="Ellipse" />
+        <!-- Document framing guide (plate / odometer / pump): aim the subject inside the box; the box also drives the OCR crop. -->
+        <Border x:Name="DocGuide" Grid.Row="1" IsVisible="False" InputTransparent="True"
+                HorizontalOptions="Center" VerticalOptions="Center"
+                BackgroundColor="Transparent" Stroke="#CCFFD400" StrokeThickness="3" StrokeShape="RoundRectangle 14" />
 
         <!-- Captured photo preview (after checks) -->
         <Image x:Name="PreviewImage" Grid.Row="1" Aspect="AspectFit" IsVisible="False" BackgroundColor="Black" />
