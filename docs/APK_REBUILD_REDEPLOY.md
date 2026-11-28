@@ -1,8 +1,12 @@
 # Rebuild and redeploy the phone app (signed APK)
 
 For getting the fuel-wizard reorder + CNG OCR (and any later mobile change) onto the phones. The app version has been
-bumped to **1.0.15 / versionCode 15** in `src/Orient.Mobile/Orient.Mobile.csproj` (the in-app update only offers a build
-with a higher versionCode than the one installed, which was 9).
+bumped to **1.0.16 / versionCode 16** in `src/Orient.Mobile/Orient.Mobile.csproj` (the in-app update only offers a build
+with a higher versionCode than the one installed).
+
+> **Never reuse a versionCode.** The portal rejects a second upload of a code it has already seen (even a withdrawn one),
+> and a phone will not install a build whose internal versionCode is not higher than what it already has. A withdrawn
+> release still occupies its number, so always move to the next code (15 was burned by a bad upload → ship 16).
 
 > The signing keystore and its password are **yours**. I never handle them. You run the signing command below; the
 > keystore stays on your build machine and never goes into the repo or any shared package.
@@ -39,7 +43,7 @@ src\Orient.Mobile\bin\Release\net10.0-android\publish\com.orientfashions.fieldfo
 
 In the admin portal → **App Releases** → **Upload signed APK**:
 - **APK file:** the `...-Signed.apk` from step 1.
-- **Version name:** `1.0.15`  ·  **Version code:** `15`.
+- **Version name:** `1.0.16`  ·  **Version code:** `16`.
 - **Min. supported version code:** leave as is, unless you want to force everyone below a code to update.
 - **Release notes (English / Hindi):** e.g. "A framing box helps you line up the plate, odometer and pump so the photo
   reads accurately; the app now reads only the subject inside the box (no more picking up the pump next door), and

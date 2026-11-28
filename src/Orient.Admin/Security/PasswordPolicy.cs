@@ -37,6 +37,15 @@ public static class PasswordPolicy
 /// <summary>Temporary passwords generated with a CSPRNG (RandomNumberGenerator), satisfying <see cref="PasswordPolicy"/>.</summary>
 public static class TemporaryPassword
 {
+    /// <summary>The fixed default temporary password handed to a new (or password-reset) user. The account is always
+    /// flagged MustChangePassword, so the employee must set their own password on first sign-in before using the app.
+    /// A known default keeps onboarding simple; a stricter configured policy falls back to a random password instead.</summary>
+    public const string Default = "Orient@123";
+
+    /// <summary>The default temporary password when it satisfies the configured policy; otherwise a random one.</summary>
+    public static string ForNewUser(int minLength, string? employeeCode = null) =>
+        PasswordPolicy.Validate(Default, minLength, employeeCode).Count == 0 ? Default : Generate(Math.Max(12, minLength));
+
     private const string Upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
     private const string Lower = "abcdefghijkmnopqrstuvwxyz";
     private const string Digits = "23456789";

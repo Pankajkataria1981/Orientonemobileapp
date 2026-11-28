@@ -26,7 +26,8 @@ public sealed class EmployeeService(Db db, PortalAudit audit, ICurrentUser me, I
     {
         await ValidateAsync(f, canAssignRoles, ct);
         var minLength = await settings.GetIntAsync(SettingKeys.PasswordMinLength, 8, null, ct);
-        var temp = TemporaryPassword.Generate(Math.Max(12, minLength));
+        // Default temporary password (Orient@123) with forced change on first sign-in; random fallback if policy is stricter.
+        var temp = TemporaryPassword.ForNewUser(minLength, f.EmployeeCode);
         var hash = hasher.Hash(temp);
         try
         {
@@ -172,7 +173,8 @@ UPDATE dbo.AppUserCredential SET SecurityStamp = NEWID(), UpdatedUtc = SYSUTCDAT
         if (reason.Length < 3) throw new ReviewException("A reason is required.");
         if (id == me.EmployeeId) throw new ReviewException("Use 'Change password' for your own account.");
         var minLength = await settings.GetIntAsync(SettingKeys.PasswordMinLength, 8, id, ct);
-        var temp = TemporaryPassword.Generate(Math.Max(12, minLength));
+        // Reset to the default temporary password (Orient@123), MustChangePassword = 1; random fallback if policy is stricter.
+        var temp = TemporaryPassword.ForNewUser(minLength);
         var hash = hasher.Hash(temp);
         return await db.InTransactionAsync(async (cn, tx) =>
         {

@@ -114,7 +114,7 @@ INSERT @S VALUES
  ('GPSUpdateIntervalSeconds',   N'300',   'int',     'Tracking', 30, 3600, 1, N'Seconds between GPS fixes while ON duty'),
  ('GPSUpdateIntervalOffDutySeconds', N'900', 'int',  'Tracking', 60, 7200, 1, N'Seconds between GPS fixes while OFF duty (safety tracking)'),
  ('GPSTrackingEnabled',         N'true',  'bool',    'Tracking', NULL, NULL, 1, N'Master switch for background GPS tracking'),
- ('OffDutyTrackingEnabled',     N'true',  'bool',    'Tracking', NULL, NULL, 1, N'Track location for safety even when the employee is not on duty'),
+ ('OffDutyTrackingEnabled',     N'false', 'bool',    'Tracking', NULL, NULL, 1, N'Track location for safety even when the employee is not on duty (off by default; enable per employee/department for those who need it)'),
  ('TrackingDutyStartLocal',     N'08:00', 'time',    'Tracking', NULL, NULL, 1, N'Earliest local time (HH:mm) duty/tracking may start'),
  ('TrackingDutyEndLocal',       N'21:00', 'time',    'Tracking', NULL, NULL, 1, N'Local time (HH:mm) the duty window ends'),
  ('AutoEndDutyAtWindowEnd',     N'true',  'bool',    'Tracking', NULL, NULL, 1, N'Automatically end duty (and tracking) at the end of the duty window'),
