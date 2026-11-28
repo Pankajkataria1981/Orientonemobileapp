@@ -14,6 +14,11 @@ public sealed class VehicleService(Db db, PortalAudit audit, ICurrentUser me, IS
         var norm = VehicleNumber.Normalize(f.RegistrationNumber);
         if (norm.Length < 4) throw new ReviewException("Registration number is too short.");
         if (f.VehicleType is not null && !VehicleForm.Types.Contains(f.VehicleType)) throw new ReviewException("Invalid vehicle type.");
+        // Fuel set: at least one; a vehicle may be bi-fuel Petrol+CNG, but Diesel is single-fuel only (never combined).
+        var allowedBits = f.ComputeAllowedBits();
+        if (allowedBits == 0) throw new ReviewException("Select at least one fuel type.");
+        if (f.AllowDiesel && (f.AllowPetrol || f.AllowCNG)) throw new ReviewException("Diesel cannot be combined with another fuel type.");
+        var primaryFuel = f.ComputePrimaryFuelType();
         var display = f.RegistrationNumber.Trim().ToUpperInvariant();
         try
         {
@@ -22,26 +27,26 @@ public sealed class VehicleService(Db db, PortalAudit audit, ICurrentUser me, IS
                 var dup = await cn.ExecuteScalarAsync<int?>(new CommandDefinition(
                     "SELECT VehicleID FROM dbo.AppVehicleMaster WHERE RegistrationNormalized = @norm", new { norm }, tx, cancellationToken: ct));
                 if (dup is not null && dup != f.VehicleID) throw new ReviewException($"A vehicle with registration {norm} already exists.");
-                var p = new { f.VehicleID, display, norm, f.MakeModel, f.VehicleType, f.FuelType, f.TankCapacity, f.ExpectedEfficiency, f.DepartmentID, f.IsActive, me = me.EmployeeId };
+                var p = new { f.VehicleID, display, norm, f.MakeModel, f.VehicleType, FuelType = primaryFuel, AllowedFuelTypes = allowedBits, f.TankCapacity, f.ExpectedEfficiency, f.DepartmentID, f.IsActive, me = me.EmployeeId };
                 if (f.VehicleID is null)
                 {
                     var id = await cn.ExecuteScalarAsync<int>(new CommandDefinition(@"
-INSERT dbo.AppVehicleMaster (RegistrationNumber, RegistrationNormalized, MakeModel, VehicleType, FuelType, TankCapacity, ExpectedEfficiency, DepartmentID, IsActive, UpdatedByEmployeeID)
-VALUES (@display, @norm, @MakeModel, @VehicleType, @FuelType, @TankCapacity, @ExpectedEfficiency, @DepartmentID, @IsActive, @me);
+INSERT dbo.AppVehicleMaster (RegistrationNumber, RegistrationNormalized, MakeModel, VehicleType, FuelType, AllowedFuelTypes, TankCapacity, ExpectedEfficiency, DepartmentID, IsActive, UpdatedByEmployeeID)
+VALUES (@display, @norm, @MakeModel, @VehicleType, @FuelType, @AllowedFuelTypes, @TankCapacity, @ExpectedEfficiency, @DepartmentID, @IsActive, @me);
 SELECT CAST(SCOPE_IDENTITY() AS INT);", p, tx, cancellationToken: ct));
                     await audit.WriteAsync(cn, tx, "VehicleCreated", "AppVehicleMaster", id, null, p, ct);
                     return id;
                 }
                 var old = await cn.QuerySingleOrDefaultAsync<VehicleForm>(new CommandDefinition(
-                    "SELECT VehicleID, RegistrationNumber, RegistrationNormalized, MakeModel, VehicleType, FuelType, TankCapacity, ExpectedEfficiency, DepartmentID, IsActive FROM dbo.AppVehicleMaster WHERE VehicleID = @VehicleID",
+                    "SELECT VehicleID, RegistrationNumber, RegistrationNormalized, MakeModel, VehicleType, FuelType, AllowedFuelTypes, TankCapacity, ExpectedEfficiency, DepartmentID, IsActive FROM dbo.AppVehicleMaster WHERE VehicleID = @VehicleID",
                     new { f.VehicleID }, tx, cancellationToken: ct)) ?? throw new ReviewException("Vehicle not found.");
                 await cn.ExecuteAsync(new CommandDefinition(@"
 UPDATE dbo.AppVehicleMaster SET RegistrationNumber = @display, RegistrationNormalized = @norm, MakeModel = @MakeModel, VehicleType = @VehicleType,
-       FuelType = @FuelType, TankCapacity = @TankCapacity, ExpectedEfficiency = @ExpectedEfficiency, DepartmentID = @DepartmentID, IsActive = @IsActive,
+       FuelType = @FuelType, AllowedFuelTypes = @AllowedFuelTypes, TankCapacity = @TankCapacity, ExpectedEfficiency = @ExpectedEfficiency, DepartmentID = @DepartmentID, IsActive = @IsActive,
        UpdatedUtc = SYSUTCDATETIME(), UpdatedByEmployeeID = @me
 WHERE VehicleID = @VehicleID", p, tx, cancellationToken: ct));
                 await audit.WriteAsync(cn, tx, "VehicleUpdated", "AppVehicleMaster", f.VehicleID,
-                    new { old.RegistrationNumber, old.RegistrationNormalized, old.MakeModel, old.VehicleType, old.FuelType, old.TankCapacity, old.ExpectedEfficiency, old.DepartmentID, old.IsActive }, p, ct);
+                    new { old.RegistrationNumber, old.RegistrationNormalized, old.MakeModel, old.VehicleType, old.FuelType, old.AllowedFuelTypes, old.TankCapacity, old.ExpectedEfficiency, old.DepartmentID, old.IsActive }, p, ct);
                 return f.VehicleID.Value;
             }, ct);
         }

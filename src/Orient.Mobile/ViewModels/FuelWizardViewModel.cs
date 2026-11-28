@@ -98,6 +98,7 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
     [ObservableProperty] private string? _selfieNote;
     [ObservableProperty] private string? _summary;
     private long? _lastOdometer;
+    private bool _odometerRollback;
     private int? _vehicleId;
 
     public double Progress => Step / (double)StepCount;
@@ -258,7 +259,9 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
                     : Odometer.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
             }
             Revalidate();
-            if (!await ShouldRetakeAsync(Odometer.HasDetected, Odometer.LowConfidence, inconsistent: false)) return;
+            // A reading below the last accepted odometer (rollback) is almost always a misread (e.g. a dropped digit) —
+            // offer retake/type even at high OCR confidence.
+            if (!await ShouldRetakeAsync(Odometer.HasDetected, Odometer.LowConfidence, inconsistent: _odometerRollback)) return;
         }
     });
 
@@ -439,7 +442,7 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
             if (vehicle != null && _draft.VehicleId != vehicle.VehicleId)
             {
                 _draft.VehicleId = vehicle.VehicleId;
-                SelectedFuelType = FuelTypes.First(f => f.Value == vehicle.FuelType);
+                SetVehicleFuelOptions(vehicle);
                 _lastOdometer = vehicle.LastOdometerKm;
                 _ = RefreshLastOdometerAsync(vehicle.VehicleId);
             }
@@ -455,6 +458,7 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
         if (long.TryParse(odoDigits, NumberStyles.Integer, CultureInfo.InvariantCulture, out var km))
         {
             var check = OdometerParser.Check(km, _lastOdometer, _settings.Current.GetInt(SettingKeys.FuelMaxDailyKm, 1, 10_000) * 7);
+            _odometerRollback = check.Warning == OdoWarn.Rollback;
             OdometerWarning = check.Warning is OdoWarn.Rollback or OdoWarn.LargeJump;
             OdometerMessage = check.Warning switch
             {
@@ -465,6 +469,7 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
         }
         else
         {
+            _odometerRollback = false;
             OdometerWarning = false;
             OdometerMessage = _lastOdometer.HasValue ? LocalizationManager.F("Fuel_LastOdometer", _lastOdometer) : null;
         }
@@ -494,6 +499,21 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
             _lastOdometer = last;
             MainThread.BeginInvokeOnMainThread(Revalidate);
         }
+    }
+
+    /// <summary>
+    /// Restrict the fuel-type choices to the matched vehicle's allowed set (bi-fuel = Petrol+CNG; legacy rows with no
+    /// set fall back to the single primary type). Auto-selects when there is only one; otherwise pre-selects the primary.
+    /// </summary>
+    private void SetVehicleFuelOptions(LocalVehicle vehicle)
+    {
+        var allowed = vehicle.AllowedFuelTypes != 0 ? (FuelTypeSet)vehicle.AllowedFuelTypes : FuelMath.BitFor(vehicle.FuelType);
+        var types = new[] { FuelType.Petrol, FuelType.Diesel, FuelType.CNG }.Where(t => allowed.HasFlag(FuelMath.BitFor(t))).ToList();
+        if (types.Count == 0) types.Add(vehicle.FuelType);   // safety: never leave the picker empty
+        FuelTypes.Clear();
+        foreach (var t in types) FuelTypes.Add(new Option<FuelType>(t, LocalizationManager.T("FuelType_" + t)));
+        var primary = types.Contains(vehicle.FuelType) ? vehicle.FuelType : types[0];
+        SelectedFuelType = FuelTypes.First(f => f.Value == primary);
     }
 
     private string? ValidateStep(int step)

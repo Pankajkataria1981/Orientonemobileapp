@@ -179,7 +179,7 @@ public sealed class DataRefreshService
                 tx.Insert(new LocalVehicle
                 {
                     VehicleId = v.VehicleId, RegistrationNumber = v.RegistrationNumber, RegistrationNormalized = VehicleNumber.Normalize(v.RegistrationNumber),
-                    MakeModel = v.MakeModel, FuelType = v.FuelType, TankCapacity = v.TankCapacity, LastOdometerKm = v.LastOdometerKm, DownloadedUtc = DateTime.UtcNow
+                    MakeModel = v.MakeModel, FuelType = v.FuelType, AllowedFuelTypes = v.AllowedFuelTypes, TankCapacity = v.TankCapacity, LastOdometerKm = v.LastOdometerKm, DownloadedUtc = DateTime.UtcNow
                 });
         });
     }

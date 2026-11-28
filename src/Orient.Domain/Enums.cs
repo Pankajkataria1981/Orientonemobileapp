@@ -56,6 +56,20 @@ public enum FuelType : byte
     CNG = 3       // kilograms
 }
 
+/// <summary>
+/// The set of fuel types a vehicle is allowed to take (bit flags — distinct from the ordinal <see cref="FuelType"/>).
+/// A vehicle may be bi-fuel (Petrol + CNG); Diesel is single-fuel only and never combined. Stored in
+/// AppVehicleMaster.AllowedFuelTypes; the vehicle's scalar FuelType remains the primary/default type.
+/// </summary>
+[Flags]
+public enum FuelTypeSet : byte
+{
+    None = 0,
+    Petrol = 1,
+    Diesel = 2,
+    CNG = 4
+}
+
 public enum OwnerType : byte
 {
     Attendance = 1,

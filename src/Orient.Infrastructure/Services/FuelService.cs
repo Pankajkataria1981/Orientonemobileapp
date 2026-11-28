@@ -243,12 +243,13 @@ public sealed class FuelService(IngestionSupport s, RuleContextLoader rules, Emp
         public string RegistrationNumber { get; set; } = "";
         public string? MakeModel { get; set; }
         public byte FuelType { get; set; }
+        public byte AllowedFuelTypes { get; set; }
         public decimal? TankCapacity { get; set; }
         public long? LastOdometerKm { get; set; }
     }
 
     private const string VehicleSelect = """
-        SELECT v.VehicleID, v.RegistrationNumber, v.MakeModel, v.FuelType, v.TankCapacity,
+        SELECT v.VehicleID, v.RegistrationNumber, v.MakeModel, v.FuelType, v.AllowedFuelTypes, v.TankCapacity,
                COALESCE((SELECT TOP (1) f.OdometerKm FROM dbo.AppFuelTransaction AS f WHERE f.VehicleID = v.VehicleID AND f.VerificationStatus <> 4
                          ORDER BY f.DeviceCaptureTimeUtc DESC), v.LastAcceptedOdometerKm) AS LastOdometerKm
         FROM dbo.AppVehicleMaster AS v
@@ -257,7 +258,7 @@ public sealed class FuelService(IngestionSupport s, RuleContextLoader rules, Emp
     private static VehicleDto Map(VehicleRow r) => new()
     {
         VehicleId = r.VehicleID, RegistrationNumber = r.RegistrationNumber, MakeModel = r.MakeModel, FuelType = (FuelType)r.FuelType,
-        TankCapacity = r.TankCapacity, LastOdometerKm = r.LastOdometerKm
+        AllowedFuelTypes = r.AllowedFuelTypes, TankCapacity = r.TankCapacity, LastOdometerKm = r.LastOdometerKm
     };
 
     public async Task<IReadOnlyList<VehicleDto>> VehiclesAsync(CallerContext caller, CancellationToken ct)

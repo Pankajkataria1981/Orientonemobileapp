@@ -242,7 +242,10 @@ public sealed class LocalVehicle
     public string RegistrationNumber { get; set; } = "";
     [Indexed] public string RegistrationNormalized { get; set; } = "";
     public string? MakeModel { get; set; }
+    /// <summary>Primary / default fuel type.</summary>
     public FuelType FuelType { get; set; }
+    /// <summary>Bit set of allowed fuel types (FuelTypeSet: Petrol=1, Diesel=2, CNG=4); 0 = legacy, treat as <see cref="FuelType"/> only.</summary>
+    public byte AllowedFuelTypes { get; set; }
     public decimal? TankCapacity { get; set; }
     public long? LastOdometerKm { get; set; }
     public DateTime DownloadedUtc { get; set; }

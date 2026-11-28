@@ -14,7 +14,13 @@
                     @if (f.RegistrationNormalized is not null) { <div class="small text-body-secondary">@L["Normalised"]: <span class="mono">@f.RegistrationNormalized</span></div> }</div>
                 <div class="col-md-6"><label class="form-label">@L["Make / model"]</label><input name="MakeModel" value="@f.MakeModel" maxlength="100" class="form-control" /></div>
                 <div class="col-md-6"><label class="form-label">@L["Vehicle type"]</label><select name="VehicleType" class="form-select">@Html.Options(VehicleForm.Types.Select(t => new SelectItem(t, t)), f.VehicleType, "—")</select></div>
-                <div class="col-md-6"><label class="form-label">@L["Fuel type"]</label><select name="FuelType" class="form-select">@Html.Options(new[] { new SelectItem("1", "Petrol (L)"), new SelectItem("2", "Diesel (L)"), new SelectItem("3", "CNG (kg)") }, f.FuelType, null)</select></div>
+                <div class="col-md-6"><label class="form-label">@L["Fuel type(s)"]</label>
+                    <div class="d-flex gap-3 pt-1">
+                        <div class="form-check"><input type="checkbox" class="form-check-input" name="AllowPetrol" value="true" id="fp" @(f.AllowPetrol ? "checked" : "") /><input type="hidden" name="AllowPetrol" value="false" /><label class="form-check-label" for="fp">@L["Petrol"]</label></div>
+                        <div class="form-check"><input type="checkbox" class="form-check-input" name="AllowCNG" value="true" id="fc" @(f.AllowCNG ? "checked" : "") /><input type="hidden" name="AllowCNG" value="false" /><label class="form-check-label" for="fc">@L["CNG"]</label></div>
+                        <div class="form-check"><input type="checkbox" class="form-check-input" name="AllowDiesel" value="true" id="fd" @(f.AllowDiesel ? "checked" : "") /><input type="hidden" name="AllowDiesel" value="false" /><label class="form-check-label" for="fd">@L["Diesel"]</label></div>
+                    </div>
+                    <div class="small text-body-secondary">@L["Petrol + CNG may be combined; Diesel is single-fuel."]</div></div>
                 <div class="col-md-6"><label class="form-label">@L["Tank capacity"]</label><input name="TankCapacity" value="@Inv.D(f.TankCapacity)" class="form-control" inputmode="decimal" /></div>
                 <div class="col-md-6"><label class="form-label">@L["Expected km per unit"]</label><input name="ExpectedEfficiency" value="@Inv.D(f.ExpectedEfficiency)" class="form-control" inputmode="decimal" /></div>
                 <div class="col-md-8"><label class="form-label">@L["Department"]</label><select name="DepartmentID" class="form-select">@Html.Options(Model.Departments, f.DepartmentID, "—")</select></div>

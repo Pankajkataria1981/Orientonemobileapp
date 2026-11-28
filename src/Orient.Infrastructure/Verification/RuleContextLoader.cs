@@ -230,6 +230,7 @@ public sealed class RuleContextLoader(ISettingsProvider settings, IClock clock)
         public int VehicleID { get; set; }
         public string RegistrationNormalized { get; set; } = "";
         public byte FuelType { get; set; }
+        public byte AllowedFuelTypes { get; set; }
         public decimal? TankCapacity { get; set; }
         public decimal? ExpectedEfficiency { get; set; }
         public bool IsActive { get; set; }
@@ -259,7 +260,7 @@ public sealed class RuleContextLoader(ISettingsProvider settings, IClock clock)
     {
         var dateLocal = clock.LocalDate(r.DeviceCaptureTimeUtc);
         var vehicle = await cn.QueryFirstOrDefaultAsync<VehicleRow>(new CommandDefinition("""
-            SELECT TOP (1) v.VehicleID, v.RegistrationNormalized, v.FuelType, v.TankCapacity, v.ExpectedEfficiency, v.IsActive,
+            SELECT TOP (1) v.VehicleID, v.RegistrationNormalized, v.FuelType, v.AllowedFuelTypes, v.TankCapacity, v.ExpectedEfficiency, v.IsActive,
                    CASE WHEN EXISTS (SELECT 1 FROM dbo.AppVehicleAssignment AS a WHERE a.VehicleID = v.VehicleID AND a.EmployeeID = @employeeId
                                      AND a.FromDateLocal <= @dateLocal AND (a.ToDateLocal IS NULL OR a.ToDateLocal >= @dateLocal)) THEN 1 ELSE 0 END AS Assigned
             FROM dbo.AppVehicleMaster AS v
@@ -329,7 +330,7 @@ public sealed class RuleContextLoader(ISettingsProvider settings, IClock clock)
             Request = r,
             ServerReceivedUtc = serverReceivedUtc,
             Vehicle = vehicle is null ? null : new VehicleProfile(vehicle.VehicleID, vehicle.RegistrationNormalized, (FuelType)vehicle.FuelType,
-                vehicle.TankCapacity, vehicle.ExpectedEfficiency, vehicle.Assigned == 1, vehicle.IsActive),
+                (FuelTypeSet)vehicle.AllowedFuelTypes, vehicle.TankCapacity, vehicle.ExpectedEfficiency, vehicle.Assigned == 1, vehicle.IsActive),
             Previous = prev is null ? null : new PreviousRefill(Db.Utc(prev.DeviceCaptureTimeUtc), prev.OdometerKm, prev.Quantity),
             HistoricalKmPerUnit = historical,
             RefillsWithinWindow = refillsInWindow,

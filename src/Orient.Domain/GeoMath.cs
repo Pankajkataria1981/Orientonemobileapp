@@ -52,4 +52,20 @@ public static class FuelMath
     }
 
     public static string UnitFor(FuelType type) => type == FuelType.CNG ? "kg" : "L";
+
+    /// <summary>The single-type bit for a <see cref="FuelType"/> (Petrol→Petrol, Diesel→Diesel, CNG→CNG).</summary>
+    public static FuelTypeSet BitFor(FuelType type) => type switch
+    {
+        FuelType.Petrol => FuelTypeSet.Petrol,
+        FuelType.Diesel => FuelTypeSet.Diesel,
+        FuelType.CNG => FuelTypeSet.CNG,
+        _ => FuelTypeSet.None
+    };
+
+    /// <summary>
+    /// True when the vehicle's allowed set permits <paramref name="type"/>. A set of <see cref="FuelTypeSet.None"/>
+    /// (legacy rows with no stored set) falls back to the vehicle's single primary <paramref name="primary"/>.
+    /// </summary>
+    public static bool Allows(FuelTypeSet allowed, FuelType type, FuelType primary) =>
+        (allowed == FuelTypeSet.None ? BitFor(primary) : allowed).HasFlag(BitFor(type));
 }

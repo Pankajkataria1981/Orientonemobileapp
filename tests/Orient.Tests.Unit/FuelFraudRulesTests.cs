@@ -24,8 +24,30 @@ public class FuelFraudRulesTests
         Evidence = new[] { new EvidenceRef { EvidenceId = Guid.NewGuid(), Kind = EvidenceKind.FuelSelfie, FacesDetected = 1 } }
     };
 
-    private static VehicleProfile Vehicle(FuelType type = FuelType.Petrol, bool assigned = true) =>
-        new(1, "DL3CAB1234", type, 40m, 15m, assigned, true);
+    private static VehicleProfile Vehicle(FuelType type = FuelType.Petrol, bool assigned = true, FuelTypeSet? allowed = null) =>
+        new(1, "DL3CAB1234", type, allowed ?? FuelMath.BitFor(type), 40m, 15m, assigned, true);
+
+    [Fact]
+    public void Bifuel_vehicle_accepts_either_fuel_without_mismatch()
+    {
+        var biFuel = Vehicle(FuelType.CNG, allowed: FuelTypeSet.Petrol | FuelTypeSet.CNG);
+        foreach (var fuel in new[] { FuelType.Petrol, FuelType.CNG })
+        {
+            var results = FuelFraudRules.Evaluate(new FuelCheckContext { Request = Request(type: fuel), ServerReceivedUtc = Now, Vehicle = biFuel });
+            Assert.DoesNotContain(results, r => r.RuleCode == RuleCodes.FuelTypeMismatch && !r.Passed);
+        }
+    }
+
+    [Fact]
+    public void Fuel_not_in_vehicle_allowed_set_is_flagged()
+    {
+        // Petrol-only vehicle fuelled with CNG.
+        var results = FuelFraudRules.Evaluate(new FuelCheckContext
+        {
+            Request = Request(type: FuelType.CNG), ServerReceivedUtc = Now, Vehicle = Vehicle(FuelType.Petrol, allowed: FuelTypeSet.Petrol)
+        });
+        Assert.Contains(results, r => r.RuleCode == RuleCodes.FuelTypeMismatch && !r.Passed);
+    }
 
     [Fact]
     public void Clean_transaction_has_no_flags()

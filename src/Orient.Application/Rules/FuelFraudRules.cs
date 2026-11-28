@@ -4,7 +4,7 @@ using Orient.Domain;
 
 namespace Orient.Application.Rules;
 
-public sealed record VehicleProfile(int VehicleId, string RegistrationNormalized, FuelType FuelType, decimal? TankCapacity, decimal? ExpectedKmPerUnit, bool AssignedToEmployee, bool IsActive);
+public sealed record VehicleProfile(int VehicleId, string RegistrationNormalized, FuelType FuelType, FuelTypeSet AllowedFuelTypes, decimal? TankCapacity, decimal? ExpectedKmPerUnit, bool AssignedToEmployee, bool IsActive);
 
 /// <summary>Previous ACCEPTED (not rejected) fuel transaction of the same vehicle, chronologically before this one.</summary>
 public sealed record PreviousRefill(DateTime CaptureUtc, long OdometerKm, decimal Quantity);
@@ -81,8 +81,10 @@ public static class FuelFraudRules
                 results.Add(RuleResult.Flag(RuleCodes.UnauthorizedVehicle, 30, $"Vehicle {c.Vehicle.RegistrationNormalized} is marked inactive."));
             if (!c.Vehicle.AssignedToEmployee)
                 results.Add(RuleResult.Flag(RuleCodes.UnauthorizedVehicle, 30, $"Vehicle {c.Vehicle.RegistrationNormalized} is not assigned to this employee."));
-            if (c.Vehicle.FuelType != r.FuelType && !(c.Vehicle.FuelType == FuelType.CNG && r.FuelType == FuelType.Petrol))
-                results.Add(RuleResult.Flag(RuleCodes.FuelTypeMismatch, 35, $"Vehicle runs on {c.Vehicle.FuelType} but {r.FuelType} was entered."));
+            // Bi-fuel: the entered type must be in the vehicle's allowed set (legacy rows with no set fall back to the primary FuelType).
+            var allowedFuels = c.Vehicle.AllowedFuelTypes == FuelTypeSet.None ? FuelMath.BitFor(c.Vehicle.FuelType) : c.Vehicle.AllowedFuelTypes;
+            if (!allowedFuels.HasFlag(FuelMath.BitFor(r.FuelType)))
+                results.Add(RuleResult.Flag(RuleCodes.FuelTypeMismatch, 35, $"Vehicle allows {allowedFuels} but {r.FuelType} was entered."));
             if (c.Vehicle.TankCapacity is { } cap && cap > 0)
             {
                 if (qty > cap * 1.05m)

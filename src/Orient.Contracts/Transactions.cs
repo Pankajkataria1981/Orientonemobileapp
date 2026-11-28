@@ -359,7 +359,10 @@ public sealed record VehicleDto
     public int VehicleId { get; init; }
     public string RegistrationNumber { get; init; } = "";
     public string? MakeModel { get; init; }
+    /// <summary>The vehicle's primary / default fuel type.</summary>
     public FuelType FuelType { get; init; }
+    /// <summary>Bit set (Orient.Domain FuelTypeSet) of every fuel type the vehicle may take; 0 = legacy (treat as <see cref="FuelType"/> only).</summary>
+    public byte AllowedFuelTypes { get; init; }
     public decimal? TankCapacity { get; init; }
     public long? LastOdometerKm { get; init; }
 }

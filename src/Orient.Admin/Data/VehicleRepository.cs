@@ -12,7 +12,13 @@ public sealed class VehicleForm
     public string? RegistrationNormalized { get; set; }
     [StringLength(100)] public string? MakeModel { get; set; }
     public string? VehicleType { get; set; }
-    [Range(1, 3)] public byte FuelType { get; set; } = 1;
+    /// <summary>Primary / default fuel type (derived from the allowed set on save). Kept for display and back-compat.</summary>
+    public byte FuelType { get; set; } = 1;
+    /// <summary>Bit set of allowed fuel types (Petrol=1, Diesel=2, CNG=4); the edit form posts the three bool flags below.</summary>
+    public byte AllowedFuelTypes { get; set; } = 1;
+    [Display(Name = "Petrol")] public bool AllowPetrol { get; set; }
+    [Display(Name = "Diesel")] public bool AllowDiesel { get; set; }
+    [Display(Name = "CNG")] public bool AllowCNG { get; set; }
     [Range(0.1, 2000)] public decimal? TankCapacity { get; set; }
     [Range(0.1, 200), Display(Name = "Expected km per unit")] public decimal? ExpectedEfficiency { get; set; }
     public int? DepartmentID { get; set; }
@@ -24,6 +30,21 @@ public sealed class VehicleForm
     public int Total { get; set; }
 
     public static readonly string[] Types = { "TwoWheeler", "Car", "Van", "Truck", "Other" };
+
+    /// <summary>Populate the three checkbox flags from the stored <see cref="AllowedFuelTypes"/> bit set (for the edit form).</summary>
+    public void SetFlagsFromBits()
+    {
+        var bits = AllowedFuelTypes != 0 ? AllowedFuelTypes : FuelType switch { 1 => (byte)1, 2 => (byte)2, 3 => (byte)4, _ => (byte)1 };
+        AllowPetrol = (bits & 1) != 0;
+        AllowDiesel = (bits & 2) != 0;
+        AllowCNG = (bits & 4) != 0;
+    }
+
+    /// <summary>The allowed-fuel bit set computed from the posted checkboxes.</summary>
+    public byte ComputeAllowedBits() => (byte)((AllowPetrol ? 1 : 0) | (AllowDiesel ? 2 : 0) | (AllowCNG ? 4 : 0));
+
+    /// <summary>Primary / default fuel type derived from the selected set: CNG &gt; Petrol &gt; Diesel.</summary>
+    public byte ComputePrimaryFuelType() => AllowCNG ? (byte)3 : AllowPetrol ? (byte)1 : AllowDiesel ? (byte)2 : (byte)0;
 }
 
 public sealed class VehicleAssignmentRow
@@ -56,7 +77,7 @@ public sealed class VehicleRepository(Db db)
     {
         using var cn = await db.OpenAsync(ct);
         var rows = await cn.QueryAsync<VehicleForm>(new CommandDefinition(@"
-SELECT v.VehicleID, v.RegistrationNumber, v.RegistrationNormalized, v.MakeModel, v.VehicleType, v.FuelType, v.TankCapacity, v.ExpectedEfficiency,
+SELECT v.VehicleID, v.RegistrationNumber, v.RegistrationNormalized, v.MakeModel, v.VehicleType, v.FuelType, v.AllowedFuelTypes, v.TankCapacity, v.ExpectedEfficiency,
        v.DepartmentID, d.DepartmentName, v.IsActive, v.LastAcceptedOdometerKm, v.LastAcceptedOdometerUtc,
        STUFF((SELECT N', ' + e.FullName FROM dbo.AppVehicleAssignment AS a JOIN dbo.AppEmployee AS e ON e.EmployeeID = a.EmployeeID
               WHERE a.VehicleID = v.VehicleID AND a.FromDateLocal <= CAST(SYSUTCDATETIME() AS DATE) AND (a.ToDateLocal IS NULL OR a.ToDateLocal >= CAST(SYSUTCDATETIME() AS DATE))
@@ -73,10 +94,12 @@ ORDER BY v.IsActive DESC, v.RegistrationNormalized OFFSET @Offset ROWS FETCH NEX
     public async Task<VehicleForm?> GetAsync(int id, CancellationToken ct)
     {
         using var cn = await db.OpenAsync(ct);
-        return await cn.QuerySingleOrDefaultAsync<VehicleForm>(new CommandDefinition(@"
-SELECT v.VehicleID, v.RegistrationNumber, v.RegistrationNormalized, v.MakeModel, v.VehicleType, v.FuelType, v.TankCapacity, v.ExpectedEfficiency,
+        var form = await cn.QuerySingleOrDefaultAsync<VehicleForm>(new CommandDefinition(@"
+SELECT v.VehicleID, v.RegistrationNumber, v.RegistrationNormalized, v.MakeModel, v.VehicleType, v.FuelType, v.AllowedFuelTypes, v.TankCapacity, v.ExpectedEfficiency,
        v.DepartmentID, d.DepartmentName, v.IsActive, v.LastAcceptedOdometerKm, v.LastAcceptedOdometerUtc
 FROM dbo.AppVehicleMaster AS v LEFT JOIN dbo.AppDepartment AS d ON d.DepartmentID = v.DepartmentID WHERE v.VehicleID = @id", new { id }, cancellationToken: ct));
+        form?.SetFlagsFromBits();
+        return form;
     }
 
     public async Task<IReadOnlyList<VehicleAssignmentRow>> AssignmentsAsync(int vehicleId, CancellationToken ct)
