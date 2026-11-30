@@ -92,7 +92,9 @@ public enum EvidenceKind : byte
     FuelPumpDisplay = 22,
     FuelReceiptPhoto = 23,
     FuelReceiptPdf = 24,
-    FuelSelfie = 25
+    FuelSelfie = 25,
+    /// <summary>Optional "pump before refuelling" photo — evidence only (no OCR / fraud); the "after" pump is FuelPumpDisplay.</summary>
+    FuelPumpBefore = 26
 }
 
 public enum RiskLevel : byte

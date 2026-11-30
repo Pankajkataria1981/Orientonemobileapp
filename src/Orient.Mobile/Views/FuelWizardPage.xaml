@@ -26,8 +26,8 @@
                 </Border>
                 <Label Text="{Binding InfoMessage}" TextColor="{StaticResource Accent}" IsVisible="{Binding InfoMessage, Converter={StaticResource HasText}}" />
 
-                <!-- STEP 1: plate -->
-                <VerticalStackLayout IsVisible="{Binding IsStep1}" Spacing="10">
+                <!-- STEP: plate -->
+                <VerticalStackLayout IsVisible="{Binding IsPlate}" Spacing="10">
                     <Border Style="{StaticResource PhotoFrame}" IsVisible="{Binding PlatePhoto, Converter={StaticResource NotNull}}">
                         <Image Source="{Binding PlatePhoto, Converter={StaticResource BytesToImage}}" HeightRequest="190" Aspect="AspectFit" />
                     </Border>
@@ -43,8 +43,8 @@
                     </Label>
                 </VerticalStackLayout>
 
-                <!-- STEP 3: odometer -->
-                <VerticalStackLayout IsVisible="{Binding IsStep3}" Spacing="10">
+                <!-- STEP: odometer -->
+                <VerticalStackLayout IsVisible="{Binding IsOdometer}" Spacing="10">
                     <Border Style="{StaticResource PhotoFrame}" IsVisible="{Binding OdometerPhoto, Converter={StaticResource NotNull}}">
                         <Image Source="{Binding OdometerPhoto, Converter={StaticResource BytesToImage}}" HeightRequest="190" Aspect="AspectFit" />
                     </Border>
@@ -59,8 +59,17 @@
                     </Label>
                 </VerticalStackLayout>
 
-                <!-- STEP 2: fuel type + pump display -->
-                <VerticalStackLayout IsVisible="{Binding IsStep2}" Spacing="10">
+                <!-- STEP: pump (before refuelling) — evidence only -->
+                <VerticalStackLayout IsVisible="{Binding IsPumpBefore}" Spacing="10">
+                    <Label Text="{loc:Tr Fuel_AimPump}" Style="{StaticResource Muted}" />
+                    <Border Style="{StaticResource PhotoFrame}" IsVisible="{Binding PumpBeforePhoto, Converter={StaticResource NotNull}}">
+                        <Image Source="{Binding PumpBeforePhoto, Converter={StaticResource BytesToImage}}" HeightRequest="190" Aspect="AspectFit" />
+                    </Border>
+                    <Button Text="{loc:Tr Fuel_CapturePump}" ImageSource="ic_camera.png" Style="{StaticResource OutlineButton}" Command="{Binding CapturePumpBeforeCommand}" />
+                </VerticalStackLayout>
+
+                <!-- STEP: fuel type + pump display (after) -->
+                <VerticalStackLayout IsVisible="{Binding IsPumpAfter}" Spacing="10">
                     <Label Text="{loc:Tr Fuel_FuelType}" Style="{StaticResource FieldLabel}" />
                     <Picker ItemsSource="{Binding FuelTypes}" SelectedItem="{Binding SelectedFuelType}" />
                     <Border Style="{StaticResource PhotoFrame}" IsVisible="{Binding PumpPhoto, Converter={StaticResource NotNull}}">
@@ -80,8 +89,8 @@
                     </Label>
                 </VerticalStackLayout>
 
-                <!-- STEP 4: receipt -->
-                <VerticalStackLayout IsVisible="{Binding IsStep4}" Spacing="10">
+                <!-- STEP: receipt -->
+                <VerticalStackLayout IsVisible="{Binding IsReceipt}" Spacing="10">
                     <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding DeferAllowed}">
                         <Label controls:TapToggle.For="{x:Reference Tt1}" Text="{Binding DeferText}" VerticalOptions="Center" />
                         <Switch x:Name="Tt1" Grid.Column="1" IsToggled="{Binding ReceiptDeferred}" />
@@ -103,8 +112,8 @@
                     <Entry Text="{Binding StationName}" MaxLength="200" />
                 </VerticalStackLayout>
 
-                <!-- STEP 5: auto selfie -->
-                <VerticalStackLayout IsVisible="{Binding IsStep5}" Spacing="10">
+                <!-- STEP: auto selfie -->
+                <VerticalStackLayout IsVisible="{Binding IsSelfie}" Spacing="10">
                     <Label Text="{loc:Tr Fuel_SelfieAuto}" FontSize="16" />
                     <Border Style="{StaticResource PhotoFrame}" IsVisible="{Binding SelfiePhoto, Converter={StaticResource NotNull}}">
                         <Image Source="{Binding SelfiePhoto, Converter={StaticResource BytesToImage}}" HeightRequest="250" Aspect="AspectFit" />
@@ -113,8 +122,8 @@
                     <Button Text="{loc:Tr Fuel_TakeSelfie}" ImageSource="ic_camera.png" Style="{StaticResource OutlineButton}" Command="{Binding CaptureSelfieCommand}" />
                 </VerticalStackLayout>
 
-                <!-- STEP 6: confirmation -->
-                <VerticalStackLayout IsVisible="{Binding IsStep6}" Spacing="10">
+                <!-- STEP: confirmation -->
+                <VerticalStackLayout IsVisible="{Binding IsConfirm}" Spacing="10">
                     <Label Text="{loc:Tr Fuel_Summary}" Style="{StaticResource Section}" />
                     <Border Style="{StaticResource Card}">
                         <Label Text="{Binding Summary}" FontSize="15" LineHeight="1.3" />

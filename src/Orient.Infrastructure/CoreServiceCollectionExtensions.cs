@@ -32,6 +32,7 @@ public static class CoreServiceCollectionExtensions
         services.AddSingleton<IPasswordHasher, Argon2PasswordHasher>();
         services.AddSingleton<IEvidenceStorage, FileEvidenceStorage>();
         services.AddSingleton<ISettingsProvider, SqlSettingsProvider>();
+        services.AddSingleton<IFuelWorkflowProvider, Services.FuelWorkflowProvider>();
         services.AddScoped<IAuditWriter, SqlAuditWriter>();
 
         // Enterprise primitives (design §1.4, §2, §6) — shared by API, portal and Workers.

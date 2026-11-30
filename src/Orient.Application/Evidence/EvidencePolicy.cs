@@ -16,7 +16,7 @@ public static partial class EvidencePolicy
         [OwnerType.Attendance] = new[] { EvidenceKind.AttendanceSelfie },
         [OwnerType.DutySession] = new[] { EvidenceKind.DutyStartSelfie },
         [OwnerType.Visit] = new[] { EvidenceKind.VisitCheckInSelfie, EvidenceKind.VisitCheckOutPhoto, EvidenceKind.VisitSupportingPhoto, EvidenceKind.VisitDocument, EvidenceKind.VisitVoiceNote },
-        [OwnerType.Fuel] = new[] { EvidenceKind.FuelNumberPlate, EvidenceKind.FuelOdometer, EvidenceKind.FuelPumpDisplay, EvidenceKind.FuelReceiptPhoto, EvidenceKind.FuelReceiptPdf, EvidenceKind.FuelSelfie }
+        [OwnerType.Fuel] = new[] { EvidenceKind.FuelNumberPlate, EvidenceKind.FuelOdometer, EvidenceKind.FuelPumpDisplay, EvidenceKind.FuelPumpBefore, EvidenceKind.FuelReceiptPhoto, EvidenceKind.FuelReceiptPdf, EvidenceKind.FuelSelfie }
     };
 
     public static bool IsAllowedFor(OwnerType owner, EvidenceKind kind) =>

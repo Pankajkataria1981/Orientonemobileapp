@@ -24,6 +24,8 @@ public sealed class FuelDraft
     public CaptureResult? PlatePhoto { get; set; }
     public CaptureResult? OdometerPhoto { get; set; }
     public CaptureResult? PumpPhoto { get; set; }
+    /// <summary>Optional "pump before refuelling" photo — evidence only (no OCR / fraud).</summary>
+    public CaptureResult? PumpBeforePhoto { get; set; }
     public CaptureResult? ReceiptPhoto { get; set; }
     public CaptureResult? Selfie { get; set; }
     public FieldContext? Context { get; set; }
@@ -64,6 +66,7 @@ public sealed class FuelService
         }
         await Add(d.PlatePhoto, EvidenceKind.FuelNumberPlate);
         await Add(d.OdometerPhoto, EvidenceKind.FuelOdometer);
+        await Add(d.PumpBeforePhoto, EvidenceKind.FuelPumpBefore);
         await Add(d.PumpPhoto, EvidenceKind.FuelPumpDisplay);
         if (!d.ReceiptDeferred) await Add(d.ReceiptPhoto, EvidenceKind.FuelReceiptPhoto);
         await Add(d.Selfie, EvidenceKind.FuelSelfie);

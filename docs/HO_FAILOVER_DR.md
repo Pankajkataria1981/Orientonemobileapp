@@ -19,8 +19,12 @@ your PC's public IP; recovery = point it back. Reconciling uploads back to Azure
 1. **DNS control** for `orientai.orientfashions.com` with a **low TTL** (e.g. 60s) so repoints take effect fast.
 2. The **same TLS certificate** as Azure (`orientai…` pfx) installed on the HO PC's IIS — mandatory if the app has
    cert-pinning; harmless otherwise.
-3. **Same JWT signing key** on the standby API as Azure (`Jwt__SigningKey`, `Jwt__Issuer`, `Jwt__Audience`) so phone
-   tokens validate across the switch.
+3. A **valid JWT signing key** on the standby API (`Jwt__SigningKey` = Base64, ≥32 bytes, plus `Jwt__Issuer` =
+   `OrientSmartFieldForce`, `Jwt__Audience` = `OrientMobile`). It does **NOT** need to match Azure's key. Access tokens
+   are short-lived HS256 JWTs, but **refresh tokens are opaque 256-bit values validated by a DB hash lookup**
+   (`dbo.AppRefreshToken.TokenHash`), which the mirror already holds. At failover a phone's Azure-signed access token
+   gets a 401, the app silently calls refresh, and the standby re-issues a token signed with its *own* key — seamless.
+   Only sessions whose refresh token rotated on Azure *after* the last sync fall back to a one-time manual sign-in.
 4. **Port 5443** forwardable to the PC's public IP — open it only during failover.
 5. A **WRITE login on Azure** for `push` (e.g. `sync_rw` in `db_datawriter`+`db_datareader`), set as
    `AzureWriteConnectionString` (via `env:ORIENT_SYNC_AZURE_WRITE`) only when recovering.
@@ -52,7 +56,9 @@ Create two IIS sites (keep them **Stopped** in normal operation):
    `appsettings.json` (or stop the `OrientDataSync` scheduled task).
 2. **Start** the `OrientStandbyApi` site and **open/forward port 5443** to the PC.
 3. **Repoint DNS** `orientai.orientfashions.com` → your public IP. Within the TTL, phones hit your PC and upload into
-   `OrientOneMirror` (they re-authenticate; tokens validate because the JWT key matches).
+   `OrientOneMirror`. Their Azure access tokens 401 against the standby's key; the app auto-refreshes against the
+   mirror's `AppRefreshToken` rows and gets a standby-signed token — no user action. (Make sure a sync ran shortly
+   before you cut over, so recently-rotated refresh tokens are present.)
 
 ## Recovery (Azure is back)
 1. **Repoint DNS** back to Azure; wait out the TTL; confirm phones are hitting Azure again.

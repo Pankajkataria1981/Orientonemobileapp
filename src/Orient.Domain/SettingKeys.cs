@@ -36,6 +36,7 @@ public static class SettingKeys
     public const string RequireFuelSelfie = "RequireFuelSelfie";                   // true
     public const string PhotoCompressionQuality = "PhotoCompressionQuality";       // 80
     public const string PhotoMaxDimension = "PhotoMaxDimension";                   // 1600
+    public const string EnableCaptureZoom = "EnableCaptureZoom";                   // true (pinch / slider zoom while capturing)
 
     // OCR
     public const string EnableDeviceOCR = "EnableDeviceOCR";                       // true

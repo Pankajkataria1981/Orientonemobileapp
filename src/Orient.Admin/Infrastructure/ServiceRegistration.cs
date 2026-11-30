@@ -18,6 +18,7 @@ public static class ServiceRegistration
         services.AddScoped<MasterRepository>();
         services.AddScoped<FuelRepository>();
         services.AddScoped<VehicleRepository>();
+        services.AddScoped<FuelWorkflowRepository>();
         services.AddScoped<EmployeeRepository>();
         services.AddScoped<OrganisationRepository>();
         services.AddScoped<AlertRepository>();
@@ -40,6 +41,7 @@ public static class ServiceRegistration
         services.AddScoped<MasterService>();
         services.AddScoped<FuelService>();
         services.AddScoped<VehicleService>();
+        services.AddScoped<FuelWorkflowService>();
         services.AddScoped<EmployeeService>();
         services.AddScoped<OrganisationService>();
         services.AddScoped<AlertService>();

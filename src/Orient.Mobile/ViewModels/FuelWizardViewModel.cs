@@ -22,8 +22,6 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
 {
     public override string? MenuKey => MenuKeys.Fuel;
 
-    public const int StepCount = 6;
-
     private readonly SettingsService _settings;
     private readonly DataRefreshService _refresh;
     private readonly CaptureService _capture;
@@ -37,6 +35,15 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
     private List<LocalVehicle> _vehicles = new();
     private bool _loaded;
     private FuelDraft _draft = new();
+
+    // Server-configurable capture workflow (which steps, order, mandatory). Codes the app knows how to render; the
+    // last element is always the synthetic "Confirm" screen. Defaults mirror the catalog until the config is loaded.
+    private static readonly string[] KnownCodes = { "Plate", "PumpBefore", "PumpAfter", "Odometer", "Receipt", "Selfie" };
+    private List<string> _codes = new() { "Plate", "PumpBefore", "PumpAfter", "Odometer", "Receipt", "Selfie", "Confirm" };
+    private Dictionary<string, bool> _required = new()
+    {
+        ["Plate"] = true, ["PumpBefore"] = false, ["PumpAfter"] = true, ["Odometer"] = true, ["Receipt"] = true, ["Selfie"] = true
+    };
 
     public FuelWizardViewModel(SettingsService settings, DataRefreshService refresh, CaptureService capture, IOcrService ocr,
         ServerOcrClient serverOcr, FuelService fuel, VoiceGuidanceService voice, IPlatformPermissions permissions, FieldContextService field)
@@ -78,6 +85,7 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
     [ObservableProperty] private byte[]? _platePhoto;
     [ObservableProperty] private byte[]? _odometerPhoto;
     [ObservableProperty] private byte[]? _pumpPhoto;
+    [ObservableProperty] private byte[]? _pumpBeforePhoto;
     [ObservableProperty] private byte[]? _receiptPhoto;
     [ObservableProperty] private byte[]? _selfiePhoto;
     [ObservableProperty] private string? _vehicleMessage;
@@ -101,29 +109,41 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
     private bool _odometerRollback;
     private int? _vehicleId;
 
-    public double Progress => Step / (double)StepCount;
-    public string StepTitle => LocalizationManager.F("Fuel_Step", Step) + " — " + LocalizationManager.T("Fuel_Step" + Step);
-    public bool IsStep1 => Step == 1;
-    public bool IsStep2 => Step == 2;
-    public bool IsStep3 => Step == 3;
-    public bool IsStep4 => Step == 4;
-    public bool IsStep5 => Step == 5;
-    public bool IsStep6 => Step == 6;
+    public int StepCount => _codes.Count;
+    private string CurrentCode => Step >= 1 && Step <= _codes.Count ? _codes[Step - 1] : "";
+    public double Progress => _codes.Count == 0 ? 0 : Step / (double)_codes.Count;
+    public string StepTitle => LocalizationManager.F("Fuel_Step", Step) + " — " + LocalizationManager.T(TitleKey(CurrentCode));
+    public bool IsPlate => CurrentCode == "Plate";
+    public bool IsPumpBefore => CurrentCode == "PumpBefore";
+    public bool IsPumpAfter => CurrentCode == "PumpAfter";
+    public bool IsOdometer => CurrentCode == "Odometer";
+    public bool IsReceipt => CurrentCode == "Receipt";
+    public bool IsSelfie => CurrentCode == "Selfie";
+    public bool IsConfirm => CurrentCode == "Confirm";
     public bool CanGoBack => Step > 1;
-    public bool ShowNext => Step < StepCount;
+    public bool ShowNext => Step < _codes.Count;
     public string UnitText => FuelMath.UnitFor(SelectedFuelType.Value);
+
+    /// <summary>Existing per-step title/voice resources, mapped by step code (PumpBefore reuses the pump labels).</summary>
+    private static string TitleKey(string code) => code switch
+    {
+        "Plate" => "Fuel_Step1", "PumpBefore" => "Fuel_Step2", "PumpAfter" => "Fuel_Step2", "Odometer" => "Fuel_Step3",
+        "Receipt" => "Fuel_Step4", "Selfie" => "Fuel_Step5", _ => "Fuel_Step6"
+    };
+    private static string VoiceKey(string code) => code switch
+    {
+        "Plate" => "Voice_FuelPlate", "PumpBefore" or "PumpAfter" => "Voice_FuelPump", "Odometer" => "Voice_FuelOdometer",
+        "Receipt" => "Voice_FuelReceipt", "Selfie" => "Voice_FuelSelfie", _ => "Voice_FuelConfirm"
+    };
 
     partial void OnStepChanged(int value)
     {
-        foreach (var p in new[] { nameof(Progress), nameof(StepTitle), nameof(IsStep1), nameof(IsStep2), nameof(IsStep3), nameof(IsStep4),
-                     nameof(IsStep5), nameof(IsStep6), nameof(CanGoBack), nameof(ShowNext) })
+        foreach (var p in new[] { nameof(Progress), nameof(StepTitle), nameof(IsPlate), nameof(IsPumpBefore), nameof(IsPumpAfter),
+                     nameof(IsOdometer), nameof(IsReceipt), nameof(IsSelfie), nameof(IsConfirm), nameof(CanGoBack), nameof(ShowNext) })
             OnPropertyChanged(p);
         ErrorMessage = null;
-        _ = _voice.SpeakKeyAsync(value switch
-        {
-            1 => "Voice_FuelPlate", 2 => "Voice_FuelPump", 3 => "Voice_FuelOdometer", 4 => "Voice_FuelReceipt", 5 => "Voice_FuelSelfie", _ => "Voice_FuelConfirm"
-        });
-        if (value == 6) BuildSummary();
+        _ = _voice.SpeakKeyAsync(VoiceKey(CurrentCode));
+        if (IsConfirm) BuildSummary();
     }
 
     partial void OnSelectedFuelTypeChanged(Option<FuelType> value)
@@ -140,14 +160,40 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
         _vehicles = await _refresh.GetVehiclesAsync();
         _vehicleIndex = _vehicles.GroupBy(v => v.RegistrationNormalized).ToDictionary(g => g.Key, g => g.First().VehicleId);
         _fleetPlates = _refresh.GetFleetPlates();
+        ApplyWorkflow(await _refresh.GetFuelWorkflowAsync());
         var deferHours = s.GetInt(SettingKeys.AllowDelayedReceiptHours, 0, 720);
         DeferAllowed = deferHours > 0;
         DeferText = LocalizationManager.F("Fuel_DeferReceipt", deferHours);
-        SelfieRequired = s.GetBool(SettingKeys.RequireFuelSelfie);
         if (!s.GetBool(SettingKeys.EnableDeviceOCR) || !_ocr.IsAvailable) OcrNotice = LocalizationManager.T("Fuel_OcrUnavailable");
-        _ = _voice.SpeakKeyAsync("Voice_FuelPlate");
+        _ = _voice.SpeakKeyAsync(VoiceKey(CurrentCode));
         if (await _permissions.RequestForegroundLocationAsync()) _ = Location.AcquireAsync();
     }
+
+    /// <summary>Builds the ordered enabled step list (+ a final Confirm screen) from the resolved config, falling back
+    /// to the catalog defaults when nothing is cached. Only codes the app can render are kept.</summary>
+    private void ApplyWorkflow(FuelCaptureWorkflowDto? wf)
+    {
+        var steps = ((wf?.Steps is { Count: > 0 } list ? list : DefaultSteps())
+            .Where(s => KnownCodes.Contains(s.Code)).OrderBy(s => s.Order)).ToList();
+        if (steps.Count == 0) steps = DefaultSteps();
+        _codes = steps.Select(s => s.Code).Append("Confirm").ToList();
+        _required = steps.ToDictionary(s => s.Code, s => s.Required);
+        SelfieRequired = _codes.Contains("Selfie") && _required.GetValueOrDefault("Selfie", true);
+        if (Step > _codes.Count) Step = 1;
+        foreach (var p in new[] { nameof(StepCount), nameof(Progress), nameof(StepTitle), nameof(ShowNext), nameof(CanGoBack),
+                     nameof(IsPlate), nameof(IsPumpBefore), nameof(IsPumpAfter), nameof(IsOdometer), nameof(IsReceipt), nameof(IsSelfie), nameof(IsConfirm) })
+            OnPropertyChanged(p);
+    }
+
+    private static List<FuelCaptureStepDto> DefaultSteps() => new()
+    {
+        new() { Code = "Plate", Order = 1, Required = true },
+        new() { Code = "PumpBefore", Order = 2, Required = false },
+        new() { Code = "PumpAfter", Order = 3, Required = true },
+        new() { Code = "Odometer", Order = 4, Required = true },
+        new() { Code = "Receipt", Order = 5, Required = true },
+        new() { Code = "Selfie", Order = 6, Required = true }
+    };
 
     /// <summary>OCR master switch. On-device OCR additionally needs the ML Kit model present (<see cref="OcrEnabled"/>);
     /// server OCR needs only connectivity (handled inside <see cref="ServerOcrClient"/>).</summary>
@@ -302,6 +348,17 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
             var lowConf = Rate.LowConfidence || Quantity.LowConfidence || Amount.LowConfidence;
             if (!await ShouldRetakeAsync(anyRead, lowConf, inconsistent: ConsistencyWarning)) return;
         }
+    });
+
+    // ------------------------------------------------------------------ pump (before refuelling) — evidence only, no OCR
+
+    [RelayCommand]
+    private Task CapturePumpBeforeAsync() => RunAsync(async () =>
+    {
+        var r = await _capture.CaptureAsync(new CaptureRequest(CaptureMode.Document, EvidenceKind.FuelPumpBefore, "Fuel_CapturePump", "Fuel_AimPump"));
+        if (r == null) return;
+        _draft.PumpBeforePhoto = r;
+        PumpBeforePhoto = r.Jpeg;
     });
 
     // ------------------------------------------------------------------ step 4: receipt
@@ -516,37 +573,47 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
         SelectedFuelType = FuelTypes.First(f => f.Value == primary);
     }
 
-    private string? ValidateStep(int step)
+    private static string PhotoRequired => LocalizationManager.T("Fuel_PhotoRequired");
+    private static string ValueRequired => LocalizationManager.T("Fuel_ValueRequired");
+    private static string ReasonRequired => LocalizationManager.T("Fuel_ReasonRequired");
+
+    /// <summary>Validates one step by its code. "required" comes from the configured workflow; an optional step only
+    /// enforces the reason-if-corrected rule, never a mandatory photo/value.</summary>
+    private string? ValidateStep(string code)
     {
         static bool Missing(OcrField f) => string.IsNullOrWhiteSpace(f.Value);
-        switch (step)
+        var required = _required.GetValueOrDefault(code, true);
+        switch (code)
         {
-            case 1:
-                if (_draft.PlatePhoto == null) return LocalizationManager.T("Fuel_PhotoRequired");
-                if (Missing(Plate)) return LocalizationManager.T("Fuel_ValueRequired");
-                Plate.Value = VehicleNumber.Normalize(Plate.Value);
-                if (Plate.MissingReason) return LocalizationManager.T("Fuel_ReasonRequired");
+            case "Plate":
+                if (required && _draft.PlatePhoto == null) return PhotoRequired;
+                if (required && Missing(Plate)) return ValueRequired;
+                if (!Missing(Plate)) Plate.Value = VehicleNumber.Normalize(Plate.Value);
+                if (Plate.MissingReason) return ReasonRequired;
                 return null;
-            case 2:
-                if (_draft.PumpPhoto == null) return LocalizationManager.T("Fuel_PhotoRequired");
-                if (Missing(Rate) || Missing(Quantity) || Missing(Amount)) return LocalizationManager.T("Fuel_ValueRequired");
-                if (FuelService.Dec(Rate.Value) <= 0 || FuelService.Dec(Quantity.Value) <= 0 || FuelService.Dec(Amount.Value) <= 0)
-                    return LocalizationManager.T("Fuel_ValueRequired");
-                if (Rate.MissingReason || Quantity.MissingReason || Amount.MissingReason) return LocalizationManager.T("Fuel_ReasonRequired");
+            case "PumpBefore":
+                if (required && _draft.PumpBeforePhoto == null) return PhotoRequired;
                 return null;
-            case 3:
-                if (_draft.OdometerPhoto == null) return LocalizationManager.T("Fuel_PhotoRequired");
-                Odometer.Value = OdometerParser.DigitsOnly(Odometer.Value);
-                if (Missing(Odometer)) return LocalizationManager.T("Fuel_ValueRequired");
-                if (Odometer.MissingReason) return LocalizationManager.T("Fuel_ReasonRequired");
+            case "PumpAfter":
+                if (required && _draft.PumpPhoto == null) return PhotoRequired;
+                if (required && (Missing(Rate) || Missing(Quantity) || Missing(Amount))) return ValueRequired;
+                if (required && (FuelService.Dec(Rate.Value) <= 0 || FuelService.Dec(Quantity.Value) <= 0 || FuelService.Dec(Amount.Value) <= 0))
+                    return ValueRequired;
+                if (Rate.MissingReason || Quantity.MissingReason || Amount.MissingReason) return ReasonRequired;
                 return null;
-            case 4:
+            case "Odometer":
+                if (required && _draft.OdometerPhoto == null) return PhotoRequired;
+                if (!Missing(Odometer)) Odometer.Value = OdometerParser.DigitsOnly(Odometer.Value);
+                if (required && Missing(Odometer)) return ValueRequired;
+                if (Odometer.MissingReason) return ReasonRequired;
+                return null;
+            case "Receipt":
                 if (ReceiptDeferred && DeferAllowed) return null;
-                if (_draft.ReceiptPhoto == null) return LocalizationManager.T("Fuel_PhotoRequired");
-                if (BillNumber.MissingReason) return LocalizationManager.T("Fuel_ReasonRequired");
+                if (required && _draft.ReceiptPhoto == null) return PhotoRequired;
+                if (BillNumber.MissingReason) return ReasonRequired;
                 return null;
-            case 5:
-                if (SelfieRequired && _draft.Selfie == null) return LocalizationManager.T("Att_SelfieRequired");
+            case "Selfie":
+                if (required && _draft.Selfie == null) return LocalizationManager.T("Att_SelfieRequired");
                 return null;
             default:
                 return null;
@@ -556,18 +623,19 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
     [RelayCommand]
     private async Task NextAsync()
     {
-        var error = ValidateStep(Step);
+        var leaving = CurrentCode;
+        var error = ValidateStep(leaving);
         if (error != null)
         {
             ErrorMessage = error;
             return;
         }
         // A lower or implausibly high odometer is allowed (the server flags the risk) but must be a conscious choice.
-        if (Step == 3 && OdometerWarning && !await Dialogs.ConfirmAsync($"{OdometerMessage}\n\n{LocalizationManager.T("Fuel_OdometerConfirm")}"))
+        if (leaving == "Odometer" && OdometerWarning && !await Dialogs.ConfirmAsync($"{OdometerMessage}\n\n{LocalizationManager.T("Fuel_OdometerConfirm")}"))
             return;
         // Rate × quantity not matching the amount is the strongest sign of a bad OCR read or a typo (e.g. a dropped
         // decimal). Make the employee reconcile it before leaving the pump step, showing the computed vs entered amount.
-        if (Step == 2 && ConsistencyWarning)
+        if (leaving == "PumpAfter" && ConsistencyWarning)
         {
             var computed = Math.Round(FuelService.Dec(Rate.Value) * FuelService.Dec(Quantity.Value), 2);
             var entered = FuelService.Dec(Amount.Value);
@@ -576,8 +644,8 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
             if (!await Dialogs.ConfirmAsync(msg)) return;
         }
         ErrorMessage = null;
-        if (Step < StepCount) { Step++; ResetStepNotice(); }
-        if (Step == 5 && _draft.Selfie == null && SelfieRequired) await CaptureSelfieAsync(); // open auto-capture immediately
+        if (Step < _codes.Count) { Step++; ResetStepNotice(); }
+        if (CurrentCode == "Selfie" && _draft.Selfie == null && SelfieRequired) await CaptureSelfieAsync(); // open auto-capture immediately
     }
 
     [RelayCommand]
@@ -588,7 +656,8 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
 
     /// <summary>True when leaving now would throw away photos or values the employee already captured.</summary>
     public bool HasUnsavedData => _draft.PlatePhoto != null || _draft.OdometerPhoto != null || _draft.PumpPhoto != null
-        || _draft.ReceiptPhoto != null || _draft.Selfie != null || !string.IsNullOrWhiteSpace(Plate.Value) || !string.IsNullOrWhiteSpace(Odometer.Value);
+        || _draft.PumpBeforePhoto != null || _draft.ReceiptPhoto != null || _draft.Selfie != null
+        || !string.IsNullOrWhiteSpace(Plate.Value) || !string.IsNullOrWhiteSpace(Odometer.Value);
 
     /// <summary>Back/up from the wizard: one step back, or (at step 1) leave — asking first if something was captured.</summary>
     public async Task GoBackOrLeaveAsync()
@@ -638,10 +707,11 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
     [RelayCommand]
     private Task SubmitAsync() => RunAsync(async () =>
     {
-        for (var s = 1; s <= 5; s++)
+        foreach (var code in _codes)
         {
-            var err = ValidateStep(s);
-            if (err != null) { Step = s; ErrorMessage = err; return; }
+            if (code == "Confirm") continue;
+            var err = ValidateStep(code);
+            if (err != null) { Step = _codes.IndexOf(code) + 1; ErrorMessage = err; return; }
         }
         var ctx = await Location.EnsureFreshAsync(TimeSpan.FromMinutes(3));
         if (ctx == null) return;

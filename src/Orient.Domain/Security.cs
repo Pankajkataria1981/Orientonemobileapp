@@ -41,6 +41,8 @@ public static class Permissions
     public const string FuelView = "fuel.view";
     public const string FuelVerify = "fuel.verify";
     public const string VehicleManage = "vehicle.manage";
+    /// <summary>Configure the fuel-capture workflow (which steps, order, mandatory/optional) at Global/Role/User scope.</summary>
+    public const string FuelWorkflowManage = "fuel.workflow.manage";
 
     // Alerts
     public const string AlertView = "alert.view";
@@ -117,7 +119,7 @@ public static class Permissions
     public static readonly string[] All =
     {
         MobileUse, TrackingViewLive, TrackingViewHistory, AttendanceView, AttendanceVerify, AttendanceCorrect,
-        VisitView, VisitPlan, VisitApprove, FuelView, FuelVerify, VehicleManage, AlertView, AlertManage,
+        VisitView, VisitPlan, VisitApprove, FuelView, FuelVerify, VehicleManage, FuelWorkflowManage, AlertView, AlertManage,
         EmployeeView, EmployeeManage, DeviceManage, RoleManage, SettingsManage, AuditView, ReportView, ReportExport,
         AppReleaseManage, CompanyManage, EvidenceView,
         // enterprise modules

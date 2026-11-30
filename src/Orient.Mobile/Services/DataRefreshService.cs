@@ -40,6 +40,7 @@ public sealed class DataRefreshService
         await Safe("assigned", () => RefreshAssignmentsAsync(ct));
         await Safe("vehicles", () => RefreshVehiclesAsync(ct));
         await Safe("fleetplates", () => RefreshVehiclePlatesAsync(ct));
+        await Safe("fuelworkflow", () => RefreshFuelWorkflowAsync(ct));
         await Safe("history", () => RefreshHistoryAsync(ct));
         await Safe("notifications", () => RefreshNotificationsAsync(ct));
     }
@@ -199,6 +200,28 @@ public sealed class DataRefreshService
     {
         var raw = Preferences.Default.Get(FleetPlatesKey, "");
         return raw.Length == 0 ? new HashSet<string>() : raw.Split('\n', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+    }
+
+    // ------------------------------------------------------------------ fuel capture workflow
+
+    /// <summary>The effective fuel-capture workflow last pulled for this user (empty when never synced → caller uses defaults).</summary>
+    public async Task<FuelCaptureWorkflowDto> GetFuelWorkflowAsync()
+    {
+        var conn = await _db.GetAsync();
+        var row = await conn.FindAsync<LocalMasters>("fuelworkflow");
+        if (row == null) return new FuelCaptureWorkflowDto();
+        try { return JsonSerializer.Deserialize<FuelCaptureWorkflowDto>(row.Json, ApiClient.Json) ?? new FuelCaptureWorkflowDto(); }
+        catch (JsonException) { return new FuelCaptureWorkflowDto(); }
+    }
+
+    public async Task RefreshFuelWorkflowAsync(CancellationToken ct)
+    {
+        var known = (await GetFuelWorkflowAsync()).Version;
+        var route = ApiRoutes.Fuel.CaptureWorkflow + (known > 0 ? "?knownVersion=" + known.ToString(CultureInfo.InvariantCulture) : "");
+        var dto = await _api.GetAsync<FuelCaptureWorkflowDto>(route, ct: ct);
+        if (dto == null || dto.NotModified) return;
+        var conn = await _db.GetAsync();
+        await conn.InsertOrReplaceAsync(new LocalMasters { Name = "fuelworkflow", Json = JsonSerializer.Serialize(dto, ApiClient.Json), DownloadedUtc = DateTime.UtcNow });
     }
 
     /// <summary>Last accepted odometer: online from the API when possible, otherwise the cached value.</summary>

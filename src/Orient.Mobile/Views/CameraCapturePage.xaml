@@ -33,6 +33,10 @@
 
         <!-- Overlay status -->
         <VerticalStackLayout Grid.Row="1" VerticalOptions="End" Padding="16,24" Spacing="10">
+            <Grid x:Name="ZoomBar" ColumnDefinitions="Auto,*" ColumnSpacing="10" IsVisible="False" Padding="8,0">
+                <Label Text="🔍" FontSize="18" TextColor="White" VerticalOptions="Center" />
+                <Slider x:Name="ZoomSlider" Grid.Column="1" Minimum="1" Maximum="1" Value="1" ValueChanged="OnZoomChanged" />
+            </Grid>
             <Border x:Name="StatusBorder" BackgroundColor="#E60F1620" StrokeShape="RoundRectangle 16" StrokeThickness="0"
                     Padding="18,14" HorizontalOptions="Center" IsVisible="False">
                 <Label x:Name="StatusLabel" TextColor="White" FontSize="18" FontFamily="OpenSansSemibold" HorizontalTextAlignment="Center" />

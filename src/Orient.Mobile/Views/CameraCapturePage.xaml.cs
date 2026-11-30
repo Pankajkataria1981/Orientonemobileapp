@@ -34,6 +34,7 @@ public partial class CameraCapturePage : ContentPage
     private bool _finished;
     private bool _started;
     private bool _working;
+    private bool _zoomAvailable;
 
     public CameraCapturePage(IImageProcessor images, SettingsService settings, VoiceGuidanceService voice, ILogger<CameraCapturePage> log)
     {
@@ -76,9 +77,35 @@ public partial class CameraCapturePage : ContentPage
             DocGuide.HeightRequest = Camera.Height * _request.Roi.HeightFraction;
         }
         DocGuide.IsVisible = show && Camera.Width > 0;
+        ZoomBar.IsVisible = _zoomAvailable && _accepted == null;
     }
 
     private void OnCameraSized(object? sender, EventArgs e) => SizeDocGuide();
+
+    /// <summary>Enables the zoom slider for document captures when the setting is on and the camera reports a usable range.</summary>
+    private void SetupZoom(CameraInfo camera)
+    {
+        _zoomAvailable = false;
+        try
+        {
+            if (IsSelfie || !_settings.Current.GetBool(SettingKeys.EnableCaptureZoom)) return;
+            var min = camera.MinimumZoomFactor <= 0 ? 1f : camera.MinimumZoomFactor;
+            var max = camera.MaximumZoomFactor;
+            if (max <= min) return;   // this camera has no usable zoom range
+            ZoomSlider.Minimum = min;
+            ZoomSlider.Maximum = max;
+            ZoomSlider.Value = min;
+            Camera.ZoomFactor = min;
+            _zoomAvailable = true;
+        }
+        catch (Exception ex) { _log.LogInformation("Camera zoom unavailable: {Err}", ex.Message); }
+        finally { SizeDocGuide(); }
+    }
+
+    private void OnZoomChanged(object? sender, ValueChangedEventArgs e)
+    {
+        try { Camera.ZoomFactor = (float)e.NewValue; } catch (Exception) { }
+    }
 
     protected override async void OnAppearing()
     {
@@ -100,6 +127,7 @@ public partial class CameraCapturePage : ContentPage
             }
             Camera.SelectedCamera = camera;
             await Camera.StartCameraPreview(_cts.Token);
+            SetupZoom(camera);
             if (_request.InstructionKey != null) _ = _voice.SpeakKeyAsync(_request.InstructionKey);
             if (_request.Mode == CaptureMode.AutoSelfie) _ = AutoCaptureLoopAsync();
         }
@@ -210,6 +238,7 @@ public partial class CameraCapturePage : ContentPage
         PreviewImage.IsVisible = true;
         FaceGuide.IsVisible = false;
         DocGuide.IsVisible = false;
+        ZoomBar.IsVisible = false;
         HideStatus();
         if (_request.Mode == CaptureMode.AutoSelfie)
         {

@@ -32,6 +32,7 @@ public static class SettingsDefaults
         [SettingKeys.RequireAttendanceSelfie] = "true",
         [SettingKeys.RequireVisitSelfie] = "true",
         [SettingKeys.RequireFuelSelfie] = "true",
+        [SettingKeys.EnableCaptureZoom] = "true",
         [SettingKeys.RequireDutyStartSelfie] = "false",
         [SettingKeys.PhotoCompressionQuality] = "80",
         [SettingKeys.PhotoMaxDimension] = "1600",

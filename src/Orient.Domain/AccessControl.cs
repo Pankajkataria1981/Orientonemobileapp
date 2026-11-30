@@ -99,6 +99,7 @@ public static class PermissionRegistry
         P(Permissions.FuelApprove, "Fuel.Approve", PermissionModules.Fuel, PermissionActions.Approve, 640),
         P(Permissions.FuelAdmin, "Fuel.Admin", PermissionModules.Fuel, PermissionActions.Administer, 650),
         P(Permissions.VehicleManage, "Vehicles.Manage", PermissionModules.Fuel, PermissionActions.Administer, 660),
+        P(Permissions.FuelWorkflowManage, "Fuel.Workflow.Manage", PermissionModules.Fuel, PermissionActions.Administer, 665),
 
         // Leave
         P(Permissions.LeaveApply, "Leave.Apply", PermissionModules.Leave, PermissionActions.Submit, 700, mobile: true),

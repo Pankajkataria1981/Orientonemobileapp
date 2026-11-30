@@ -29,6 +29,7 @@ public static class Navigation
             new NavItem("Visit Planning", "VisitPlanning", "Index", "bi-calendar-plus", Permissions.VisitPlan),
             new NavItem("Fuel Management", "Fuel", "Index", "bi-fuel-pump", Permissions.FuelView),
             new NavItem("Vehicle Management", "Vehicle", "Index", "bi-truck", Permissions.VehicleManage),
+            new NavItem("Fuel Workflow", "FuelWorkflow", "Index", "bi-list-check", Permissions.FuelWorkflowManage),
         }),
         new NavGroup("Leave & HR", new[]
         {

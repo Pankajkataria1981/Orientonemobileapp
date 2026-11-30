@@ -79,6 +79,7 @@ public static class ApiRoutes
         public const string Vehicles = Base + "/fuel/vehicles";       // GET vehicles assigned/allowed for me
         public const string VehiclePlates = Base + "/fuel/vehicle-plates"; // GET normalised active fleet plates (plate strings only; for on-device OCR correction)
         public const string LastOdometer = Base + "/fuel/vehicles/{vehicleId}/last-odometer"; // GET
+        public const string CaptureWorkflow = Base + "/fuel/capture-workflow"; // GET ?knownVersion= -> FuelCaptureWorkflowDto (effective steps for me)
     }
 
     public static class Evidence

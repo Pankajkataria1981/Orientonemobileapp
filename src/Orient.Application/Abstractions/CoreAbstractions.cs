@@ -52,6 +52,20 @@ public interface ISettingsProvider
     void Invalidate();
 }
 
+/// <summary>One resolved fuel-capture step for a caller: already enabled, in final order, with its mandatory flag.</summary>
+public sealed record EffectiveFuelStep(string Code, string Name, string? NameHindi, string EvidenceKind, bool Required, int Order);
+
+/// <summary>
+/// Resolves the effective fuel-capture workflow for a caller: Global, overridden by Role (strictest across the
+/// caller's roles), overridden by User. Returns only enabled steps, in order. Backed by AppFuelCaptureStep(Config).
+/// </summary>
+public interface IFuelWorkflowProvider
+{
+    Task<long> GetVersionAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<EffectiveFuelStep>> GetEffectiveAsync(int? employeeId, CancellationToken ct = default);
+    void Invalidate();
+}
+
 public sealed record StoredEvidence(string RelativePath, string Sha256, long SizeBytes);
 
 /// <summary>

@@ -136,6 +136,30 @@ public sealed class FuelController(FuelService service) : ControllerBase
     [HttpGet(ApiRoutes.Fuel.VehiclePlates), RequirePermission(Permissions.FuelOwn, Permissions.FuelCreate)]
     public Task<IReadOnlyList<string>> VehiclePlates(CancellationToken ct) => service.VehiclePlatesAsync(ct);
 
+    /// <summary>
+    /// The effective fuel-capture workflow (enabled steps, in order, with mandatory flags) resolved for the caller
+    /// across Global/Role/User config. The phone follows these steps dynamically; pass the last-seen Version to get
+    /// NotModified when nothing changed.
+    /// </summary>
+    [HttpGet(ApiRoutes.Fuel.CaptureWorkflow), RequirePermission(Permissions.FuelOwn, Permissions.FuelCreate)]
+    public async Task<FuelCaptureWorkflowDto> CaptureWorkflow(
+        [FromServices] Orient.Application.Abstractions.IFuelWorkflowProvider workflow, [FromQuery] long? knownVersion, CancellationToken ct)
+    {
+        var version = await workflow.GetVersionAsync(ct);
+        var now = DateTime.UtcNow;
+        if (knownVersion == version) return new FuelCaptureWorkflowDto { Version = version, GeneratedUtc = now, NotModified = true };
+        var steps = await workflow.GetEffectiveAsync(HttpContext.Caller().EmployeeId, ct);
+        return new FuelCaptureWorkflowDto
+        {
+            Version = version,
+            GeneratedUtc = now,
+            Steps = steps.Select(s => new FuelCaptureStepDto
+            {
+                Code = s.Code, Name = s.Name, NameHindi = s.NameHindi, EvidenceKind = s.EvidenceKind, Required = s.Required, Order = s.Order
+            }).ToList()
+        };
+    }
+
     /// <summary>Plain JSON number (km), or 204 No Content when no reading is known.</summary>
     [HttpGet(ApiRoutes.Fuel.LastOdometer), RequirePermission(Permissions.FuelOwn, Permissions.FuelCreate, Permissions.FuelView)]
     public async Task<ActionResult<long>> LastOdometer(int vehicleId, CancellationToken ct) =>

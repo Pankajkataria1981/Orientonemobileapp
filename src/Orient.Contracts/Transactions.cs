@@ -379,6 +379,28 @@ public sealed record FraudAlertDto
     public AlertStatus Status { get; init; }
 }
 
+/// <summary>One capture step the phone must present, already resolved to this caller's scope and in final order.</summary>
+public sealed record FuelCaptureStepDto
+{
+    /// <summary>Stable step code: Plate | PumpBefore | PumpAfter | Odometer | Receipt | Selfie.</summary>
+    public string Code { get; init; } = "";
+    public string Name { get; init; } = "";
+    public string? NameHindi { get; init; }
+    /// <summary>EvidenceKind name the step captures (e.g. FuelNumberPlate).</summary>
+    public string EvidenceKind { get; init; } = "";
+    public bool Required { get; init; }
+    public int Order { get; init; }
+}
+
+/// <summary>Effective fuel-capture workflow for the caller. Version lets the phone skip re-pulling when unchanged.</summary>
+public sealed record FuelCaptureWorkflowDto
+{
+    public long Version { get; init; }
+    public DateTime GeneratedUtc { get; init; }
+    public IReadOnlyList<FuelCaptureStepDto> Steps { get; init; } = Array.Empty<FuelCaptureStepDto>();
+    public bool NotModified { get; init; }
+}
+
 // ------------------------------- Evidence / Sync -------------------------------
 
 /// <summary>Form fields accompanying PUT evidence/{evidenceId} (multipart/form-data, file field name "file").</summary>

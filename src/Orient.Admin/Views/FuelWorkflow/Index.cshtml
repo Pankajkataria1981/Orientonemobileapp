@@ -1,0 +1,100 @@
+@model Orient.Admin.Controllers.FuelWorkflowIndexViewModel
+@{
+    ViewData["Title"] = L["Fuel Workflow"];
+    var showGrid = Model.ScopeType == "Global" || Model.ScopeId is not null;
+}
+<div class="page-header"><h1><i class="bi bi-list-check me-2 text-teal"></i>@L["Fuel Capture Workflow"]</h1></div>
+
+<div class="card mb-3"><div class="card-body">
+    <form method="get" asp-action="Index" class="row g-2 align-items-end" id="scopeForm">
+        <div class="col-md-3"><label class="form-label small">@L["Scope"]</label>
+            <select name="scopeType" id="scopeType" class="form-select form-select-sm" onchange="onScope()">
+                <option value="Global" selected="@(Model.ScopeType == "Global")">@L["Global (everyone)"]</option>
+                <option value="Role" selected="@(Model.ScopeType == "Role")">@L["Role"]</option>
+                <option value="User" selected="@(Model.ScopeType == "User")">@L["User"]</option>
+            </select>
+        </div>
+        <div class="col-md-5" id="roleWrap">
+            <label class="form-label small">@L["Role"]</label>
+            <select id="roleSel" class="form-select form-select-sm">@Html.Options(Model.Roles, Model.ScopeType == "Role" ? Model.ScopeId?.ToString() : null, L["— Select role —"])</select>
+        </div>
+        <div class="col-md-5" id="userWrap">
+            <label class="form-label small">@L["User"]</label>
+            <select id="userSel" class="form-select form-select-sm">@Html.Options(Model.Employees, Model.ScopeType == "User" ? Model.ScopeId?.ToString() : null, L["— Select user —"])</select>
+        </div>
+        <input type="hidden" name="scopeId" id="scopeId" value="@Model.ScopeId" />
+        <div class="col-md-2"><button class="btn btn-sm btn-primary w-100" type="submit">@L["Load"]</button></div>
+    </form>
+    <div class="small text-body-secondary mt-2">@L["User settings override Role, which override Global. Blank = inherit. Changes apply to phones at their next sync."]</div>
+</div></div>
+
+@if (showGrid)
+{
+    <div class="card"><div class="card-body">
+        <form method="post" asp-action="Save">
+            <div asp-validation-summary="All" class="text-danger small mb-2"></div>
+            <input type="hidden" name="ScopeType" value="@Model.ScopeType" />
+            <input type="hidden" name="ScopeId" value="@Model.ScopeId" />
+            <div class="table-responsive"><table class="table table-sm table-orient align-middle">
+                <thead><tr><th>@L["Step"]</th><th>@L["Enabled"]</th><th>@L["Requirement"]</th><th style="width:7rem">@L["Order"]</th><th>@L["Default"]</th></tr></thead>
+                <tbody>
+                @for (var i = 0; i < Model.Steps.Count; i++)
+                {
+                    var s = Model.Steps[i];
+                    <tr>
+                        <td><strong>@s.Name</strong> <span class="mono small text-body-secondary">@s.Code</span>
+                            <input type="hidden" name="Steps[@i].StepId" value="@s.StepId" /></td>
+                        <td>
+                            @if (!s.CanDisable)
+                            {
+                                <span class="badge text-bg-secondary">@L["Always on"]</span>
+                            }
+                            else
+                            {
+                                <select name="Steps[@i].Enabled" class="form-select form-select-sm">
+                                    <option value="" selected="@(s.Enabled is null)">@L["Inherit"]</option>
+                                    <option value="true" selected="@(s.Enabled == true)">@L["Enabled"]</option>
+                                    <option value="false" selected="@(s.Enabled == false)">@L["Disabled"]</option>
+                                </select>
+                            }
+                        </td>
+                        <td>
+                            <select name="Steps[@i].Required" class="form-select form-select-sm">
+                                <option value="" selected="@(s.Required is null)">@L["Inherit"]</option>
+                                <option value="true" selected="@(s.Required == true)">@L["Mandatory"]</option>
+                                <option value="false" selected="@(s.Required == false)">@L["Optional"]</option>
+                            </select>
+                        </td>
+                        <td><input type="number" min="1" max="99" name="Steps[@i].SortOrder" value="@(s.SortOrder?.ToString())" class="form-control form-control-sm" placeholder="@s.DefaultSortOrder" /></td>
+                        <td class="small text-body-secondary">@(s.DefaultEnabled ? L["on"].Value : L["off"].Value), @(s.DefaultRequired ? L["mandatory"].Value : L["optional"].Value), #@s.DefaultSortOrder</td>
+                    </tr>
+                }
+                </tbody>
+            </table></div>
+            <button class="btn btn-primary"><i class="bi bi-save"></i> @L["Save workflow"]</button>
+        </form>
+    </div></div>
+}
+else
+{
+    <div class="alert alert-info">@L["Select a role or user above and press Load to edit its overrides."]</div>
+}
+
+@section Scripts {
+<script>
+    function onScope() {
+        var t = document.getElementById('scopeType').value;
+        document.getElementById('roleWrap').style.display = (t === 'Role') ? '' : 'none';
+        document.getElementById('userWrap').style.display = (t === 'User') ? '' : 'none';
+    }
+    // Set the single scopeId from the active selector just before the GET submits.
+    document.getElementById('scopeForm').addEventListener('submit', function () {
+        var t = document.getElementById('scopeType').value;
+        var id = '';
+        if (t === 'Role') id = document.getElementById('roleSel').value;
+        else if (t === 'User') id = document.getElementById('userSel').value;
+        document.getElementById('scopeId').value = id;
+    });
+    onScope();
+</script>
+}
