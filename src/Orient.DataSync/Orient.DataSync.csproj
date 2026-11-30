@@ -18,6 +18,7 @@
   <ItemGroup>
     <None Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Register-SyncTask.ps1" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Set-SyncEnv.ps1" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
