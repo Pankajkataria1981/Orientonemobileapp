@@ -7,7 +7,8 @@
     <Nullable>enable</Nullable>
     <AssemblyName>Orient.DataSync</AssemblyName>
     <RootNamespace>Orient.DataSync</RootNamespace>
-    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Microsoft.Data.SqlClient requires ICU; it refuses to run in Globalization Invariant Mode. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
 
   <ItemGroup>

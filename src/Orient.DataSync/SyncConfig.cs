@@ -44,6 +44,18 @@ internal sealed class SyncConfig
     public List<string> ExcludeTables { get; set; } = ["AppSchemaVersion", "_SyncState"];
     public Dictionary<string, TableOverride> TableOverrides { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
+    // Per-table columns whose LOCAL value must survive a refresh — the in-house approval decisions. The sync
+    // updates every other column from the source but leaves these untouched on rows that already exist locally.
+    public Dictionary<string, List<string>> PreserveColumns { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    // Tables the schema makes append-only (INSTEAD OF UPDATE/DELETE triggers, or ledgers): copy INSERT-new-only,
+    // never update or delete, or the trigger rejects the write.
+    public List<string> AppendOnlyTables { get; set; } =
+    [
+        "AppAuditLog", "AppAuditEvent", "AppAuditArchiveCheckpoint", "AppAuditEventHead",
+        "AppAlertResolution", "AppLeaveAudit", "AppLeaveBalanceLedger"
+    ];
+
     public EvidenceConfig Evidence { get; set; } = new();
 
     public static SyncConfig Load(string path)

@@ -39,6 +39,13 @@ internal static class DataCopier
         var wm = ChooseWatermark(t, cols, cfg, ov);
         var hasPk = t.PrimaryKey.Count > 0 && t.PrimaryKey.All(p => target.Columns.Contains(p));
 
+        // Columns whose LOCAL value must survive a refresh (in-house approval decisions). Only applied when the
+        // table has a PK (so we can match rows) and the column is actually copied.
+        var preserve = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (hasPk && cfg.PreserveColumns.TryGetValue(t.Name, out var keep))
+            foreach (var c in cols) if (keep.Contains(c.Name, StringComparer.OrdinalIgnoreCase)) preserve.Add(c.Name);
+
+        var appendOnly = cfg.AppendOnlyTables.Contains(t.Name, StringComparer.OrdinalIgnoreCase);
         var mode = DecideMode(t, cfg, ov, wm, hasPk);
 
         // Fresh staging table shaped like the copied columns, all nullable.
@@ -49,14 +56,16 @@ internal static class DataCopier
         long rows;
         string? note = null;
         if (mode == CopyMode.Incremental)
-            rows = await IncrementalAsync(src, tgt, t, target, cfg, colList, cols, wm!, hasPk);
+            rows = await IncrementalAsync(src, tgt, t, target, cfg, colList, cols, wm!, preserve, appendOnly);
         else
         {
-            rows = await FullAsync(src, tgt, t, target, cfg, colList, cols, hasPk);
+            rows = await FullAsync(src, tgt, t, target, cfg, colList, cols, hasPk, preserve, appendOnly);
             if (!hasPk) note = "no PK: full replace";
         }
 
         await SchemaMirror.ExecAsync(tgt, "IF OBJECT_ID('tempdb..#stage') IS NOT NULL DROP TABLE #stage;", cfg.CommandTimeoutSeconds);
+        if (appendOnly) note = (note is null ? "" : note + "; ") + "append-only";
+        if (preserve.Count > 0) note = (note is null ? "" : note + "; ") + $"preserved {string.Join(",", preserve)}";
         return new TableResult(t.Key, mode, rows, Environment.TickCount64 - started, note);
     }
 
@@ -102,7 +111,7 @@ internal static class DataCopier
     // ---- full refresh --------------------------------------------------------------------------
 
     private static async Task<long> FullAsync(SqlConnection src, SqlConnection tgt, TableInfo t, TargetShape target,
-        SyncConfig cfg, string colList, List<ColumnInfo> cols, bool hasPk)
+        SyncConfig cfg, string colList, List<ColumnInfo> cols, bool hasPk, HashSet<string> preserve, bool appendOnly)
     {
         await BulkIntoStageAsync(src, tgt, $"SELECT {colList} FROM {t.Full};", null, cols, cfg);
         var rows = await ScalarLongAsync(tgt, "SELECT COUNT_BIG(*) FROM #stage;", cfg.CommandTimeoutSeconds);
@@ -112,15 +121,15 @@ internal static class DataCopier
         {
             if (hasPk)
             {
-                await SchemaMirror.ExecAsync(tgt, $"DELETE t FROM {t.Full} t INNER JOIN #stage s ON {PkJoin(t)};", cfg.CommandTimeoutSeconds, tx);
-                if (cfg.PropagateDeletes)
+                await WriteStageAsync(tgt, t, target, cols, colList, preserve, appendOnly, cfg, tx);
+                if (cfg.PropagateDeletes && !appendOnly)
                     await SchemaMirror.ExecAsync(tgt, $"DELETE t FROM {t.Full} t WHERE NOT EXISTS (SELECT 1 FROM #stage s WHERE {PkJoin(t)});", cfg.CommandTimeoutSeconds, tx);
             }
             else
             {
                 await SchemaMirror.ExecAsync(tgt, $"DELETE FROM {t.Full};", cfg.CommandTimeoutSeconds, tx);
+                await InsertFromStageAsync(tgt, t, target, colList, cfg, tx, onlyNew: false);
             }
-            await InsertFromStageAsync(tgt, t, target, colList, cfg, tx);
             await UpdateStateAsync(tgt, t, null, null, rows, cfg, tx);
             await tx.CommitAsync();
         }
@@ -131,7 +140,7 @@ internal static class DataCopier
     // ---- incremental ---------------------------------------------------------------------------
 
     private static async Task<long> IncrementalAsync(SqlConnection src, SqlConnection tgt, TableInfo t, TargetShape target,
-        SyncConfig cfg, string colList, List<ColumnInfo> cols, ColumnInfo wm, bool hasPk)
+        SyncConfig cfg, string colList, List<ColumnInfo> cols, ColumnInfo wm, HashSet<string> preserve, bool appendOnly)
     {
         var last = await ReadWatermarkAsync(tgt, t, cfg);
         long total = 0;
@@ -153,8 +162,7 @@ internal static class DataCopier
             {
                 try
                 {
-                    await SchemaMirror.ExecAsync(tgt, $"DELETE t FROM {t.Full} t INNER JOIN #stage s ON {PkJoin(t)};", cfg.CommandTimeoutSeconds, tx);
-                    await InsertFromStageAsync(tgt, t, target, colList, cfg, tx);
+                    await WriteStageAsync(tgt, t, target, cols, colList, preserve, appendOnly, cfg, tx);
                     await tx.CommitAsync();
                 }
                 catch { await tx.RollbackAsync(); throw; }
@@ -194,11 +202,49 @@ internal static class DataCopier
         return await ScalarLongAsync(tgt, "SELECT COUNT_BIG(*) FROM #stage;", cfg.CommandTimeoutSeconds);
     }
 
-    private static async Task InsertFromStageAsync(SqlConnection tgt, TableInfo t, TargetShape target, string colList, SyncConfig cfg, SqlTransaction tx)
+    /// <summary>
+    /// Applies #stage to the target by primary key. With no preserved columns this is a plain upsert
+    /// (delete the matching rows, insert them fresh). With preserved columns, existing rows are UPDATEd on the
+    /// non-preserved columns only (so local review decisions survive) and only genuinely new rows are inserted.
+    /// </summary>
+    private static async Task WriteStageAsync(SqlConnection tgt, TableInfo t, TargetShape target,
+        List<ColumnInfo> cols, string colList, HashSet<string> preserve, bool appendOnly, SyncConfig cfg, SqlTransaction tx)
+    {
+        // Append-only (trigger-protected) tables: never delete or update, only insert rows we don't have yet.
+        if (appendOnly)
+        {
+            await InsertFromStageAsync(tgt, t, target, colList, cfg, tx, onlyNew: true);
+            return;
+        }
+
+        if (preserve.Count == 0)
+        {
+            await SchemaMirror.ExecAsync(tgt, $"DELETE t FROM {t.Full} t INNER JOIN #stage s ON {PkJoin(t)};", cfg.CommandTimeoutSeconds, tx);
+            await InsertFromStageAsync(tgt, t, target, colList, cfg, tx, onlyNew: false);
+            return;
+        }
+
+        // Preserve path: UPDATE existing rows on the non-preserved columns only. Identity columns can't be
+        // updated, and PK/preserve columns must not change, so all three are excluded from the SET list.
+        var pk = new HashSet<string>(t.PrimaryKey, StringComparer.OrdinalIgnoreCase);
+        var identity = target.IdentityColumn;
+        var setCols = cols.Where(c => !pk.Contains(c.Name) && !preserve.Contains(c.Name)
+                                      && !c.Name.Equals(identity, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (setCols.Count > 0)
+        {
+            var setClause = string.Join(", ", setCols.Select(c => $"t.[{c.Name}] = s.[{c.Name}]"));
+            await SchemaMirror.ExecAsync(tgt,
+                $"UPDATE t SET {setClause} FROM {t.Full} t INNER JOIN #stage s ON {PkJoin(t)};", cfg.CommandTimeoutSeconds, tx);
+        }
+        await InsertFromStageAsync(tgt, t, target, colList, cfg, tx, onlyNew: true);
+    }
+
+    private static async Task InsertFromStageAsync(SqlConnection tgt, TableInfo t, TargetShape target, string colList, SyncConfig cfg, SqlTransaction tx, bool onlyNew)
     {
         var usesIdentity = target.IdentityColumn is { Length: > 0 } id
                            && t.Insertable.Any(c => c.Name.Equals(id, StringComparison.OrdinalIgnoreCase));
-        var insert = $"INSERT INTO {t.Full} ({colList}) SELECT {colList} FROM #stage;";
+        var where = onlyNew ? $" WHERE NOT EXISTS (SELECT 1 FROM {t.Full} t WHERE {PkJoin(t)})" : "";
+        var insert = $"INSERT INTO {t.Full} ({colList}) SELECT {colList} FROM #stage s{where};";
         var sql = usesIdentity
             ? $"SET IDENTITY_INSERT {t.Full} ON;\n{insert}\nSET IDENTITY_INSERT {t.Full} OFF;"
             : insert;

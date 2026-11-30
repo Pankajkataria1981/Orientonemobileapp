@@ -27,6 +27,12 @@ internal static class EvidenceSync
             Log.Warn("evidence: dbo.AppEvidence not found at source — skipping image copy.");
             return (0, 0, 0);
         }
+        // Fail fast if the source store is unreachable, so a down share/credential does NOT advance the
+        // watermark past files that were never actually copied.
+        if (!Directory.Exists(e.SourcePath))
+            throw new DirectoryNotFoundException(
+                $"Evidence source path not reachable: {e.SourcePath}. Check the share and the cached credential (cmdkey).");
+
         Directory.CreateDirectory(e.TargetPath);
 
         var last = await ReadStateAsync(tgt, cfg);
