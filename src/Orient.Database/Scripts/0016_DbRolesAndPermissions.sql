@@ -110,6 +110,9 @@ GRANT INSERT, UPDATE ON dbo.AppVehicleMaster          TO orient_portal_role;
 GRANT INSERT, UPDATE, DELETE ON dbo.AppVehicleAssignment TO orient_portal_role;
 GRANT INSERT, UPDATE ON dbo.AppFuelStationMaster      TO orient_portal_role;
 GRANT INSERT, UPDATE ON dbo.AppAppRelease             TO orient_portal_role;
+-- Fuel capture workflow config (dynamic wizard; edited in the portal, version bumped on save)
+GRANT INSERT, UPDATE, DELETE ON dbo.AppFuelCaptureStepConfig TO orient_portal_role;
+GRANT UPDATE                 ON dbo.AppFuelCaptureWorkflowVersion TO orient_portal_role;
 GO
 
 -- ---------------------------------------------------------------- orient_worker_role (Windows service)

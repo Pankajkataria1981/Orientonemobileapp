@@ -28,11 +28,14 @@ if (-not $WorkingDir) { $WorkingDir = Split-Path -Parent $ExePath }
 
 $action = New-ScheduledTaskAction -Execute $ExePath -Argument "--once" -WorkingDirectory $WorkingDir
 
-# Fire at startup and then every N minutes, forever.
-$trigger = New-ScheduledTaskTrigger -AtStartup
-$trigger.Repetition = (New-ScheduledTaskTrigger -Once -At (Get-Date) `
-    -RepetitionInterval (New-TimeSpan -Minutes $IntervalMinutes) `
-    -RepetitionDuration ([TimeSpan]::MaxValue)).Repetition
+# Fire every N minutes (for ~10 years) and also at startup. Two triggers; a FINITE duration avoids the
+# "Duration P99999999DT23H59M59S out of range" error that some Windows builds throw for TimeSpan.MaxValue.
+$trigger = @(
+    (New-ScheduledTaskTrigger -Once -At ((Get-Date).AddMinutes(1)) `
+        -RepetitionInterval (New-TimeSpan -Minutes $IntervalMinutes) `
+        -RepetitionDuration (New-TimeSpan -Days 3650)),
+    (New-ScheduledTaskTrigger -AtStartup)
+)
 
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable `
     -MultipleInstances IgnoreNew `
