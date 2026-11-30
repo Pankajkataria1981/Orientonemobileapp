@@ -1,7 +1,7 @@
 # Rebuild and redeploy the phone app (signed APK)
 
 For getting the fuel-wizard reorder + CNG OCR (and any later mobile change) onto the phones. The app version has been
-bumped to **1.0.17 / versionCode 17** in `src/Orient.Mobile/Orient.Mobile.csproj` (the in-app update only offers a build
+bumped to **1.0.21 / versionCode 21** in `src/Orient.Mobile/Orient.Mobile.csproj` (the in-app update only offers a build
 with a higher versionCode than the one installed).
 
 > **Never reuse a versionCode.** The portal rejects a second upload of a code it has already seen (even a withdrawn one),
@@ -43,7 +43,7 @@ src\Orient.Mobile\bin\Release\net10.0-android\publish\com.orientfashions.fieldfo
 
 In the admin portal → **App Releases** → **Upload signed APK**:
 - **APK file:** the `...-Signed.apk` from step 1.
-- **Version name:** `1.0.17`  ·  **Version code:** `17`.
+- **Version name:** `1.0.21`  ·  **Version code:** `21`.
 - **Min. supported version code:** leave as is, unless you want to force everyone below a code to update.
 - **Release notes (English / Hindi):** e.g. "A framing box helps you line up the plate, odometer and pump so the photo
   reads accurately; the app now reads only the subject inside the box (no more picking up the pump next door), and

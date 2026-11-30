@@ -20,8 +20,8 @@
 		<ApplicationId>com.orientfashions.fieldforce</ApplicationId>
 
 		<!-- Versions (ApplicationVersion = Android versionCode used by in-app update) -->
-		<ApplicationDisplayVersion>1.0.17</ApplicationDisplayVersion>
-		<ApplicationVersion>17</ApplicationVersion>
+		<ApplicationDisplayVersion>1.0.21</ApplicationDisplayVersion>
+		<ApplicationVersion>21</ApplicationVersion>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
