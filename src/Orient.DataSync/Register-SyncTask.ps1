@@ -14,7 +14,11 @@ param(
     [Parameter(Mandatory = $true)] [string] $ExePath,
     [int]    $IntervalMinutes = 15,
     [string] $TaskName        = "OrientDataSync",
-    [string] $WorkingDir      = ""
+    [string] $WorkingDir      = "",
+    # Run the task as this account instead of SYSTEM. Needed when the cycle must read the evidence SMB share
+    # (SYSTEM can't use a saved share credential): use a dedicated account that holds a cmdkey credential to the
+    # share AND has rights on the local SQL. Leave blank to run as SYSTEM (data-only, no evidence).
+    [string] $RunAsUser       = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -30,9 +34,6 @@ $trigger.Repetition = (New-ScheduledTaskTrigger -Once -At (Get-Date) `
     -RepetitionInterval (New-TimeSpan -Minutes $IntervalMinutes) `
     -RepetitionDuration ([TimeSpan]::MaxValue)).Repetition
 
-# Run as SYSTEM so it works with the machine's SQL Windows-auth and needs no stored password.
-$principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
-
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable `
     -MultipleInstances IgnoreNew `
     -ExecutionTimeLimit (New-TimeSpan -Hours 2) `
@@ -42,10 +43,22 @@ if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) {
     Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
 }
 
-Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger `
-    -Principal $principal -Settings $settings `
-    -Description "Downloads OrientOne data + evidence images from Azure to the HO server."
-
-Write-Host "Registered task '$TaskName' - runs '$ExePath --once' every $IntervalMinutes minute(s) as SYSTEM."
+if ($RunAsUser) {
+    # Dedicated account (can read the evidence share via its cmdkey credential, and has local SQL rights).
+    $sec = Read-Host "Password for '$RunAsUser'" -AsSecureString
+    $pw  = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+    Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings `
+        -User $RunAsUser -Password $pw -RunLevel Highest `
+        -Description "Downloads OrientOne data + evidence images from Azure to the HO server."
+    $pw = $null; [GC]::Collect()
+    Write-Host "Registered task '$TaskName' - runs '$ExePath --once' every $IntervalMinutes minute(s) as $RunAsUser."
+} else {
+    # SYSTEM: fine for SQL (Windows-auth, no stored password) but CANNOT read the SMB evidence share.
+    $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
+    Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger `
+        -Principal $principal -Settings $settings `
+        -Description "Downloads OrientOne data from Azure to the HO server (SYSTEM; data only, no evidence share)."
+    Write-Host "Registered task '$TaskName' - runs '$ExePath --once' every $IntervalMinutes minute(s) as SYSTEM (data only)."
+}
 Write-Host "Run once now to test:  Start-ScheduledTask -TaskName $TaskName"
 Write-Host "Watch it:              Get-ScheduledTaskInfo -TaskName $TaskName"
