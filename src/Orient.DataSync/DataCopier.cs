@@ -45,7 +45,7 @@ internal static class DataCopier
         if (hasPk && cfg.PreserveColumns.TryGetValue(t.Name, out var keep))
             foreach (var c in cols) if (keep.Contains(c.Name, StringComparer.OrdinalIgnoreCase)) preserve.Add(c.Name);
 
-        var appendOnly = cfg.AppendOnlyTables.Contains(t.Name, StringComparer.OrdinalIgnoreCase);
+        var appendOnly = cfg.InsertOnlyAllTables || cfg.AppendOnlyTables.Contains(t.Name, StringComparer.OrdinalIgnoreCase);
         var mode = DecideMode(t, cfg, ov, wm, hasPk);
 
         // Fresh staging table shaped like the copied columns, all nullable.
@@ -101,6 +101,7 @@ internal static class DataCopier
 
     private static CopyMode DecideMode(TableInfo t, SyncConfig cfg, TableOverride? ov, ColumnInfo? wm, bool hasPk)
     {
+        if (cfg.ForceFullMode) return CopyMode.Full;    // push/DR: no watermark or state needed
         if (!hasPk) return CopyMode.Full;               // can't upsert incrementally without a key
         if (ov?.FullReload == true) return CopyMode.Full;
         if (wm is null) return CopyMode.Full;           // nothing to track changes by
@@ -130,7 +131,7 @@ internal static class DataCopier
                 await SchemaMirror.ExecAsync(tgt, $"DELETE FROM {t.Full};", cfg.CommandTimeoutSeconds, tx);
                 await InsertFromStageAsync(tgt, t, target, colList, cfg, tx, onlyNew: false);
             }
-            await UpdateStateAsync(tgt, t, null, null, rows, cfg, tx);
+            if (cfg.TrackState) await UpdateStateAsync(tgt, t, null, null, rows, cfg, tx);
             await tx.CommitAsync();
         }
         catch { await tx.RollbackAsync(); throw; }
@@ -175,11 +176,12 @@ internal static class DataCopier
             if (batchRows < cfg.BatchSize) break;
         }
 
-        await using (var tx = (SqlTransaction)await tgt.BeginTransactionAsync())
-        {
-            try { await UpdateStateAsync(tgt, t, wm.Name, last, total, cfg, tx); await tx.CommitAsync(); }
-            catch { await tx.RollbackAsync(); throw; }
-        }
+        if (cfg.TrackState)
+            await using (var tx = (SqlTransaction)await tgt.BeginTransactionAsync())
+            {
+                try { await UpdateStateAsync(tgt, t, wm.Name, last, total, cfg, tx); await tx.CommitAsync(); }
+                catch { await tx.RollbackAsync(); throw; }
+            }
         return total;
     }
 

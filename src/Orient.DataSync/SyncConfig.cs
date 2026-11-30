@@ -20,6 +20,25 @@ internal sealed class SyncConfig
     public string? CreateTargetDatabase { get; set; }      // e.g. "OrientOneMirror"; created if missing, then used
     public bool DisableTargetForeignKeys { get; set; } = true; // needed only when target already has the full app schema
 
+    // --- Failover / DR ---
+    // Mirror  = normal: pull Azure -> local each cycle.
+    // Standby = this PC is live (Azure down): the pull is PAUSED so phone uploads into the local DB are not overwritten.
+    public string Mode { get; set; } = "Mirror";
+    // A WRITE login on Azure, used only by the 'push' command to send locally-captured rows back up on recovery.
+    public string? AzureWriteConnectionString { get; set; }
+    // Insert-only, GUID-keyed field tables that 'push' sends local -> Azure (never master/config, never overwrites Azure).
+    public List<string> PushTables { get; set; } =
+    [
+        "AppFuelTransaction", "AppFuelOCRResult", "AppFuelFraudAlert", "AppEvidence", "AppVerificationResult",
+        "AppAttendance", "AppDutySession", "AppVisitMaster", "AppVisitActivity",
+        "AppEmployeeGPSLog", "AppGPSUploadBatch", "AppGeoEvent"
+    ];
+
+    // Runtime flags (not usually set in the file) that the 'push' path turns on.
+    public bool InsertOnlyAllTables { get; set; }          // every table is insert-new-only (no update/delete)
+    public bool ForceFullMode { get; set; }                // never go incremental (no watermark/state needed)
+    public bool TrackState { get; set; } = true;           // write dbo._SyncState on the target
+
     // --- Scheduling (loop mode) ---
     public int IntervalSeconds { get; set; } = 900;        // 15 min
 
@@ -71,6 +90,8 @@ internal sealed class SyncConfig
                   ?? throw new InvalidOperationException("appsettings.json is empty or invalid.");
         cfg.SourceConnectionString = Resolve(cfg.SourceConnectionString);
         cfg.TargetConnectionString = Resolve(cfg.TargetConnectionString);
+        if (!string.IsNullOrWhiteSpace(cfg.AzureWriteConnectionString))
+            cfg.AzureWriteConnectionString = Resolve(cfg.AzureWriteConnectionString);
         cfg.Evidence.SourcePath = Resolve(cfg.Evidence.SourcePath);
         cfg.Evidence.TargetPath = Resolve(cfg.Evidence.TargetPath);
         return cfg;

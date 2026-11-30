@@ -32,6 +32,32 @@ catch (Exception ex)
     return 2;
 }
 
+var mode = (cli.ModeOverride ?? cfg.Mode ?? "Mirror").Trim();
+
+if (cli.Push)
+{
+    // Recovery: send locally-captured rows UP to Azure (insert-only, GUID-safe, never overwrites Azure).
+    if (string.IsNullOrWhiteSpace(cfg.AzureWriteConnectionString))
+    {
+        Log.Error("push needs AzureWriteConnectionString (a WRITE login on Azure) in the config.");
+        return 2;
+    }
+    cfg.InsertOnlyAllTables = true;
+    cfg.ForceFullMode = true;
+    cfg.TrackState = false;
+    cfg.Evidence.Enabled = false;
+    if (cli.Tables is not { Count: > 0 }) cfg.IncludeTables = cfg.PushTables;
+    Log.Info($"PUSH (local -> Azure, insert-only): {SyncConfig.Describe(cfg.TargetConnectionString)}  ->  {SyncConfig.Describe(cfg.AzureWriteConnectionString!)}");
+    try { return await RunCycleAsync(cfg, cli, reverse: true); }
+    catch (Exception ex) { Log.Error($"push failed: {ex.Message}"); return 1; }
+}
+
+if (mode.Equals("Standby", StringComparison.OrdinalIgnoreCase))
+{
+    Log.Info("mode Standby: this PC is the live server; the Azure -> local pull is PAUSED so local uploads are not overwritten.");
+    return 0;
+}
+
 if (cfg.CreateTargetDatabase is { Length: > 0 } dbName)
 {
     try { cfg.TargetConnectionString = await Bootstrap.EnsureTargetDatabaseAsync(cfg.TargetConnectionString, dbName); }
@@ -43,7 +69,7 @@ do
 {
     try
     {
-        var exit = await RunCycleAsync(cfg, cli);
+        var exit = await RunCycleAsync(cfg, cli, reverse: false);
         worstExit = Math.Max(worstExit, exit);
     }
     catch (Exception ex)
@@ -63,15 +89,18 @@ return worstExit;
 
 // -----------------------------------------------------------------------------------------------------
 
-static async Task<int> RunCycleAsync(SyncConfig cfg, Cli cli)
+static async Task<int> RunCycleAsync(SyncConfig cfg, Cli cli, bool reverse)
 {
     var sw = Environment.TickCount64;
-    await using var src = new SqlConnection(cfg.SourceConnectionString);
-    await using var tgt = new SqlConnection(cfg.TargetConnectionString);
+    // reverse (push): read from local, write to the Azure WRITE connection.
+    var srcCs = reverse ? cfg.TargetConnectionString : cfg.SourceConnectionString;
+    var tgtCs = reverse ? cfg.AzureWriteConnectionString! : cfg.TargetConnectionString;
+    await using var src = new SqlConnection(srcCs);
+    await using var tgt = new SqlConnection(tgtCs);
     await src.OpenAsync();
     await tgt.OpenAsync();
 
-    await DataCopier.EnsureSyncStateAsync(tgt, cfg.CommandTimeoutSeconds);
+    if (cfg.TrackState) await DataCopier.EnsureSyncStateAsync(tgt, cfg.CommandTimeoutSeconds);
 
     var tables = await SchemaMirror.DiscoverAsync(src, cfg);
     Log.Info($"discovered {tables.Count} table(s) in [{cfg.Schema}]");
@@ -90,7 +119,8 @@ static async Task<int> RunCycleAsync(SyncConfig cfg, Cli cli)
     var errors = 0;
     if (!cli.EvidenceOnly)
     {
-        var disabled = await Fk.DisableAsync(tgt, cfg);
+        // Never touch foreign keys on Azure during a push (insert-only needs none).
+        var disabled = reverse ? 0 : await Fk.DisableAsync(tgt, cfg);
         if (disabled > 0) Log.Info($"disabled {disabled} target foreign key(s) for the copy");
 
         long rowTotal = 0;
@@ -111,7 +141,7 @@ static async Task<int> RunCycleAsync(SyncConfig cfg, Cli cli)
         }
         Log.Info($"data: {rowTotal} row(s) across {tables.Count - errors} table(s), {errors} failed");
 
-        var reenabled = await Fk.EnableAsync(tgt, cfg);
+        var reenabled = reverse ? 0 : await Fk.EnableAsync(tgt, cfg);
         if (reenabled > 0) Log.Info($"re-enabled {reenabled} target foreign key(s)");
     }
 
@@ -133,8 +163,9 @@ static async Task<int> RunCycleAsync(SyncConfig cfg, Cli cli)
 
 internal sealed class Cli
 {
-    public bool Help, Loop, DryRun, DataOnly, EvidenceOnly, NoEvidence;
+    public bool Help, Loop, DryRun, DataOnly, EvidenceOnly, NoEvidence, Push;
     public string? ConfigPath;
+    public string? ModeOverride;
     public int? Interval;
     public List<string>? Tables;
 
@@ -147,6 +178,8 @@ internal sealed class Cli
             switch (a.ToLowerInvariant())
             {
                 case "run": break;
+                case "push": c.Push = true; break;
+                case "--mode": c.ModeOverride = Next(args, ref i); break;
                 case "-h" or "--help" or "help": c.Help = true; break;
                 case "--once": c.Loop = false; break;
                 case "--loop": c.Loop = true; break;
@@ -169,7 +202,11 @@ internal sealed class Cli
     public static void PrintUsage() => Console.WriteLine("""
         Orient.DataSync — download OrientOne data + evidence images to the HO server.
 
-          Orient.DataSync [run] [options]
+          Orient.DataSync [run|push] [options]
+            run                 normal pull Azure -> local (default). Honours Mode in the config.
+            push                DR recovery: send locally-captured rows UP to Azure (insert-only, GUID-safe,
+                                never overwrites Azure). Needs AzureWriteConnectionString in the config.
+            --mode <m>          override the config Mode: Mirror (pull) or Standby (pull paused, PC is live)
             --config <path>     appsettings.json to use (default: next to the exe)
             --once              run a single cycle and exit (default; use this from Task Scheduler)
             --loop              run forever, sleeping IntervalSeconds between cycles
@@ -180,7 +217,7 @@ internal sealed class Cli
             --no-evidence       disable image copy for this run
             --dry-run           show the per-table plan (mode + watermark), copy nothing
 
-        All connection strings, paths, schedule and per-table overrides live in appsettings.json.
+        All connection strings, paths, schedule, Mode and per-table overrides live in appsettings.json.
         """);
 }
 
