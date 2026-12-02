@@ -114,7 +114,7 @@ public sealed class OllamaVisionClient(HttpClient http, IOptions<OllamaOptions> 
     public static string Prompt(OcrDocumentKind kind) => kind switch
     {
         OcrDocumentKind.NumberPlate =>
-            "Read the Indian vehicle registration number plate in this photo. Return {\"vehicle_number\": string|null, \"confidence\": number 0-1}. Use upper case, no spaces.",
+            "Read the Indian vehicle registration number plate in this photo. The plate may be a SINGLE horizontal line (typical for cars) OR stacked on TWO lines (common on trucks, vans and other commercial vehicles): when it is two lines, read the TOP line first, then the BOTTOM line, and join them into one continuous string. The photo may be rotated, tilted or at an angle — mentally rotate it so the text is upright before reading. A valid plate is 2 letters (state code), 1 or 2 digits (RTO code), 1 to 3 letters (series), then 4 digits. Ignore the small 'IND' text, the hologram, the state emblem, and any painted names or slogans around the plate — return only the registration itself. Return {\"vehicle_number\": string|null, \"confidence\": number 0-1}. Use upper case, no spaces.",
         OcrDocumentKind.Odometer =>
             "Read the vehicle odometer (total km, not trip meter) in this photo. Return {\"odometer_km\": number|null, \"confidence\": number 0-1}.",
         OcrDocumentKind.PumpDisplay =>

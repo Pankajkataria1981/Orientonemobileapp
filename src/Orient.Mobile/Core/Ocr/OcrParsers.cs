@@ -5,8 +5,10 @@ using Orient.Domain;
 
 namespace Orient.Mobile.Core.Ocr;
 
-/// <summary>A recognised line of text with the recogniser's confidence (0..1, null when not provided).</summary>
-public sealed record OcrLine(string Text, double? Confidence);
+/// <summary>A recognised line of text with the recogniser's confidence (0..1, null when not provided). Top/Left are the
+/// line's pixel position in the source image when the recogniser supplies a bounding box (null for server reads and
+/// callers that pass plain text) — used to order the lines of a stacked (two/three-line) number plate.</summary>
+public sealed record OcrLine(string Text, double? Confidence, double? Top = null, double? Left = null);
 
 /// <summary>A parsed candidate value. DetectedText is the raw text it came from.</summary>
 public sealed record OcrCandidate(string Value, string DetectedText, double? Confidence);
@@ -30,13 +32,27 @@ public static class PlateParser
         IReadOnlySet<string>? fleetPlates = null)
     {
         var candidates = new List<OcrCandidate>();
+        // Order the lines top-to-bottom, then left-to-right, so a stacked plate (two lines on trucks/vans, sometimes a
+        // separate "IND" row) reads in the right sequence even when the recogniser returns its blocks out of order —
+        // otherwise "DL1LA"/"F2607" could join as "F2607 DL1LA". Position is null for a single server line: order is kept.
+        var ordered = lines
+            .Select((l, i) => (l, i))
+            .OrderBy(x => x.l.Top ?? x.i)
+            .ThenBy(x => x.l.Left ?? 0)
+            .Select(x => x.l)
+            .ToList();
+
         var texts = new List<(string text, double? conf)>();
-        for (var i = 0; i < lines.Count; i++)
+        for (var i = 0; i < ordered.Count; i++)
         {
-            texts.Add((lines[i].Text, lines[i].Confidence));
-            if (i + 1 < lines.Count) // two-line plates ("DL 3C" / "AB 1234")
-                texts.Add((lines[i].Text + " " + lines[i + 1].Text, Min(lines[i].Confidence, lines[i + 1].Confidence)));
+            texts.Add((ordered[i].Text, ordered[i].Confidence));
+            if (i + 1 < ordered.Count) // two-line plates ("DL 3C" / "AB 1234")
+                texts.Add((ordered[i].Text + " " + ordered[i + 1].Text, Min(ordered[i].Confidence, ordered[i + 1].Confidence)));
         }
+        // A plate split across three lines (e.g. an "IND" row above the two plate lines) that no adjacent pair captures:
+        // try the whole set joined in reading order too ("IND" is stripped during normalization below).
+        if (ordered.Count > 2)
+            texts.Add((string.Join(" ", ordered.Select(o => o.Text)), ordered.Min(o => o.Confidence ?? 0)));
 
         foreach (var (text, conf) in texts)
         {

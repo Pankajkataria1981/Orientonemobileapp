@@ -80,6 +80,52 @@ public class PlateParserTests
         var fleet = new HashSet<string> { "DL10CK2977" };
         Assert.Equal(42, Parse("DL10CK2977", assigned, fleet).MatchedVehicleId);
     }
+
+    [Fact]
+    public void Joins_two_line_plate_in_reading_order()
+    {
+        var fleet = new HashSet<string> { "DL10CK2977" };
+        var lines = new[] { new OcrLine("DL10", 0.9, Top: 10), new OcrLine("CK2977", 0.9, Top: 100) };
+        Assert.Equal("DL10CK2977", PlateParser.Parse(lines, fleetPlates: fleet).Best?.Value);
+    }
+
+    [Fact]
+    public void Orders_two_line_plate_top_to_bottom_when_recogniser_returns_them_reversed()
+    {
+        // ML Kit can return the bottom line first; without position-ordering this joins as "CK2977 DL10" and fails.
+        var fleet = new HashSet<string> { "DL10CK2977" };
+        var lines = new[] { new OcrLine("CK2977", 0.9, Top: 100), new OcrLine("DL10", 0.9, Top: 10) };
+        Assert.Equal("DL10CK2977", PlateParser.Parse(lines, fleetPlates: fleet).Best?.Value);
+    }
+
+    [Fact]
+    public void Reads_commercial_two_line_plate_like_DL1LAF2607()
+    {
+        // The reported truck plate: "DL1LA" stacked over "F2607" (returned bottom-first).
+        var fleet = new HashSet<string> { "DL1LAF2607" };
+        var lines = new[] { new OcrLine("F2607", 0.95, Top: 220), new OcrLine("DL1LA", 0.95, Top: 120) };
+        Assert.Equal("DL1LAF2607", PlateParser.Parse(lines, fleetPlates: fleet).Best?.Value);
+    }
+
+    [Fact]
+    public void Ignores_IND_row_above_a_two_line_plate()
+    {
+        var fleet = new HashSet<string> { "DL10CK2977" };
+        var lines = new[]
+        {
+            new OcrLine("IND", 0.9, Top: 0),
+            new OcrLine("DL10", 0.9, Top: 60),
+            new OcrLine("CK2977", 0.9, Top: 120)
+        };
+        Assert.Equal("DL10CK2977", PlateParser.Parse(lines, fleetPlates: fleet).Best?.Value);
+    }
+
+    [Fact]
+    public void Single_line_car_plate_is_unaffected_by_ordering()
+    {
+        var fleet = new HashSet<string> { "DL10CK2977" };
+        Assert.Equal("DL10CK2977", PlateParser.Parse(new[] { new OcrLine("DL10CK2977", 0.95, Top: 40) }, fleetPlates: fleet).Best?.Value);
+    }
 }
 
 /// <summary>Low-confidence OCR must be shown as a hint but not auto-accepted (MinimumOCRConfidence contract).</summary>

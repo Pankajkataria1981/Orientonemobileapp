@@ -152,6 +152,10 @@ public sealed class VerificationProcessor(
             RiskLevel level;
             if (type == OwnerType.Fuel)
             {
+                // Fleet-aware auto-correction: when the server read a plate that exactly matches an active company vehicle
+                // and the submitted (often weak on-device) value differs, snap the final number to the real fleet plate
+                // BEFORE evaluation, so the vehicle profile / history rules all run against the correct vehicle.
+                await FuelVehicleAutoCorrectAsync(cn, tx, id, current.EmployeeId, serverOcr?.VehicleNumber, state.Extra, ct);
                 var eval = await FuelEvaluation.RunAsync(cn, tx, rules, settings, id, now, dups, serverOcr, state.Extra, ct);
                 results = eval.Results.ToList();
                 (score, level) = (eval.Score, eval.Level);
@@ -336,6 +340,51 @@ public sealed class VerificationProcessor(
                 """, new { id }, cancellationToken: ct));
             return result;
         }
+    }
+
+    /// <summary>
+    /// When the server vision model read a number plate that exactly matches an ACTIVE company vehicle, and that differs
+    /// from the submitted final value, replace the final VehicleNumber / VehicleID with the real fleet registration and
+    /// mark it corrected. Exact normalized match only (RegistrationNormalized is unique) — never a fuzzy guess, so a bad
+    /// read can never silently rewrite the record; anything else stays flagged for the reviewer via AgreesWithFinal.
+    /// </summary>
+    private async Task FuelVehicleAutoCorrectAsync(IDbConnection cn, IDbTransaction tx, Guid id, int employeeId,
+        string? serverPlate, List<RuleResult> extra, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(serverPlate)) return;
+        var plate = Orient.Domain.VehicleNumber.Normalize(serverPlate);
+        if (!Orient.Domain.VehicleNumber.LooksValid(plate)) return;
+
+        var cur = await cn.QuerySingleOrDefaultAsync<(string? Norm, int? VehicleId)>(new CommandDefinition(
+            "SELECT VehicleNumberNormalized AS Norm, VehicleID AS VehicleId FROM dbo.AppFuelTransaction WHERE FuelTransactionID = @id",
+            new { id }, tx, cancellationToken: ct));
+        if (string.Equals(cur.Norm, plate, StringComparison.Ordinal)) return; // already the right plate
+
+        var match = await cn.QuerySingleOrDefaultAsync<(int VehicleID, string RegistrationNumber)>(new CommandDefinition(
+            "SELECT VehicleID, RegistrationNumber FROM dbo.AppVehicleMaster WHERE RegistrationNormalized = @plate AND IsActive = 1",
+            new { plate = Db.Ansi(plate, 20) }, tx, cancellationToken: ct));
+        if (match.VehicleID == 0) return; // not a real active fleet plate — leave it for the reviewer
+
+        await cn.ExecuteAsync(new CommandDefinition("""
+            UPDATE dbo.AppFuelTransaction
+               SET VehicleNumber = @display, VehicleNumberNormalized = @plate, VehicleID = @vehicleId,
+                   VehicleNumberCorrected = 1, VehicleNumberCorrectionReason = @reason
+             WHERE FuelTransactionID = @id
+            """, new { display = match.RegistrationNumber, plate, vehicleId = match.VehicleID,
+                       reason = "Auto-corrected from plate photo (server OCR matched an active fleet vehicle)", id }, tx, cancellationToken: ct));
+
+        extra.Add(RuleResult.Pass(ExtraRuleCodes.VehicleAutoCorrected,
+            $"Vehicle number auto-corrected from '{cur.Norm}' to '{plate}': the plate photo read by server AI matches an active fleet vehicle."));
+
+        await audit.WriteAsync(new Audit.AuditEventEntry
+        {
+            Module = Audit.AuditModules.Verification, Action = "VehicleAutoCorrected", EntityType = OwnerType.Fuel.ToString(),
+            EntityId = id.ToString(), EmployeeId = employeeId, Category = AuditEventCategory.Business, Severity = AuditEventSeverity.Info,
+            OldValue = new { vehicleNumber = cur.Norm, vehicleId = cur.VehicleId },
+            NewValue = new { vehicleNumber = plate, vehicleId = match.VehicleID, reason = "server OCR matched active fleet vehicle" }
+        }, cn, tx, ct);
+
+        logger.LogInformation("Fuel {Id}: vehicle auto-corrected {Old} -> {New} (server OCR fleet match)", id, cur.Norm, plate);
     }
 
     private static string? N(decimal? d) => d?.ToString(CultureInfo.InvariantCulture);

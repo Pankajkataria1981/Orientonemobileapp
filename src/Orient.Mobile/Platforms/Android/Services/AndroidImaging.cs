@@ -249,7 +249,8 @@ public sealed class MlKitOcrService : IOcrService, IDisposable
                 foreach (var line in block.Lines)
                 {
                     var conf = line.Confidence;
-                    lines.Add(new OcrLine(line.Text ?? "", conf > 0 ? Math.Round(conf, 3) : null));
+                    var box = line.BoundingBox; // pixel position so the plate parser can order stacked (two-line) plates
+                    lines.Add(new OcrLine(line.Text ?? "", conf > 0 ? Math.Round(conf, 3) : null, box?.Top, box?.Left));
                 }
             return lines;
         }

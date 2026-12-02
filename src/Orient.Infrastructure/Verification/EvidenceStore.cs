@@ -49,6 +49,7 @@ public static class ExtraRuleCodes
     public const string ServerOcrUnavailable = "SERVER_OCR_UNAVAILABLE";
     public const string ReceiptLate = "RECEIPT_LATE";
     public const string PhotoOfScreen = "PHOTO_OF_SCREEN";
+    public const string VehicleAutoCorrected = "VEHICLE_AUTO_CORRECTED";
 }
 
 /// <summary>Evidence persistence + duplicate queries shared by API (declaration at receipt) and worker (verification).</summary>
