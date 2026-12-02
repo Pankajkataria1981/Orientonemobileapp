@@ -25,8 +25,12 @@ public sealed class ServerOcrClient(ApiClient api, ILogger<ServerOcrClient> log)
             var resp = await api.PostMultipartAsync<ServerOcrResponse>(ApiRoutes.Fuel.Ocr, fields, jpeg, "image/jpeg", "capture.jpg", ct, Timeout);
             return resp is { Available: true, Success: true } ? resp : null;
         }
-        catch (ApiException ex)
+        catch (Exception ex)
         {
+            // Server OCR is best-effort: a dropped connection (e.g. "Socket closed" on a phone whose OS tore down the
+            // socket mid-request) or any other transport error must NEVER block capture — fall back to on-device OCR.
+            // Catches everything, not just ApiException, because a raw SocketException is not an ApiException and would
+            // otherwise surface as the generic "Could not save on the phone" error.
             log.LogInformation("Server OCR unavailable ({Err}); using on-device OCR.", ex.Message);
             return null;
         }

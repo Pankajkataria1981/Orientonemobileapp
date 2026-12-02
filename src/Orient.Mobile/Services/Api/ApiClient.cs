@@ -325,6 +325,14 @@ public sealed class ApiClient
                 RaiseTransport(true, "ConnectionInterrupted");
                 throw new ApiException(ApiErrorKind.Network, "Connection interrupted", inner: ex);
             }
+            catch (System.Net.Sockets.SocketException ex)
+            {
+                // A bare socket error ("Socket closed", "Connection reset") when the OS tears the socket down mid-request;
+                // it is not wrapped in HttpRequestException/IOException, so classify it here as a transient network fault
+                // (retryable, friendly message) instead of letting it surface as an unexpected error.
+                RaiseTransport(true, "Socket " + ex.SocketErrorCode);
+                throw new ApiException(ApiErrorKind.Network, "Connection interrupted", inner: ex);
+            }
 
             ServerContact?.Invoke(this, resp.Headers.Date);
 
