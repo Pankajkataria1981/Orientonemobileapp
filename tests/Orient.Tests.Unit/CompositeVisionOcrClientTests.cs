@@ -23,8 +23,7 @@ public class CompositeVisionOcrClientTests
 
     private static CompositeVisionOcrClient Make(IVisionOcrClient primary, IVisionOcrClient? fallback,
         bool lowConfFailover = false, double threshold = 0.5) =>
-        new(primary, fallback, new OllamaOptions { FallbackOnLowConfidence = lowConfFailover, FallbackConfidenceThreshold = threshold },
-            NullLogger<CompositeVisionOcrClient>.Instance);
+        new(primary, fallback, lowConfFailover, threshold, NullLogger<CompositeVisionOcrClient>.Instance);
 
     private static Task<VisionOcrResult> Read(CompositeVisionOcrClient c) => c.ReadAsync(OcrDocumentKind.NumberPlate, Array.Empty<byte>());
 

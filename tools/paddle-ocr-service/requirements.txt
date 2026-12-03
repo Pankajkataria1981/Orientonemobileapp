@@ -1,0 +1,9 @@
+# Fast on-network OCR tier for OrientOne. CPU-only; no GPU needed.
+# Pinned to the stable classic PaddleOCR 2.x API (ocr.ocr(img, cls=True)).
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+pillow==11.1.0
+numpy==1.26.4
+paddleocr==2.7.3
+paddlepaddle==2.6.1

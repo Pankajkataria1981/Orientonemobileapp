@@ -55,6 +55,32 @@ public sealed class OllamaOptions
         Uri.TryCreate(BaseUrl, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttp && !u.IsLoopback;
 }
 
+/// <summary>
+/// Fast on-network OCR tier (PaddleOCR service, see tools/paddle-ocr-service). When <see cref="Enabled"/> is set, the
+/// server reads with this first (sub-second on CPU) and falls back to the heavy Ollama vision model only when this is
+/// unavailable or — with <see cref="FallbackOnLowConfidence"/> — reads with low confidence. Disabled ⇒ Ollama-only,
+/// unchanged. Like Ollama, evidence images never leave the network; put a TLS proxy in front and set RequireHttps once
+/// the hop would otherwise be plain HTTP.
+/// </summary>
+public sealed class PaddleOcrOptions
+{
+    public const string Section = "PaddleOcr";
+    public string BaseUrl { get; set; } = "";
+    public bool Enabled { get; set; }
+    public int TimeoutSeconds { get; set; } = 8;
+    /// <summary>Optional "Authorization: Bearer" key for a TLS reverse proxy in front of the service (keep in env/user-secrets).</summary>
+    public string? ApiKey { get; set; }
+    /// <summary>When true, a non-loopback http:// BaseUrl is refused (images are personal data). Set true once a TLS proxy is in place.</summary>
+    public bool RequireHttps { get; set; }
+    /// <summary>Fall back to Ollama when PaddleOCR reads below <see cref="FallbackConfidenceThreshold"/> (not only when it is down). Default on, so weak fast reads get the deep model.</summary>
+    public bool FallbackOnLowConfidence { get; set; } = true;
+    public double FallbackConfidenceThreshold { get; set; } = 0.5;
+
+    /// <summary>True when images would cross the network unencrypted.</summary>
+    public bool IsInsecureTransport() =>
+        Uri.TryCreate(BaseUrl, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttp && !u.IsLoopback;
+}
+
 public sealed class JwtOptions
 {
     public const string Section = "Jwt";

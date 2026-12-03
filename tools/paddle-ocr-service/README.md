@@ -1,0 +1,73 @@
+# OrientOne fast OCR tier (PaddleOCR)
+
+A tiny HTTP OCR service that reads fuel-wizard photos (number plate, odometer, pump display, receipt) with
+**PaddleOCR** and returns the **same JSON** the server's Ollama vision client already understands. It is the **fast
+middle tier** in the three-tier OCR pipeline:
+
+| Tier | Where | Speed | Role |
+|---|---|---|---|
+| 1 — ML Kit | on the phone | instant | first read; trusted when the plate matches the vehicle master |
+| **2 — PaddleOCR (this)** | **office PC (same box as Ollama)** | **~0.3–2 s on CPU** | fast server read when the phone can't, or the plate isn't in the master |
+| 3 — Ollama vision | office PC | 40–120 s | deep read for the hard photos tier 2 is unsure about |
+
+The server calls tier 2 first and only falls through to tier 3 (Ollama) when this service is **down** or reads with
+**low confidence** (`PaddleOcr:FallbackOnLowConfidence`, default true). Nothing on the phone changes — the APK still
+calls `fuel/ocr`; the server does the tiering.
+
+## Privacy (important)
+Evidence images are personal data and **must never leave the office network**. This service reads each image
+transiently for OCR and **never writes it to disk and never forwards it anywhere**. Run it on the office OCR box and
+bind it to the **LAN / Tailscale address only** — never expose it to the public internet. That is exactly why we are
+**not** using a cloud OCR (e.g. Google Cloud Vision): it would upload the photos off-network.
+
+## Install (Windows, office PC `ofpl1393`)
+Python 3.10–3.12 recommended. From this folder:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+First run downloads the small English detection+recognition+angle models (~15 MB) into `%USERPROFILE%\.paddleocr`.
+
+## Run
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app:app --host 0.0.0.0 --port 8099
+```
+
+Bind to the Tailscale IP instead of `0.0.0.0` to keep it off other interfaces, e.g. `--host 100.x.y.z`.
+
+- Health: `GET http://<host>:8099/health` → `{"status":"ok","engine":"paddleocr"}`
+- Read:   `POST http://<host>:8099/ocr` — multipart `file=<jpeg>`, `kind=NumberPlate|Odometer|PumpDisplay|Receipt`
+
+`SelfieCheck` is **not** handled here (it counts faces, not text) — the server keeps sending that to Ollama.
+
+### Run it as a background service
+Use NSSM (or Task Scheduler "At startup", run whether logged on or not):
+```powershell
+nssm install OrientPaddleOcr "C:\path\to\.venv\Scripts\python.exe" "-m uvicorn app:app --host 100.x.y.z --port 8099"
+nssm set OrientPaddleOcr AppDirectory "C:\path\to\tools\paddle-ocr-service"
+nssm start OrientPaddleOcr
+```
+
+## Point the server at it
+In the API (and Workers) `appsettings.json`, enable the `PaddleOcr` section:
+```json
+"PaddleOcr": {
+  "BaseUrl": "http://100.x.y.z:8099",
+  "Enabled": true,
+  "TimeoutSeconds": 8,
+  "RequireHttps": false,
+  "FallbackOnLowConfidence": true,
+  "FallbackConfidenceThreshold": 0.5
+}
+```
+Leave `Enabled: false` (or omit the section) to keep the current Ollama-only behaviour. When enabled, the server tries
+PaddleOCR first and falls back to the existing `Ollama` endpoint(s) exactly as before. Put a TLS reverse proxy in front
+and set `RequireHttps: true` once the images would otherwise cross the network in clear text (same rule as Ollama).
+
+## Notes on accuracy
+This tier is tuned to be fast and to **know when it is unsure** — a weak or empty read returns low confidence so the
+server hands the photo to the deep Ollama model. The authoritative pass still runs in verification, where a read that
+matches the fleet master is auto-corrected regardless of which tier produced it.

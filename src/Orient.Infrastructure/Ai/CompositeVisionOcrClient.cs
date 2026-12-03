@@ -12,7 +12,8 @@ namespace Orient.Infrastructure.Ai;
 public sealed class CompositeVisionOcrClient(
     IVisionOcrClient primary,
     IVisionOcrClient? fallback,
-    OllamaOptions primaryOptions,
+    bool fallbackOnLowConfidence,
+    double fallbackConfidenceThreshold,
     ILogger<CompositeVisionOcrClient> logger) : IVisionOcrClient
 {
     public async Task<bool> IsAvailableAsync(CancellationToken ct = default)
@@ -24,8 +25,8 @@ public sealed class CompositeVisionOcrClient(
         if (fallback is null) return r;
 
         var primaryDown = IsUnavailable(r);
-        var lowConfidence = primaryOptions.FallbackOnLowConfidence && r.Success
-            && r.Confidence is { } c && c < primaryOptions.FallbackConfidenceThreshold;
+        var lowConfidence = fallbackOnLowConfidence && r.Success
+            && r.Confidence is { } c && c < fallbackConfidenceThreshold;
         if (!primaryDown && !lowConfidence) return r;
 
         logger.LogInformation("Primary server OCR {Reason}; using the fallback model for {Kind}.",

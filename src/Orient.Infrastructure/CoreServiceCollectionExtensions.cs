@@ -21,6 +21,7 @@ public static class CoreServiceCollectionExtensions
         services.Configure<DatabaseOptions>(configuration.GetSection(DatabaseOptions.Section));
         services.Configure<EvidenceStorageOptions>(configuration.GetSection(EvidenceStorageOptions.Section));
         services.Configure<OllamaOptions>(configuration.GetSection(OllamaOptions.Section));
+        services.Configure<PaddleOcrOptions>(configuration.GetSection(PaddleOcrOptions.Section));
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.Section));
         services.Configure<AccessOptions>(configuration.GetSection(AccessOptions.Section));
         services.Configure<PushOptions>(configuration.GetSection(PushOptions.Section));
@@ -59,6 +60,14 @@ public static class CoreServiceCollectionExtensions
         services.AddHttpClient(OllamaClientNames.Primary, (_, http) => ConfigureOllamaClient(http, primaryOllama));
         if (fallbackOllama is not null)
             services.AddHttpClient(OllamaClientNames.Fallback, (_, http) => ConfigureOllamaClient(http, fallbackOllama));
+
+        // Optional fast tier: PaddleOCR (tools/paddle-ocr-service). When enabled it becomes the first server tier and the
+        // Ollama composite is its fallback (on an outage, or on a low-confidence fast read). Disabled ⇒ Ollama-only.
+        var paddle = configuration.GetSection(PaddleOcrOptions.Section).Get<PaddleOcrOptions>() ?? new PaddleOcrOptions();
+        var paddleEnabled = paddle.Enabled && !string.IsNullOrWhiteSpace(paddle.BaseUrl);
+        if (paddleEnabled)
+            services.AddHttpClient(OllamaClientNames.Paddle, (_, http) => ConfigurePaddleClient(http, paddle));
+
         services.AddSingleton<Ai.IVisionOcrClient>(sp =>
         {
             var httpFactory = sp.GetRequiredService<IHttpClientFactory>();
@@ -66,7 +75,16 @@ public static class CoreServiceCollectionExtensions
                 Options.Create(primaryOllama), sp.GetRequiredService<ILogger<Ai.OllamaVisionClient>>());
             var fallback = fallbackOllama is null ? null : new Ai.OllamaVisionClient(httpFactory.CreateClient(OllamaClientNames.Fallback),
                 Options.Create(fallbackOllama), sp.GetRequiredService<ILogger<Ai.OllamaVisionClient>>());
-            return new Ai.CompositeVisionOcrClient(primary, fallback, primaryOllama, sp.GetRequiredService<ILogger<Ai.CompositeVisionOcrClient>>());
+            Ai.IVisionOcrClient ollama = new Ai.CompositeVisionOcrClient(primary, fallback,
+                primaryOllama.FallbackOnLowConfidence, primaryOllama.FallbackConfidenceThreshold,
+                sp.GetRequiredService<ILogger<Ai.CompositeVisionOcrClient>>());
+            if (!paddleEnabled) return ollama;
+
+            var paddleClient = new Ai.PaddleOcrVisionClient(httpFactory.CreateClient(OllamaClientNames.Paddle),
+                Options.Create(paddle), sp.GetRequiredService<ILogger<Ai.PaddleOcrVisionClient>>());
+            return new Ai.CompositeVisionOcrClient(paddleClient, ollama,
+                paddle.FallbackOnLowConfidence, paddle.FallbackConfidenceThreshold,
+                sp.GetRequiredService<ILogger<Ai.CompositeVisionOcrClient>>());
         });
         return services;
     }
@@ -93,6 +111,7 @@ public static class CoreServiceCollectionExtensions
     {
         public const string Primary = "ollama-primary";
         public const string Fallback = "ollama-fallback";
+        public const string Paddle = "paddle-ocr";
     }
 
     private static bool HasFallback(OllamaOptions? f) => f is { Enabled: true } && !string.IsNullOrWhiteSpace(f.BaseUrl);
@@ -100,6 +119,14 @@ public static class CoreServiceCollectionExtensions
     private static void ConfigureOllamaClient(System.Net.Http.HttpClient http, OllamaOptions o)
     {
         http.Timeout = TimeSpan.FromSeconds(Math.Max(10, o.TimeoutSeconds));
+        if (!string.IsNullOrWhiteSpace(o.ApiKey))
+            http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", o.ApiKey);
+    }
+
+    private static void ConfigurePaddleClient(System.Net.Http.HttpClient http, PaddleOcrOptions o)
+    {
+        // The fast tier must stay fast: a tight timeout so a stalled service fails over to Ollama quickly.
+        http.Timeout = TimeSpan.FromSeconds(Math.Clamp(o.TimeoutSeconds, 2, 30));
         if (!string.IsNullOrWhiteSpace(o.ApiKey))
             http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", o.ApiKey);
     }
