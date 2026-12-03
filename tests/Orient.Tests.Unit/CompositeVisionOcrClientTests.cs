@@ -84,4 +84,48 @@ public class CompositeVisionOcrClientTests
         Assert.Equal("FB", on.VehicleNumber);
         Assert.Equal(1, fb2.Calls);
     }
+
+    // The two-PaddleOCR topology the DI builds: fastTier = (VM, office) availability-only; whole = (fastTier, Ollama) low-conf.
+    private static CompositeVisionOcrClient TwoPaddle(IVisionOcrClient vm, IVisionOcrClient office, IVisionOcrClient ollama)
+    {
+        var fastTier = Make(vm, office, lowConfFailover: false);
+        return Make(fastTier, ollama, lowConfFailover: true, threshold: 0.5);
+    }
+
+    [Fact]
+    public async Task Vm_down_uses_the_office_standby_not_ollama()
+    {
+        var vm = new FakeVision(new VisionOcrResult { Success = false, Error = "HTTP 503" }, available: false);
+        var office = new FakeVision(new VisionOcrResult { Success = true, VehicleNumber = "OFFICE", Confidence = 0.9 });
+        var ollama = new FakeVision(new VisionOcrResult { Success = true, VehicleNumber = "OLLAMA", Confidence = 0.9 });
+        var r = await Read(TwoPaddle(vm, office, ollama));
+        Assert.Equal("OFFICE", r.VehicleNumber);
+        Assert.Equal(1, office.Calls);
+        Assert.Equal(0, ollama.Calls);
+    }
+
+    [Fact]
+    public async Task Vm_low_confidence_skips_the_office_standby_and_goes_to_ollama()
+    {
+        // Same model on the office box would give the same weak read, so a low-confidence VM read must NOT try it.
+        var vm = new FakeVision(new VisionOcrResult { Success = true, VehicleNumber = "WEAK", Confidence = 0.2 });
+        var office = new FakeVision(new VisionOcrResult { Success = true, VehicleNumber = "OFFICE", Confidence = 0.9 });
+        var ollama = new FakeVision(new VisionOcrResult { Success = true, VehicleNumber = "OLLAMA", Confidence = 0.95 });
+        var r = await Read(TwoPaddle(vm, office, ollama));
+        Assert.Equal("OLLAMA", r.VehicleNumber);
+        Assert.Equal(0, office.Calls);
+        Assert.Equal(1, ollama.Calls);
+    }
+
+    [Fact]
+    public async Task Vm_confident_read_stops_at_the_fast_tier()
+    {
+        var vm = new FakeVision(new VisionOcrResult { Success = true, VehicleNumber = "VM", Confidence = 0.95 });
+        var office = new FakeVision(new VisionOcrResult { Success = true, VehicleNumber = "OFFICE", Confidence = 0.9 });
+        var ollama = new FakeVision(new VisionOcrResult { Success = true, VehicleNumber = "OLLAMA", Confidence = 0.9 });
+        var r = await Read(TwoPaddle(vm, office, ollama));
+        Assert.Equal("VM", r.VehicleNumber);
+        Assert.Equal(0, office.Calls);
+        Assert.Equal(0, ollama.Calls);
+    }
 }

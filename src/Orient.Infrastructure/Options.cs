@@ -76,6 +76,14 @@ public sealed class PaddleOcrOptions
     public bool FallbackOnLowConfidence { get; set; } = true;
     public double FallbackConfidenceThreshold { get; set; } = 0.5;
 
+    /// <summary>
+    /// Optional second PaddleOCR endpoint (the standby box, e.g. the office OCR PC when the primary runs on the VM).
+    /// The primary and this are the SAME model, so this is used ONLY when the primary is DOWN — never on a low-confidence
+    /// read, which escalates straight to Ollama instead (retrying an identical model gives an identical weak answer).
+    /// Bound from "PaddleOcr:Fallback"; leave null/Enabled=false for a single endpoint.
+    /// </summary>
+    public PaddleOcrOptions? Fallback { get; set; }
+
     /// <summary>True when images would cross the network unencrypted.</summary>
     public bool IsInsecureTransport() =>
         Uri.TryCreate(BaseUrl, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttp && !u.IsLoopback;

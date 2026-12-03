@@ -62,29 +62,46 @@ public static class CoreServiceCollectionExtensions
             services.AddHttpClient(OllamaClientNames.Fallback, (_, http) => ConfigureOllamaClient(http, fallbackOllama));
 
         // Optional fast tier: PaddleOCR (tools/paddle-ocr-service). When enabled it becomes the first server tier and the
-        // Ollama composite is its fallback (on an outage, or on a low-confidence fast read). Disabled ⇒ Ollama-only.
+        // Ollama composite is its fallback (on an outage, or on a low-confidence fast read). A second PaddleOCR endpoint
+        // ("PaddleOcr:Fallback", e.g. the office box when the primary runs on the VM) is a standby for the SAME model, so
+        // it is used only when the primary PaddleOCR is DOWN — a low-confidence read skips it and escalates to Ollama.
+        // Full chain when all are set: VM-Paddle → (down) Office-Paddle → (down or low-confidence) Ollama. Disabled ⇒ Ollama-only.
         var paddle = configuration.GetSection(PaddleOcrOptions.Section).Get<PaddleOcrOptions>() ?? new PaddleOcrOptions();
         var paddleEnabled = paddle.Enabled && !string.IsNullOrWhiteSpace(paddle.BaseUrl);
+        var paddleStandby = paddleEnabled && HasPaddleFallback(paddle.Fallback) ? paddle.Fallback : null;
         if (paddleEnabled)
             services.AddHttpClient(OllamaClientNames.Paddle, (_, http) => ConfigurePaddleClient(http, paddle));
+        if (paddleStandby is not null)
+            services.AddHttpClient(OllamaClientNames.PaddleStandby, (_, http) => ConfigurePaddleClient(http, paddleStandby));
 
         services.AddSingleton<Ai.IVisionOcrClient>(sp =>
         {
             var httpFactory = sp.GetRequiredService<IHttpClientFactory>();
+            var compositeLog = sp.GetRequiredService<ILogger<Ai.CompositeVisionOcrClient>>();
+            var paddleLog = sp.GetRequiredService<ILogger<Ai.PaddleOcrVisionClient>>();
             var primary = new Ai.OllamaVisionClient(httpFactory.CreateClient(OllamaClientNames.Primary),
                 Options.Create(primaryOllama), sp.GetRequiredService<ILogger<Ai.OllamaVisionClient>>());
             var fallback = fallbackOllama is null ? null : new Ai.OllamaVisionClient(httpFactory.CreateClient(OllamaClientNames.Fallback),
                 Options.Create(fallbackOllama), sp.GetRequiredService<ILogger<Ai.OllamaVisionClient>>());
             Ai.IVisionOcrClient ollama = new Ai.CompositeVisionOcrClient(primary, fallback,
-                primaryOllama.FallbackOnLowConfidence, primaryOllama.FallbackConfidenceThreshold,
-                sp.GetRequiredService<ILogger<Ai.CompositeVisionOcrClient>>());
+                primaryOllama.FallbackOnLowConfidence, primaryOllama.FallbackConfidenceThreshold, compositeLog);
             if (!paddleEnabled) return ollama;
 
-            var paddleClient = new Ai.PaddleOcrVisionClient(httpFactory.CreateClient(OllamaClientNames.Paddle),
-                Options.Create(paddle), sp.GetRequiredService<ILogger<Ai.PaddleOcrVisionClient>>());
-            return new Ai.CompositeVisionOcrClient(paddleClient, ollama,
-                paddle.FallbackOnLowConfidence, paddle.FallbackConfidenceThreshold,
-                sp.GetRequiredService<ILogger<Ai.CompositeVisionOcrClient>>());
+            var vmPaddle = new Ai.PaddleOcrVisionClient(httpFactory.CreateClient(OllamaClientNames.Paddle),
+                Options.Create(paddle), paddleLog);
+            // Fast tier: the two PaddleOCR boxes, failing over VM→office ONLY on an outage (fallbackOnLowConfidence:false),
+            // since they run the same model. With no standby the fast tier is just the VM PaddleOCR.
+            Ai.IVisionOcrClient fastTier = vmPaddle;
+            if (paddleStandby is not null)
+            {
+                var officePaddle = new Ai.PaddleOcrVisionClient(httpFactory.CreateClient(OllamaClientNames.PaddleStandby),
+                    Options.Create(paddleStandby), paddleLog);
+                fastTier = new Ai.CompositeVisionOcrClient(vmPaddle, officePaddle,
+                    fallbackOnLowConfidence: false, fallbackConfidenceThreshold: 0, compositeLog);
+            }
+            // Escalate the whole fast tier to Ollama when it is down OR reads with low confidence.
+            return new Ai.CompositeVisionOcrClient(fastTier, ollama,
+                paddle.FallbackOnLowConfidence, paddle.FallbackConfidenceThreshold, compositeLog);
         });
         return services;
     }
@@ -112,9 +129,11 @@ public static class CoreServiceCollectionExtensions
         public const string Primary = "ollama-primary";
         public const string Fallback = "ollama-fallback";
         public const string Paddle = "paddle-ocr";
+        public const string PaddleStandby = "paddle-ocr-standby";
     }
 
     private static bool HasFallback(OllamaOptions? f) => f is { Enabled: true } && !string.IsNullOrWhiteSpace(f.BaseUrl);
+    private static bool HasPaddleFallback(PaddleOcrOptions? f) => f is { Enabled: true } && !string.IsNullOrWhiteSpace(f.BaseUrl);
 
     private static void ConfigureOllamaClient(System.Net.Http.HttpClient http, OllamaOptions o)
     {

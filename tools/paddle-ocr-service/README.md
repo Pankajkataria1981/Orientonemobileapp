@@ -52,7 +52,7 @@ nssm start OrientPaddleOcr
 ```
 
 ## Point the server at it
-In the API (and Workers) `appsettings.json`, enable the `PaddleOcr` section:
+In the API (and Workers) `appsettings.json`, enable the `PaddleOcr` section. One endpoint:
 ```json
 "PaddleOcr": {
   "BaseUrl": "http://100.x.y.z:8099",
@@ -63,8 +63,30 @@ In the API (and Workers) `appsettings.json`, enable the `PaddleOcr` section:
   "FallbackConfidenceThreshold": 0.5
 }
 ```
-Leave `Enabled: false` (or omit the section) to keep the current Ollama-only behaviour. When enabled, the server tries
-PaddleOCR first and falls back to the existing `Ollama` endpoint(s) exactly as before. Put a TLS reverse proxy in front
+
+### Two endpoints (VM primary + office standby)
+Run one PaddleOCR on the **VM** (fastest — same box as the API, no Tailscale hop) and one on the **office box** as a
+standby, and add a `Fallback`:
+```json
+"PaddleOcr": {
+  "BaseUrl": "http://localhost:8099",            // VM PaddleOCR (primary, fast)
+  "Enabled": true,
+  "TimeoutSeconds": 8,
+  "FallbackOnLowConfidence": true,
+  "FallbackConfidenceThreshold": 0.5,
+  "Fallback": {                                    // office PaddleOCR (standby)
+    "BaseUrl": "http://100.x.y.z:8099",
+    "Enabled": true,
+    "TimeoutSeconds": 8
+  }
+}
+```
+Resulting chain: **VM PaddleOCR → (only if it is DOWN) office PaddleOCR → (down or low-confidence) Ollama**. The two
+PaddleOCR boxes run the same model, so the office one is a pure availability standby — a *low-confidence* read from the
+VM skips it and goes straight to Ollama (retrying the same model would give the same weak answer). The phone's ML Kit is
+still tier 1; this is tiers 2–3; Ollama is the deep tier 4.
+
+Leave `Enabled: false` (or omit the section) to keep the current Ollama-only behaviour. Put a TLS reverse proxy in front
 and set `RequireHttps: true` once the images would otherwise cross the network in clear text (same rule as Ollama).
 
 ## Notes on accuracy
