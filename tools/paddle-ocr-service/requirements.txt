@@ -6,4 +6,4 @@ python-multipart==0.0.20
 pillow==11.1.0
 numpy==1.26.4
 paddleocr==2.7.3
-paddlepaddle==2.6.1
+paddlepaddle==2.6.2
