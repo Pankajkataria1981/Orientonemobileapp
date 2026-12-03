@@ -126,6 +126,66 @@ public class PlateParserTests
         var fleet = new HashSet<string> { "DL10CK2977" };
         Assert.Equal("DL10CK2977", PlateParser.Parse(new[] { new OcrLine("DL10CK2977", 0.95, Top: 40) }, fleetPlates: fleet).Best?.Value);
     }
+
+    [Fact]
+    public void Reads_two_line_motorcycle_plate_like_DL3SFU1022()
+    {
+        // Reported bike misread: the full plate "DL3S" over "FU1022" was collapsed to the 6-char bottom fragment
+        // ("TU1022"). With both lines positioned, the joined full plate (10 chars) must win over any short fragment.
+        var lines = new[] { new OcrLine("DL3S", 0.9, Top: 10), new OcrLine("FU1022", 0.9, Top: 100) };
+        Assert.Equal("DL3SFU1022", PlateParser.Parse(lines).Best?.Value);
+    }
+
+    [Fact]
+    public void Prefers_full_plate_over_short_fragment_when_both_are_valid()
+    {
+        // A loose bottom-line fragment on its own ("FU1022") is a valid-looking short plate; the stacked full read must
+        // still be chosen so a scooter plate is not silently saved as its last group only.
+        var lines = new[] { new OcrLine("DL3S", 0.9, Top: 10), new OcrLine("FU1022", 0.9, Top: 100) };
+        var r = PlateParser.Parse(lines);
+        Assert.Equal("DL3SFU1022", r.Best?.Value);
+        Assert.True(r.Best!.Value.Length > "FU1022".Length);
+    }
+}
+
+/// <summary>
+/// Receipt OCR. Regression for the bill that read its station as the fuel-type line ("Fuel :E20 PETROL") and failed
+/// to read the bill number: the station must resolve to the brand/outlet, never a receipt field line.
+/// </summary>
+public class ReceiptParserTests
+{
+    private static ReceiptReading Parse(params string[] lines)
+        => ReceiptParser.Parse(lines.Select(t => new OcrLine(t, 0.9)).ToArray());
+
+    [Fact]
+    public void Station_is_the_brand_not_the_fuel_type_line()
+    {
+        var r = Parse("IndianOil", "Indane Service Station", "Fuel :E20 PETROL", "Total Amount: 1005.00");
+        Assert.Equal("IndianOil", r.StationName);
+        Assert.NotEqual("Fuel :E20 PETROL", r.StationName);
+    }
+
+    [Fact]
+    public void Station_fallback_skips_field_label_lines()
+    {
+        // No brand keyword present: the fallback must skip the fuel-type / amount field lines and pick the outlet name.
+        var r = Parse("Fuel :E20 PETROL", "Total: 500.00", "Krishna Fuels Pvt Ltd");
+        Assert.Equal("Krishna Fuels Pvt Ltd", r.StationName);
+    }
+
+    [Fact]
+    public void Bill_number_is_read_from_a_labelled_line()
+    {
+        var r = Parse("IndianOil", "Bill No : 916021", "Total Amount: 1005.00");
+        Assert.Equal("916021", r.BillNumber?.Value);
+    }
+
+    [Fact]
+    public void Total_amount_is_read()
+    {
+        var r = Parse("IndianOil", "Fuel :E20 PETROL", "Total Amount: 1005.00");
+        Assert.Equal("1005.00", r.Amount?.Value);
+    }
 }
 
 /// <summary>Low-confidence OCR must be shown as a hint but not auto-accepted (MinimumOCRConfidence contract).</summary>

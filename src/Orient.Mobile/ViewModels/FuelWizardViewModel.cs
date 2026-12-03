@@ -284,7 +284,11 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
                 }
             }
             Revalidate();
-            if (!await ShouldRetakeAsync(Plate.HasDetected, Plate.LowConfidence, inconsistent: false)) return;
+            // A plate that resolves to a real vehicle in the master (assigned or active fleet) is strong confirmation the
+            // read is right — don't nag for a retake just because the raw OCR confidence was low.
+            var plateNorm = Orient.Domain.VehicleNumber.Normalize(Plate.Value);
+            var plateInMaster = !string.IsNullOrEmpty(plateNorm) && (_vehicleIndex.ContainsKey(plateNorm) || _fleetPlates.Contains(plateNorm));
+            if (!await ShouldRetakeAsync(Plate.HasDetected, Plate.LowConfidence && !plateInMaster, inconsistent: false)) return;
         }
     });
 

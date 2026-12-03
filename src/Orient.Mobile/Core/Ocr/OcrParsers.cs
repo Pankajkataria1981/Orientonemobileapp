@@ -320,7 +320,14 @@ public static class ReceiptParser
     private static readonly Regex BillNo = new(@"(?:BILL|INVOICE|INV|RECEIPT|RCPT|TXN|TRANS(?:ACTION)?|MEMO|SL)\s*(?:NO|NUMBER|#|ID)?\s*[:\.\-#]?\s*([A-Z0-9][A-Z0-9\-/]{2,20})", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private static readonly Regex DateRx = new(@"\b(\d{1,2})[\-/\.](\d{1,2})[\-/\.](\d{2,4})\b|\b(\d{4})[\-/\.](\d{1,2})[\-/\.](\d{1,2})\b", RegexOptions.Compiled);
     private static readonly Regex AmountRx = new(@"(\d{1,6}[\.,]\d{2})|(\d{2,6})", RegexOptions.Compiled);
-    private static readonly string[] StationWords = { "PETROL", "FUEL", "FILLING", "SERVICE STATION", "INDIAN OIL", "IOCL", "BPCL", "BHARAT PETROLEUM", "HPCL", "HINDUSTAN PETROLEUM", "NAYARA", "JIO-BP", "SHELL", "CNG", "IGL", "MGL" };
+    // Brand / station-type words only. Deliberately NOT bare "FUEL"/"PETROL"/"CNG": those appear on a fuel-TYPE line
+    // (e.g. "Fuel :E20 PETROL") and would be mistaken for the station name. No-space variants cover OCR that drops the
+    // space ("IndianOil").
+    private static readonly string[] StationWords = { "FILLING STATION", "SERVICE STATION", "PETROL PUMP", "INDIAN OIL", "INDIANOIL",
+        "IOCL", "BPCL", "BHARAT PETROLEUM", "BHARATPETROLEUM", "HPCL", "HINDUSTAN PETROLEUM", "HINDUSTANPETROLEUM",
+        "NAYARA", "JIO-BP", "JIOBP", "RELIANCE", "ESSAR", "SHELL", "IGL", "MGL" };
+    // Lines that are receipt fields, never the station name (used to skip them in the station fallback).
+    private static readonly Regex FieldLabelLine = new(@"^\s*(BILL|TRN|TXN|ATND|RECEIPT|VEHI|MOB|DATE|TIME|FP|NOZ|NOZL|FUEL|PRESET|RATE|SALE|VOL|AMOUNT|AMT|QTY|QUANT|NET|TOTAL|GST|TIN|PRICE)\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     public static ReceiptReading Parse(IReadOnlyList<OcrLine> lines, DateTime? referenceLocalDate = null)
     {
@@ -361,7 +368,10 @@ public static class ReceiptParser
                 }
             }
         }
-        station ??= lines.FirstOrDefault(l => l.Text.Trim().Length >= 4 && l.Text.Any(char.IsLetter))?.Text.Trim();
+        // Fallback: the station is usually at the top of the bill — take the first substantial line that is not a field
+        // label (so "Fuel :E20 PETROL", "Bill No:…", amounts etc. are never picked as the station).
+        station ??= lines.Select(l => l.Text.Trim())
+            .FirstOrDefault(t => t.Length >= 4 && t.Any(char.IsLetter) && !FieldLabelLine.IsMatch(t));
         return new ReceiptReading(bill, date, dateText, amount, station);
     }
 
