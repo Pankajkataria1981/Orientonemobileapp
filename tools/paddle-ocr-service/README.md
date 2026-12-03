@@ -44,10 +44,25 @@ Bind to the Tailscale IP instead of `0.0.0.0` to keep it off other interfaces, e
 `SelfieCheck` is **not** handled here (it counts faces, not text) — the server keeps sending that to Ollama.
 
 ### Run it as a background service
-Use NSSM (or Task Scheduler "At startup", run whether logged on or not):
+
+**Built-in, no download — Task Scheduler at startup as SYSTEM** (recommended):
 ```powershell
-nssm install OrientPaddleOcr "C:\path\to\.venv\Scripts\python.exe" "-m uvicorn app:app --host 100.x.y.z --port 8099"
-nssm set OrientPaddleOcr AppDirectory "C:\path\to\tools\paddle-ocr-service"
+$py  = "C:\OrientApps\paddle-ocr\.venv\Scripts\python.exe"
+$dir = "C:\OrientApps\paddle-ocr"
+$action    = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c `"$py -m uvicorn app:app --host 127.0.0.1 --port 8099 >> $dir\service.log 2>&1`"" -WorkingDirectory $dir
+$trigger   = New-ScheduledTaskTrigger -AtStartup
+$principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
+$settings  = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
+Register-ScheduledTask -TaskName "OrientPaddleOcr" -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force
+Start-ScheduledTask -TaskName "OrientPaddleOcr"
+```
+The first start as SYSTEM re-downloads the ~15 MB models under the SYSTEM profile; output goes to `service.log`. On the
+office standby, change `--host 127.0.0.1` to the box's Tailscale IP.
+
+**Alternative — NSSM** (a third-party download from nssm.org):
+```powershell
+nssm install OrientPaddleOcr "C:\OrientApps\paddle-ocr\.venv\Scripts\python.exe" "-m uvicorn app:app --host 127.0.0.1 --port 8099"
+nssm set OrientPaddleOcr AppDirectory "C:\OrientApps\paddle-ocr"
 nssm start OrientPaddleOcr
 ```
 
