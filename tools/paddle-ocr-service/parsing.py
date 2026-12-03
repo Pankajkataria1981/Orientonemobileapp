@@ -1,0 +1,169 @@
+"""
+Parsing of recognised OCR lines into the structured JSON the OrientOne server expects. Kept free of any PaddleOCR /
+heavy imports so it can be unit-tested on its own (see test_parsing.py). app.py runs PaddleOCR, builds the Line list,
+and dispatches here via PARSERS.
+"""
+from __future__ import annotations
+
+import re
+from typing import Optional
+
+
+class Line:
+    """A recognised text line: text, confidence (0..1), and the top/left of its bounding box in the image."""
+    __slots__ = ("text", "conf", "top", "left")
+
+    def __init__(self, text: str, conf: float, top: float = 0.0, left: float = 0.0):
+        self.text, self.conf, self.top, self.left = text, conf, top, left
+
+
+# ---------------------------------------------------------------- number plate
+
+_PLATE_SHAPE = re.compile(r"^([A-Z]{2})(\d{1,2})([A-Z]{0,3})(\d{1,4})$")
+
+
+def _norm_plate(s: str) -> str:
+    return re.sub(r"[^A-Z0-9]", "", s.upper())
+
+
+def parse_plate(lines: list[Line]) -> dict:
+    # Normalised plate fragments (drop the "IND" country row; keep anything that could be part of a plate).
+    frags: list[tuple[str, float]] = []
+    for l in lines:
+        norm = _norm_plate(l.text.replace("IND", ""))
+        if 1 <= len(norm) <= 10:
+            frags.append((norm, l.conf))
+
+    # Candidates: each fragment alone; EVERY ordered pair joined (a two-line plate, even when background text sits
+    # between the two rows in reading order, or the photo is rotated so the rows aren't vertically adjacent); and the
+    # whole set joined in reading order. Only the correct pairing forms a valid plate, so wrong joins fall out on shape.
+    cands: list[tuple[str, float]] = list(frags)
+    n = len(frags)
+    for i in range(n):
+        for j in range(n):
+            if i != j:
+                cands.append((frags[i][0] + frags[j][0], min(frags[i][1], frags[j][1])))
+    if n > 1:
+        cands.append(("".join(f[0] for f in frags), min(f[1] for f in frags)))
+
+    best: Optional[str] = None
+    best_conf = 0.0
+    for norm, conf in cands:
+        if not (6 <= len(norm) <= 11):
+            continue
+        if _PLATE_SHAPE.match(norm):
+            # Prefer a longer valid plate (a full stacked read beats a short bottom-line fragment).
+            if best is None or len(norm) > len(best) or (len(norm) == len(best) and conf > best_conf):
+                best, best_conf = norm, conf
+    if best is None:
+        return {"vehicle_number": None, "confidence": 0.0}
+
+    # Honest confidence: an Indian plate is normally 9-10 chars. A short result (<8) while more than one fragment was
+    # recognised is very likely a PARTIAL read (a row was missed or couldn't be joined) — return low confidence so the
+    # server escalates to the deep Ollama model instead of saving a confident-but-wrong fragment.
+    conf = best_conf
+    if len(best) < 8 and n >= 2:
+        conf = min(conf, 0.35)
+    return {"vehicle_number": best, "confidence": round(conf, 3)}
+
+
+# ---------------------------------------------------------------- odometer
+
+def parse_odometer(lines: list[Line]) -> dict:
+    best: Optional[str] = None
+    best_conf = 0.0
+    for l in lines:
+        if "TRIP" in l.text.upper():  # trip meter is not the total odometer
+            continue
+        for m in re.finditer(r"\d[\d,\. ]{1,8}\d|\d", l.text):
+            digits = re.sub(r"[^\d]", "", m.group())  # a space/comma is digit grouping, not a decimal
+            if 3 <= len(digits) <= 7 and (best is None or len(digits) > len(best)):
+                best, best_conf = digits, l.conf
+    if best is None:
+        return {"odometer_km": None, "confidence": 0.0}
+    return {"odometer_km": int(best), "confidence": round(best_conf, 3)}
+
+
+# ---------------------------------------------------------------- pump display
+
+def _decimals(text: str) -> list[float]:
+    out = []
+    for m in re.finditer(r"\d{1,6}(?:[\.,]\d{1,3})?", text):
+        try:
+            out.append(float(m.group().replace(",", ".")))
+        except ValueError:
+            pass
+    return out
+
+
+def parse_pump(lines: list[Line]) -> dict:
+    rate = qty = amount = None
+    conf = max((l.conf for l in lines), default=0.0)
+    nums = [v for l in lines for v in _decimals(l.text)]
+    if nums:
+        # Rate: a realistic Indian fuel price per unit. Amount: the largest money value. Quantity: a mid value < 200.
+        rate = next((v for v in sorted(nums) if 40 <= v <= 320), None)
+        amount = max(nums) if max(nums) >= 10 else None
+        qty = next((v for v in sorted(nums) if v < 200 and v not in (rate, amount)), None)
+    return {"rate": rate, "quantity": qty, "amount": amount,
+            "photo_of_a_screen_or_printout": None, "confidence": round(conf, 3)}
+
+
+# ---------------------------------------------------------------- receipt
+
+_BILL = re.compile(r"(?:BILL|INVOICE|INV|RECEIPT|RCPT|TXN|TRANS(?:ACTION)?|MEMO)\s*(?:NO|NUMBER|#|ID)?\s*[:\.\-#]?\s*([A-Z0-9][A-Z0-9\-/]{2,20})", re.I)
+_DATE = re.compile(r"\b(\d{1,2})[\-/\.](\d{1,2})[\-/\.](\d{2,4})\b|\b(\d{4})[\-/\.](\d{1,2})[\-/\.](\d{1,2})\b")
+_STATION_WORDS = ("FILLING STATION", "SERVICE STATION", "PETROL PUMP", "INDIAN OIL", "INDIANOIL", "IOCL", "BPCL",
+                  "BHARAT PETROLEUM", "HPCL", "HINDUSTAN PETROLEUM", "NAYARA", "JIO-BP", "JIOBP", "RELIANCE",
+                  "ESSAR", "SHELL", "IGL", "MGL")
+_FIELD_LABEL = re.compile(r"^\s*(BILL|TRN|TXN|ATND|RECEIPT|VEHI|MOB|DATE|TIME|FP|NOZ|NOZL|FUEL|PRESET|RATE|SALE|VOL|AMOUNT|AMT|QTY|QUANT|NET|TOTAL|GST|TIN|PRICE)\b", re.I)
+
+
+def _to_iso(m: "re.Match") -> Optional[str]:
+    try:
+        if m.group(1):
+            d, mth, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+            if y < 100:
+                y += 2000
+        else:
+            y, mth, d = int(m.group(4)), int(m.group(5)), int(m.group(6))
+        if 1 <= mth <= 12 and 1 <= d <= 31:
+            return f"{y:04d}-{mth:02d}-{d:02d}"
+    except (ValueError, TypeError):
+        pass
+    return None
+
+
+def parse_receipt(lines: list[Line]) -> dict:
+    bill = date = station = None
+    amount = None
+    conf = max((l.conf for l in lines), default=0.0)
+    for l in lines:
+        up = l.text.upper()
+        if bill is None:
+            bm = _BILL.search(up)
+            if bm and any(c.isdigit() for c in bm.group(1)):
+                bill = bm.group(1).strip()
+        if date is None:
+            dm = _DATE.search(up)
+            if dm:
+                date = _to_iso(dm)
+        if station is None and any(w in up for w in _STATION_WORDS):
+            station = l.text.strip()
+        if re.search(r"TOTAL|AMOUNT|AMT|NET|PAYABLE|RS|INR|SALE", up):
+            for v in _decimals(l.text):
+                if (amount is None or v > amount) and v < 1_000_000:
+                    amount = v
+    if station is None:
+        station = next((l.text.strip() for l in lines
+                        if len(l.text.strip()) >= 4 and any(c.isalpha() for c in l.text) and not _FIELD_LABEL.match(l.text.strip())), None)
+    return {"bill_number": bill, "bill_date": date, "station_name": station,
+            "vehicle_number": None, "rate": None, "quantity": None, "amount": amount, "confidence": round(conf, 3)}
+
+
+PARSERS = {
+    "NUMBERPLATE": parse_plate,
+    "ODOMETER": parse_odometer,
+    "PUMPDISPLAY": parse_pump,
+    "RECEIPT": parse_receipt,
+}
