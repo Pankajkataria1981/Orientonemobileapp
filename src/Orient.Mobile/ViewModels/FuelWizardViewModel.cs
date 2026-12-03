@@ -250,24 +250,38 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
             if (r == null) return;
             _draft.PlatePhoto = r;
             PlatePhoto = r.Jpeg;
+            var minConf = _settings.Current.MinOcrConfidence;
 
-            // Accurate path: the server vision model reads the plate, then the fleet matcher snaps it to a real registration.
-            var server = await ReadServerAsync(ServerOcrKind.NumberPlate, r.OcrJpeg);
-            if (server?.VehicleNumber is { Length: > 0 } plateText)
+            // Device-first: the on-device read is instant. When it resolves to a vehicle in the master (assigned to this
+            // driver, or any active fleet plate) we trust it and SKIP the server round-trip — this is the fast common case.
+            // The server is asked only when the device cannot read the plate, or reads one that is not in the master, and
+            // then with a short timeout so a slow OCR server never stalls capture. The authoritative server pass still runs
+            // later in verification (and auto-corrects the number to the fleet master).
+            var parsed = PlateParser.Parse(await ReadAsync(r.OcrJpeg), _vehicleIndex, _fleetPlates);
+            var deviceInMaster = parsed.Best is { } b && (parsed.MatchedVehicleId != null || _fleetPlates.Contains(b.Value));
+            if (deviceInMaster)
             {
-                var parsedS = PlateParser.Parse(new[] { new OcrLine(plateText, server.Confidence) }, _vehicleIndex, _fleetPlates);
-                var cand = parsedS.Best ?? new OcrCandidate(VehicleNumber.Normalize(plateText), plateText, server.Confidence);
-                Plate.SetFromOcr(cand, _settings.Current.MinOcrConfidence, OcrSource.Server);
+                Plate.SetFromOcr(parsed.Best, minConf);
                 OcrNotice = Plate.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
             }
             else
             {
-                // Offline / server unavailable: on-device OCR.
-                var lines = await ReadAsync(r.OcrJpeg);
-                var parsed = PlateParser.Parse(lines, _vehicleIndex, _fleetPlates);
-                Plate.SetFromOcr(parsed.Best, _settings.Current.MinOcrConfidence);
-                OcrNotice = !OcrEnabled ? LocalizationManager.T("Fuel_OcrUnavailable") : parsed.Best == null ? LocalizationManager.T("Fuel_OcrNothing")
-                    : Plate.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+                var server = await ReadServerAsync(ServerOcrKind.NumberPlate, r.OcrJpeg);
+                if (server?.VehicleNumber is { Length: > 0 } plateText)
+                {
+                    var parsedS = PlateParser.Parse(new[] { new OcrLine(plateText, server.Confidence) }, _vehicleIndex, _fleetPlates);
+                    var cand = parsedS.Best ?? new OcrCandidate(VehicleNumber.Normalize(plateText), plateText, server.Confidence);
+                    Plate.SetFromOcr(cand, minConf, OcrSource.Server);
+                    OcrNotice = Plate.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+                }
+                else
+                {
+                    // Neither a device-in-master read nor a server read: keep the device best (a valid plate that is just
+                    // not in the master) or leave the field empty for the driver to type.
+                    Plate.SetFromOcr(parsed.Best, minConf);
+                    OcrNotice = !OcrEnabled ? LocalizationManager.T("Fuel_OcrUnavailable") : parsed.Best == null ? LocalizationManager.T("Fuel_OcrNothing")
+                        : Plate.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+                }
             }
             Revalidate();
             if (!await ShouldRetakeAsync(Plate.HasDetected, Plate.LowConfidence, inconsistent: false)) return;
@@ -285,24 +299,34 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
             if (r == null) return;
             _draft.OdometerPhoto = r;
             OdometerPhoto = r.Jpeg;
+            var minConf = _settings.Current.MinOcrConfidence;
 
-            // Accurate path: server vision model reads the total-km odometer.
-            var server = await ReadServerAsync(ServerOcrKind.Odometer, r.OcrJpeg);
-            if (server?.Odometer is { } odo && odo > 0)
+            // Device-first: OdometerParser already skips a TRIP line and clock values and prefers the total-km (ODO)
+            // reading — including dual TRIP/ODO displays (bikes). Use that on-device reading when it is confident; only
+            // ask the server (short timeout) when the device could not read a plausible total.
+            var candidates = OdometerParser.Parse(await ReadAsync(r.OcrJpeg));
+            var deviceBest = _lastOdometer is long last ? candidates.FirstOrDefault(c => long.Parse(c.Value, CultureInfo.InvariantCulture) >= last) ?? candidates.FirstOrDefault()
+                                                        : candidates.FirstOrDefault();
+            if (deviceBest != null && Orient.Mobile.Core.OcrValueBuilder.ShouldPrefill(deviceBest.Confidence, minConf))
             {
-                var km = ((long)odo).ToString(CultureInfo.InvariantCulture);
-                Odometer.SetFromOcr(new OcrCandidate(km, km, server.Confidence), _settings.Current.MinOcrConfidence, OcrSource.Server);
-                OcrNotice = Odometer.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+                Odometer.SetFromOcr(deviceBest, minConf);
+                OcrNotice = null;
             }
             else
             {
-                var candidates = OdometerParser.Parse(await ReadAsync(r.OcrJpeg));
-                // Prefer a candidate consistent with the last known reading.
-                var best = _lastOdometer is long last ? candidates.FirstOrDefault(c => long.Parse(c.Value, CultureInfo.InvariantCulture) >= last) ?? candidates.FirstOrDefault()
-                                                      : candidates.FirstOrDefault();
-                Odometer.SetFromOcr(best, _settings.Current.MinOcrConfidence);
-                OcrNotice = !OcrEnabled ? LocalizationManager.T("Fuel_OcrUnavailable") : best == null ? LocalizationManager.T("Fuel_OcrNothing")
-                    : Odometer.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+                var server = await ReadServerAsync(ServerOcrKind.Odometer, r.OcrJpeg);
+                if (server?.Odometer is { } odo && odo > 0)
+                {
+                    var km = ((long)odo).ToString(CultureInfo.InvariantCulture);
+                    Odometer.SetFromOcr(new OcrCandidate(km, km, server.Confidence), minConf, OcrSource.Server);
+                    OcrNotice = Odometer.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+                }
+                else
+                {
+                    Odometer.SetFromOcr(deviceBest, minConf);
+                    OcrNotice = !OcrEnabled ? LocalizationManager.T("Fuel_OcrUnavailable") : deviceBest == null ? LocalizationManager.T("Fuel_OcrNothing")
+                        : Odometer.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+                }
             }
             Revalidate();
             // A reading below the last accepted odometer (rollback) is almost always a misread (e.g. a dropped digit) —
@@ -324,24 +348,37 @@ public sealed partial class FuelWizardViewModel : BaseViewModel
             PumpPhoto = r.Jpeg;
             var minConf = _settings.Current.MinOcrConfidence;
 
-            // Accurate path: server vision model reads rate / quantity / amount off the dispenser display.
-            var server = await ReadServerAsync(ServerOcrKind.PumpDisplay, r.OcrJpeg);
-            if (server != null && (server.Rate is > 0 || server.Quantity is > 0 || server.Amount is > 0))
+            // Device-first: use the on-device pump reading when it is self-consistent (rate × qty ≈ amount) or all three
+            // values were read; only ask the server (short timeout) when the device could not read the display. The
+            // printed receipt (server-read) still cross-checks and can auto-correct these values at the receipt step.
+            var reading = PumpDisplayParser.Parse(await ReadAsync(r.OcrJpeg), _settings.Current.FuelTolerance, SelectedFuelType.Value);
+            var deviceGood = reading.Consistent || (reading.Rate != null && reading.Quantity != null && reading.Amount != null);
+            if (deviceGood)
             {
-                Rate.SetFromOcr(NumCand(server.Rate, server.Confidence), minConf, OcrSource.Server);
-                Quantity.SetFromOcr(NumCand(server.Quantity, server.Confidence), minConf, OcrSource.Server);
-                Amount.SetFromOcr(NumCand(server.Amount, server.Confidence), minConf, OcrSource.Server);
+                Rate.SetFromOcr(reading.Rate, minConf);
+                Quantity.SetFromOcr(reading.Quantity, minConf);
+                Amount.SetFromOcr(reading.Amount, minConf);
                 OcrNotice = Rate.LowConfidence || Quantity.LowConfidence || Amount.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
             }
             else
             {
-                var reading = PumpDisplayParser.Parse(await ReadAsync(r.OcrJpeg), _settings.Current.FuelTolerance, SelectedFuelType.Value);
-                Rate.SetFromOcr(reading.Rate, minConf);
-                Quantity.SetFromOcr(reading.Quantity, minConf);
-                Amount.SetFromOcr(reading.Amount, minConf);
-                OcrNotice = !OcrEnabled ? LocalizationManager.T("Fuel_OcrUnavailable")
-                    : reading.Rate == null && reading.Quantity == null && reading.Amount == null ? LocalizationManager.T("Fuel_OcrNothing")
-                    : Rate.LowConfidence || Quantity.LowConfidence || Amount.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+                var server = await ReadServerAsync(ServerOcrKind.PumpDisplay, r.OcrJpeg);
+                if (server != null && (server.Rate is > 0 || server.Quantity is > 0 || server.Amount is > 0))
+                {
+                    Rate.SetFromOcr(NumCand(server.Rate, server.Confidence), minConf, OcrSource.Server);
+                    Quantity.SetFromOcr(NumCand(server.Quantity, server.Confidence), minConf, OcrSource.Server);
+                    Amount.SetFromOcr(NumCand(server.Amount, server.Confidence), minConf, OcrSource.Server);
+                    OcrNotice = Rate.LowConfidence || Quantity.LowConfidence || Amount.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+                }
+                else
+                {
+                    Rate.SetFromOcr(reading.Rate, minConf);
+                    Quantity.SetFromOcr(reading.Quantity, minConf);
+                    Amount.SetFromOcr(reading.Amount, minConf);
+                    OcrNotice = !OcrEnabled ? LocalizationManager.T("Fuel_OcrUnavailable")
+                        : reading.Rate == null && reading.Quantity == null && reading.Amount == null ? LocalizationManager.T("Fuel_OcrNothing")
+                        : Rate.LowConfidence || Quantity.LowConfidence || Amount.LowConfidence ? LocalizationManager.T("Fuel_OcrLowConfidence") : null;
+                }
             }
             Revalidate();
             var anyRead = Rate.HasDetected || Quantity.HasDetected || Amount.HasDetected;

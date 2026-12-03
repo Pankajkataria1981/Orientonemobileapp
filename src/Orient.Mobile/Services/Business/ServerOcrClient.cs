@@ -13,8 +13,10 @@ namespace Orient.Mobile.Services.Business;
 /// </summary>
 public sealed class ServerOcrClient(ApiClient api, ILogger<ServerOcrClient> log)
 {
-    // A pump-side read must be snappy: cap the wait so a slow/hung model falls back to on-device OCR quickly.
-    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(25);
+    // Capture must stay snappy: the server OCR is only a best-effort accuracy aid at capture time (the authoritative
+    // pass runs later in verification), so cap the wait tightly. A slow/overloaded OCR server then falls back to the
+    // on-device read / manual entry in a few seconds instead of stalling every photo.
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(8);
 
     public async Task<ServerOcrResponse?> TryReadAsync(ServerOcrKind kind, byte[] jpeg, CancellationToken ct)
     {
