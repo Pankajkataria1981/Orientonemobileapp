@@ -1,5 +1,9 @@
 # Fast on-network OCR tier for OrientOne. CPU-only; no GPU needed.
 # Pinned to the stable classic PaddleOCR 2.x API (ocr.ocr(img, cls=True)).
+# paddlepaddle imports setuptools at runtime (cpp_extension); Python 3.12 venvs
+# no longer ship it by default, so pin it (and wheel) explicitly.
+setuptools==69.5.1
+wheel==0.44.0
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
 python-multipart==0.0.20
