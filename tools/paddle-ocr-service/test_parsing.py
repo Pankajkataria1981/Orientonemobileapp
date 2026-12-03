@@ -26,6 +26,12 @@ r = parse_plate([L("AF 2607", 0.997), L("3M", 0.9), L("A94495", 0.9)])
 check("short partial is returned...", r["vehicle_number"] == "AF2607")
 check("...but with low confidence so it escalates", r["confidence"] <= 0.35)
 
+# 2b. A short junk fragment ("70") must NOT be joined onto AF2607 to fabricate "AF260770": only >=3-char fragments
+#     join. The result stays the low-confidence partial so it escalates.
+r = parse_plate([L("AF2607", 0.81), L("70", 0.8), L("3M", 0.7)])
+check("junk 2-char fragment is not joined (no AF260770)", r["vehicle_number"] == "AF2607")
+check("junk-join case still escalates (low conf)", r["confidence"] <= 0.35)
+
 # 3. Clean two-line motorcycle plate, rows returned bottom-first by position -> still DL3SFU1022.
 r = parse_plate([L("FU1022", 0.9, top=100), L("DL3S", 0.9, top=10)])
 check("two-line bike plate joined -> DL3SFU1022", r["vehicle_number"] == "DL3SFU1022")

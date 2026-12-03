@@ -34,17 +34,20 @@ def parse_plate(lines: list[Line]) -> dict:
         if 1 <= len(norm) <= 10:
             frags.append((norm, l.conf))
 
-    # Candidates: each fragment alone; EVERY ordered pair joined (a two-line plate, even when background text sits
-    # between the two rows in reading order, or the photo is rotated so the rows aren't vertically adjacent); and the
-    # whole set joined in reading order. Only the correct pairing forms a valid plate, so wrong joins fall out on shape.
-    cands: list[tuple[str, float]] = list(frags)
+    # Candidates: each fragment alone; and joins of the SUBSTANTIAL fragments only (>=3 chars — a real plate row, not a
+    # stray "70"/"3M"/"C" from the background). Every ordered pair of substantial fragments is tried, so a two-line
+    # plate joins even when noise sits between the rows in reading order or the photo is rotated; the whole substantial
+    # set joined in reading order is tried too. Only the correct pairing forms a valid plate, so wrong joins fall out on
+    # shape — and requiring >=3 chars stops a short junk fragment from fabricating a plausible-but-wrong plate.
     n = len(frags)
-    for i in range(n):
-        for j in range(n):
+    joinable = [f for f in frags if len(f[0]) >= 3]
+    cands: list[tuple[str, float]] = list(frags)
+    for i in range(len(joinable)):
+        for j in range(len(joinable)):
             if i != j:
-                cands.append((frags[i][0] + frags[j][0], min(frags[i][1], frags[j][1])))
-    if n > 1:
-        cands.append(("".join(f[0] for f in frags), min(f[1] for f in frags)))
+                cands.append((joinable[i][0] + joinable[j][0], min(joinable[i][1], joinable[j][1])))
+    if len(joinable) > 1:
+        cands.append(("".join(f[0] for f in joinable), min(f[1] for f in joinable)))
 
     best: Optional[str] = None
     best_conf = 0.0
