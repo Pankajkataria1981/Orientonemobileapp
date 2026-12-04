@@ -72,14 +72,40 @@ def parse_plate(lines: list[Line]) -> dict:
 
 # ---------------------------------------------------------------- odometer
 
+_ODO_CONFUSE = {"O": "0", "D": "0", "I": "1", "L": "1", "S": "5", "B": "8", "Z": "2"}
+_ODO_TENTHS = re.compile(r"^(.*\d)\.(\d)$")
+
+
+def _odo_fix_confusions(text: str) -> str:
+    # Fix O/0, I/1 etc. ONLY next to a digit, so a rotated/blurry reading like "I8I5O.7" becomes "18150.7" while
+    # words such as "ODO" or "KM" are left intact. Mirrors OdometerParser.Parse on the C# (device) side.
+    out = []
+    for i, ch in enumerate(text):
+        prev = text[i - 1] if i > 0 else ""
+        nxt = text[i + 1] if i + 1 < len(text) else ""
+        if ch in _ODO_CONFUSE and (prev.isdigit() or nxt.isdigit()):
+            out.append(_ODO_CONFUSE[ch])
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
 def parse_odometer(lines: list[Line]) -> dict:
     best: Optional[str] = None
     best_conf = 0.0
     for l in lines:
-        if "TRIP" in l.text.upper():  # trip meter is not the total odometer
+        up = l.text.upper()
+        if "TRIP" in up:  # trip meter is not the total odometer
             continue
-        for m in re.finditer(r"\d[\d,\. ]{1,8}\d|\d", l.text):
-            digits = re.sub(r"[^\d]", "", m.group())  # a space/comma is digit grouping, not a decimal
+        text = _odo_fix_confusions(up)
+        for m in re.finditer(r"\d[\d,\. ]{1,8}\d|\d", text):
+            raw = m.group()
+            # Only a DECIMAL POINT marks the tenths wheel (e.g. a bike's "18150.7" is 18150 km); drop it. A space or
+            # comma is OCR digit grouping ("14672 7" is 146727), so those are kept as part of the number.
+            tenths = _ODO_TENTHS.match(raw)
+            if tenths:
+                raw = tenths.group(1)
+            digits = re.sub(r"[^\d]", "", raw)
             if 3 <= len(digits) <= 7 and (best is None or len(digits) > len(best)):
                 best, best_conf = digits, l.conf
     if best is None:

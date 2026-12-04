@@ -53,6 +53,13 @@ check("short-but-sole plate is not penalised", r["vehicle_number"] == "DL1C1234"
 check("odometer joins grouped digits", parse_odometer([L("146 727")])["odometer_km"] == 146727)
 check("odometer ignores trip", parse_odometer([L("TRIP 1234"), L("98765")])["odometer_km"] == 98765)
 
+# odometer: the bike's tenths wheel (the "18150.7" photo) is dropped -> 18150 km, NOT 181507 (10x too high).
+check("bike tenths wheel dropped -> 18150", parse_odometer([L("18150.7 km")])["odometer_km"] == 18150)
+# odometer: a rotated/blurry read with O/I/S slips next to digits is fixed before parsing.
+check("rotated O/I/S slips fixed -> 18150", parse_odometer([L("I8I5O.7")])["odometer_km"] == 18150)
+# odometer: a space is grouping, not a decimal — the units digit is kept.
+check("split units digit kept -> 146727", parse_odometer([L("14672 7")])["odometer_km"] == 146727)
+
 # receipt: station is the brand, not the fuel-type line; bill + amount read
 r = parse_receipt([L("IndianOil"), L("Fuel :E20 PETROL"), L("Bill No : 916021"), L("Total Amount: 1005.00")])
 check("receipt station is the brand", r["station_name"] == "IndianOil")
